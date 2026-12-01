@@ -20,6 +20,20 @@ ARGON2ID_PREFIX = "$argon2id$"
 _ADMIN_PATH_RE = re.compile(r"[A-Za-z0-9_-]{24,128}")
 
 
+def site_origin(value: str) -> str:
+    """'https://drops.example.com/' -> 'https://drops.example.com'; anything else is refused."""
+    parts = urlsplit(value.strip())
+    if (
+        parts.scheme not in {"http", "https"}
+        or not parts.netloc
+        or parts.query
+        or parts.fragment
+        or parts.path not in {"", "/"}
+    ):
+        raise ValueError("must be an origin such as https://drops.example.com")
+    return f"{parts.scheme}://{parts.netloc}"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", frozen=True)
 
@@ -51,16 +65,7 @@ class Settings(BaseSettings):
     @field_validator("public_base_url")
     @classmethod
     def _check_base_url(cls, value: str) -> str:
-        parts = urlsplit(value)
-        if (
-            parts.scheme not in {"http", "https"}
-            or not parts.netloc
-            or parts.query
-            or parts.fragment
-            or parts.path not in {"", "/"}
-        ):
-            raise ValueError("must be an origin such as https://drops.example.com")
-        return f"{parts.scheme}://{parts.netloc}"
+        return site_origin(value)
 
     @field_validator("admin_path")
     @classmethod

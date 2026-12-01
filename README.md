@@ -67,7 +67,57 @@ When one fails, only that platform falls back to a search link; calendars keep w
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
-## Quick install (run from source)
+## Quick install with Docker
+
+You need Docker with Compose (Docker Desktop on Windows and macOS) and git. No Python or Node on
+your machine: everything is built inside the image.
+
+```
+git clone https://github.com/BvThTrd/AdventDrops.git
+cd AdventDrops
+docker compose build
+docker compose run --rm setup
+docker compose up -d
+docker compose exec app python -m app.cli invite create --label "Family" --uses 3
+```
+
+`setup` asks for three things: the public address of the site, your Apple Music country and an
+admin password. Then it shows a QR code for your authenticator app and checks one code from it.
+It generates everything else (the master key, the secret admin path, the password hash, the TOTP
+secret) and writes it all to `.env` next to `docker-compose.yml`, readable by you only. Keep that
+file private and back it up: every invite code depends on it. Running `setup` again never
+overwrites it.
+
+The last command prints your first invite link. Open it and create a calendar.
+
+The site listens on `127.0.0.1:8000` only, so nothing is exposed until you decide:
+
+- To try it on your computer, keep the default address `http://127.0.0.1:8000` in `setup` and open
+  the invite link in Chrome, Edge or Firefox.
+- On a server, give `setup` your real address (`https://drops.example.com`) and point your HTTPS
+  reverse proxy at `127.0.0.1:8000`. With Caddy, for example:
+
+  ```
+  drops.example.com {
+      reverse_proxy 127.0.0.1:8000
+  }
+  ```
+
+Everyday commands:
+
+| Task | Command |
+|---|---|
+| Update to the latest code | `git pull`, then `docker compose up -d --build` |
+| Follow the logs | `docker compose logs -f app` |
+| Create or list invites | `docker compose exec app python -m app.cli invite create --label "Work" --uses 5`, `... invite list` |
+| Copy the daily backups out | `docker compose cp backup:/backups ./backups` |
+| Stop everything | `docker compose down` (your data stays in the `data` volume) |
+
+A `backup` service copies the database every day and keeps the last 14 copies in the `backups`
+volume. With Portainer, create the stack from this Git repository (so Portainer can build the
+image) and paste the lines of your `.env` as the stack's environment variables.
+
+## Install from source (for development)
 
 You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 by itself), Node.js 22 or newer,
 and git. The commands are the same in PowerShell, macOS and Linux terminals.
@@ -172,24 +222,20 @@ Every setting is an environment variable (or a line in `backend/.env`).
 
 ## Running it for real
 
-The target setup is one container behind your own HTTPS reverse proxy, for example a Portainer
-stack on a small VPS. The Docker image, the compose file and a step-by-step deployment guide are
-the next piece of work. The container will run:
-
-```
-uv run python -m app.cli serve
-uv run python -m app.cli backup --dir /backups --keep 14 --every-hours 24
-```
-
-`serve` applies the database migrations, then serves on port 8000 with the admin path removed from
-every log line. `backup` copies the SQLite file safely while the site runs and keeps the last 14
-copies.
+The container runs `python -m app.cli serve`: it applies the database migrations, then serves on
+port 8000 with the admin path removed from every log line. It runs as an unprivileged user on a
+read-only file system; only the `data` volume is writable.
 
 Before going live:
 
 - serve the site over HTTPS only
-- set `TRUSTED_PROXY_IPS` to your reverse proxy, otherwise every visitor shares the proxy's IP and
-  one person's lockout blocks everyone (behind Cloudflare, trust its ranges too)
+- the rate limits need each visitor's real IP. `TRUSTED_PROXY_IPS` lists the only addresses
+  allowed to pass it on in `X-Forwarded-For`. In Docker it defaults to the compose network gateway
+  (`172.31.250.1`), which is right for a reverse proxy running on the same host. If your proxy runs
+  in another container, set its address instead; behind Cloudflare, add Cloudflare's ranges.
+- never publish port 8000 on a public interface while that gateway is trusted
+- if `172.31.250.0/24` clashes with a network you already use, change the subnet in
+  `docker-compose.yml` and `TRUSTED_PROXY_IPS` together
 - keep your proxy logs private: they contain the admin path
 - store the admin path, password and TOTP secret in your password manager
 
@@ -230,8 +276,8 @@ frontend/   React pages (public bundle and a separate admin bundle), Playwright 
 
 - Done: invite codes and brute-force protection, creator sessions and edit links, song links
   without API keys, the creator studio, the friends' calendar with its reveal animation, My Drops,
-  reminders and reports
-- Next: admin panel, Docker image and release pipeline, deployment guide
+  reminders and reports, Docker install with a setup wizard and daily backups
+- Next: admin panel, prebuilt images published on each release
 - Later: "Big Drop" finale for the last tile, sound effects, installable app, optional Spotify
   and YouTube keys, playlist import
 

@@ -17,8 +17,7 @@ from pyotp.totp import TOTP
 
 from app.config import BACKEND_DIR, Settings
 from app.db import sqlite_url
-
-MIN_PASSWORD_LENGTH = 12
+from app.setup_wizard import MIN_CHARACTERS
 
 
 def load_settings() -> Settings:
@@ -72,8 +71,8 @@ def new_secrets() -> None:
 def hash_password() -> None:
     require_terminal()
     password = getpass.getpass("Admin password: ")
-    if len(password) < MIN_PASSWORD_LENGTH:
-        raise SystemExit(f"Use at least {MIN_PASSWORD_LENGTH} characters.")
+    if len(password) < MIN_CHARACTERS:
+        raise SystemExit(f"Use at least {MIN_CHARACTERS} characters.")
     if getpass.getpass("Same password again: ") != password:
         raise SystemExit("The two passwords differ.")
     encoded = base64.b64encode(PasswordHasher().hash(password).encode()).decode()
@@ -177,6 +176,9 @@ def backup(settings: Settings, directory: Path, keep: int) -> Path:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
+    setup = commands.add_parser("setup", help="first run: ask a few questions, write .env")
+    setup.add_argument("--env-file", type=Path, default=Path(".env"))
+    setup.add_argument("--force", action="store_true", help="replace an existing file")
     commands.add_parser("serve", help="apply migrations, then run the web server")
     commands.add_parser("migrate", help="apply database migrations")
     commands.add_parser("new-secrets", help="print fresh ADMIN_PATH and APP_SECRET values")
@@ -206,6 +208,11 @@ def main(argv: list[str] | None = None) -> None:
 
     args = parser.parse_args(argv)
     match args.command:
+        case "setup":
+            from app.setup_wizard import run_setup
+
+            require_terminal()
+            run_setup(args.env_file, force=args.force)
         case "new-secrets":
             new_secrets()
         case "hash-password":

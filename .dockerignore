@@ -1,0 +1,25 @@
+# Secrets never enter the build context
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Version control and editors
+.git
+.github
+.vscode
+.idea
+
+# Local data, builds and caches
+data
+backups
+**/data
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.venv
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+backend/static
