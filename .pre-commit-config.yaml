@@ -16,6 +16,15 @@ repos:
       - id: end-of-file-fixer
       - id: trailing-whitespace
 
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        files: ^backend/
+      - id: ruff-format
+        files: ^backend/
+
   - repo: local
     hooks:
       - id: ascii-only
@@ -24,3 +33,9 @@ repos:
         entry: "[^\\x00-\\x7F]"
         types: [text]
         exclude: "(^|/)(package-lock\\.json|uv\\.lock)$"
+      - id: eslint
+        name: eslint (frontend)
+        language: system
+        entry: npm --prefix frontend run lint
+        pass_filenames: false
+        files: ^frontend/.*\.(ts|tsx|js|mjs)$

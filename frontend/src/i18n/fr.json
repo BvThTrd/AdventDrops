@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "Advent Drops",
+    "tagline": "Un son par jour, d\u00e9ball\u00e9 \u00e0 minuit.",
+    "inviteOnly": "Sur invitation seulement. Demande un code \u00e0 la personne qui t'a envoy\u00e9 ici."
+  },
+  "nav": {
+    "home": "Accueil",
+    "privacy": "Confidentialit\u00e9",
+    "myCalendars": "Mes calendriers",
+    "language": "Langue"
+  },
+  "privacy": {
+    "title": "Confidentialit\u00e9",
+    "noAccounts": "Advent Drops n'a ni comptes, ni courriel, ni publicit\u00e9.",
+    "securityLogs": "Pour prot\u00e9ger les codes d'invitation et l'espace d'administration, le serveur enregistre l'adresse IP et le navigateur des tentatives de connexion. Ces journaux de s\u00e9curit\u00e9 sont effac\u00e9s apr\u00e8s 30 jours.",
+    "cookies": "Les personnes qui cr\u00e9ent un calendrier re\u00e7oivent un cookie de session valide 60 jours. Les amis n'en re\u00e7oivent aucun : les cases ouvertes et la plateforme pr\u00e9f\u00e9r\u00e9e restent dans ce navigateur (stockage local).",
+    "players": "Les chansons s'ouvrent sur les plateformes de musique de ton choix. Leurs lecteurs ne se chargent que quand tu appuies sur lecture, et ces plateformes appliquent alors leurs propres r\u00e8gles de confidentialit\u00e9.",
+    "report": "Pour signaler un calendrier, utilise le lien en bas de sa page."
+  },
+  "notFound": {
+    "title": "Rien ici",
+    "back": "Retour \u00e0 l'accueil"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "Advent Drops",
+    "tagline": "One song a day, unwrapped at midnight.",
+    "inviteOnly": "Invite only. Ask the person who sent you here for a code."
+  },
+  "nav": {
+    "home": "Home",
+    "privacy": "Privacy",
+    "myCalendars": "My calendars",
+    "language": "Language"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "noAccounts": "Advent Drops has no accounts, no email and no ads.",
+    "securityLogs": "To protect invite codes and the admin area, the server records the IP address and browser name of sign-in attempts. These security logs are deleted after 30 days.",
+    "cookies": "People who create a calendar get a session cookie that keeps them signed in for 60 days. Friends get no cookie: the tiles you opened and your favorite platform stay in this browser (local storage).",
+    "players": "Songs open on the music platforms you choose. Their players load only when you press play, and those platforms then apply their own privacy rules.",
+    "report": "To report a calendar, use the link at the bottom of its page."
+  },
+  "notFound": {
+    "title": "Nothing here",
+    "back": "Back home"
+  }
+}

@@ -1,0 +1,71 @@
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from sqlalchemy import select
+
+from app.config import Keys, Settings
+from app.db import create_engine, create_sessionmaker
+from app.errors import install_error_handlers
+from app.maintenance import run_maintenance_loop
+from app.middleware import (
+    RequestIdMiddleware,
+    SecurityHeadersMiddleware,
+    UnhandledErrorMiddleware,
+)
+from app.models import Calendar
+from app.web import Frontend, install_admin_frontend, install_public_frontend
+
+
+async def calendar_preview(request: Request, slug: str) -> tuple[str, str] | None:
+    async with request.app.state.sessionmaker() as db:
+        calendar = await db.scalar(
+            select(Calendar).where(Calendar.slug == slug, Calendar.status == "published")
+        )
+    if calendar is None:
+        return None
+    return calendar.title, f"A musical advent calendar from {calendar.from_name}"
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or Settings()  # type: ignore[call-arg]
+    frontend = Frontend(settings.static_dir)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        engine = create_engine(settings.database_path)
+        app.state.engine = engine
+        app.state.sessionmaker = create_sessionmaker(engine)
+        maintenance = asyncio.create_task(run_maintenance_loop(app.state.sessionmaker))
+        try:
+            yield
+        finally:
+            maintenance.cancel()
+            await engine.dispose()
+
+    app = FastAPI(
+        title="Advent Drops",
+        lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
+    app.state.settings = settings
+    app.state.keys = Keys.from_settings(settings)
+    install_error_handlers(app)
+    app.add_middleware(UnhandledErrorMiddleware)
+    app.add_middleware(
+        SecurityHeadersMiddleware,
+        admin_prefix=settings.admin_prefix,
+        hsts=settings.is_production,
+    )
+    app.add_middleware(RequestIdMiddleware)
+
+    @app.get("/healthz", include_in_schema=False)
+    async def healthz() -> dict[str, bool]:
+        return {"ok": True}
+
+    install_admin_frontend(app, settings, frontend)
+    install_public_frontend(app, settings, frontend, calendar_preview)
+    return app
