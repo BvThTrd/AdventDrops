@@ -2,7 +2,7 @@
 # Replays the README's Docker install on the CI runner: build, setup, up, then checks.
 set -euo pipefail
 
-BASE="http://127.0.0.1:8000"
+BASE="http://127.0.0.1:8080"
 cleanup() {
   docker compose logs --no-color > docker-smoke.log 2>&1 || true
   docker compose down -v --remove-orphans > /dev/null 2>&1 || true
@@ -25,7 +25,7 @@ import pyotp
 
 from app.setup_wizard import run_setup
 
-answers = iter(["http://127.0.0.1:8000", "ca"])
+answers = iter(["8080", "", "ca"])
 passwords = iter(["ci password 1234", "ci password 1234"])
 qr = {}
 
@@ -48,6 +48,8 @@ PY
 [ -f .env ] || fail "setup did not write .env"
 [ "$(stat -c '%a' .env)" = "600" ] || fail ".env is not mode 600"
 [ "$(stat -c '%u' .env)" = "$(id -u)" ] || fail ".env is not owned by the project folder owner"
+grep -qx 'PORT=8080' .env || fail "the chosen port is not in .env"
+grep -qx 'PUBLIC_BASE_URL=http://127.0.0.1:8080' .env || fail "the address does not follow the port"
 ADMIN_PATH=$(grep '^ADMIN_PATH=' .env | cut -d= -f2)
 
 docker compose up -d
@@ -87,8 +89,10 @@ import os
 import httpx
 from altcha.v1 import solve_challenge
 
-base = "http://127.0.0.1:8000"
-with httpx.Client(base_url=base, headers={"origin": base}) as http:
+# Inside the container the app always listens on 8000; browsers send the public address as Origin.
+with httpx.Client(
+    base_url="http://127.0.0.1:8000", headers={"origin": os.environ["PUBLIC_BASE_URL"]}
+) as http:
     challenge = http.get("/api/pow/challenge", params={"purpose": "join"}).json()
     found = solve_challenge(
         challenge["challenge"], challenge["salt"], challenge["algorithm"], challenge["maxnumber"]

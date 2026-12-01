@@ -81,8 +81,9 @@ docker compose up -d
 docker compose exec app python -m app.cli invite create --label "Family" --uses 3
 ```
 
-`setup` asks for three things: the public address of the site, your Apple Music country and an
-admin password. Then it shows a QR code for your authenticator app and checks one code from it.
+`setup` asks for four things: the port on your computer (8000 if you just press Enter), the public
+address of the site, your Apple Music country and an admin password. Then it shows a QR code for
+your authenticator app and checks one code from it.
 It generates everything else (the master key, the secret admin path, the password hash, the TOTP
 secret) and writes it all to `.env` next to `docker-compose.yml`, readable by you only. Keep that
 file private and back it up: every invite code depends on it. Running `setup` again never
@@ -90,12 +91,13 @@ overwrites it.
 
 The last command prints your first invite link. Open it and create a calendar.
 
-The site listens on `127.0.0.1:8000` only, so nothing is exposed until you decide:
+The site listens on `127.0.0.1` only, at the port you chose, so nothing is exposed until you
+decide:
 
-- To try it on your computer, keep the default address `http://127.0.0.1:8000` in `setup` and open
-  the invite link in Chrome, Edge or Firefox.
+- To try it on your computer, keep the default address `setup` offers (`http://127.0.0.1:<port>`)
+  and open the invite link in Chrome, Edge or Firefox.
 - On a server, give `setup` your real address (`https://drops.example.com`) and point your HTTPS
-  reverse proxy at `127.0.0.1:8000`. With Caddy, for example:
+  reverse proxy at `127.0.0.1:<port>`. With Caddy and the default port, for example:
 
   ```
   drops.example.com {
@@ -111,6 +113,7 @@ Everyday commands:
 | Follow the logs | `docker compose logs -f app` |
 | Create or list invites | `docker compose exec app python -m app.cli invite create --label "Work" --uses 5`, `... invite list` |
 | Copy the daily backups out | `docker compose cp backup:/backups ./backups` |
+| Change the port later | edit `PORT` in `.env` (and `PUBLIC_BASE_URL` too if you browse `http://127.0.0.1` directly), then `docker compose up -d` |
 | Stop everything | `docker compose down` (your data stays in the `data` volume) |
 
 A `backup` service copies the database every day and keeps the last 14 copies in the `backups`

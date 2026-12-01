@@ -16,7 +16,7 @@ from app.config import site_origin
 
 # Minimum length of the admin password.
 MIN_CHARACTERS = 12
-DEFAULT_ADDRESS = "http://127.0.0.1:8000"
+DEFAULT_PORT = "8000"
 # Fixed in docker-compose.yml: a reverse proxy on the host reaches the app through this gateway.
 DOCKER_GATEWAY = "172.31.250.1"
 
@@ -26,6 +26,7 @@ type Show = Callable[[str], None]
 
 def render_env(
     *,
+    port: str,
     public_base_url: str,
     itunes_country: str,
     password_hash: str,
@@ -37,6 +38,7 @@ def render_env(
         "# Written by the setup command. Keep this file private and back it up:",
         "# every invite code depends on APP_SECRET.",
         "APP_ENV=production",
+        f"PORT={port}",
         f"PUBLIC_BASE_URL={public_base_url}",
         f"APP_SECRET={app_secret}",
         f"ADMIN_PATH={admin_path}",
@@ -58,6 +60,12 @@ def write_private(path: Path, content: str) -> None:
         # Some Docker Desktop bind mounts refuse chown; the host user can read the file there.
         with contextlib.suppress(PermissionError):
             os.chown(path, folder.st_uid, folder.st_gid)
+
+
+def _port(value: str) -> str:
+    if not value.strip().isdigit() or not 1 <= int(value) <= 65535:
+        raise ValueError("a number between 1 and 65535")
+    return str(int(value))
 
 
 def _country(value: str) -> str:
@@ -106,7 +114,10 @@ def run_setup(
             "Keep it, or run setup with --force to start over."
         )
     show("Advent Drops setup. Press Enter to keep the value in brackets.\n")
-    public_base_url = _ask(read, show, "Public address of the site", DEFAULT_ADDRESS, site_origin)
+    port = _ask(read, show, "Port on this computer (listens on 127.0.0.1)", DEFAULT_PORT, _port)
+    public_base_url = _ask(
+        read, show, "Public address of the site", f"http://127.0.0.1:{port}", site_origin
+    )
     itunes_country = _ask(read, show, "Apple Music country (two letters)", "us", _country)
     password = _ask_password(read_secret, show)
 
@@ -121,6 +132,7 @@ def run_setup(
     write_private(
         env_file,
         render_env(
+            port=port,
             public_base_url=public_base_url,
             itunes_country=itunes_country,
             password_hash=hashed,

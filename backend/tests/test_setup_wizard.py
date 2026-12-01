@@ -64,13 +64,14 @@ def run(terminal: Terminal, env_file: Path, force: bool = False) -> None:
 
 def test_setup_writes_settings_the_server_accepts(tmp_path: Path) -> None:
     env_file = tmp_path / ".env"
-    terminal = Terminal(["https://drops.example.com/", "CA"], [PASSWORD, PASSWORD])
+    terminal = Terminal(["9000", "https://drops.example.com/", "CA"], [PASSWORD, PASSWORD])
     run(terminal, env_file)
 
     values = read_env(env_file)
     settings = Settings.model_validate(values)
     assert settings.public_base_url == "https://drops.example.com"
     assert settings.itunes_country == "ca"
+    assert values["port"] == "9000"
     assert values["trusted_proxy_ips"] == DOCKER_GATEWAY
     assert PasswordHasher().verify(settings.admin_password_hash.get_secret_value(), PASSWORD)
     assert pyotp.parse_uri(terminal.uri).secret == settings.admin_totp_secret.get_secret_value()
@@ -85,16 +86,18 @@ def test_setup_writes_settings_the_server_accepts(tmp_path: Path) -> None:
 def test_defaults_and_retries(tmp_path: Path) -> None:
     env_file = tmp_path / ".env"
     terminal = Terminal(
-        ["ftp://nope", "", "canada", ""],
+        ["abc", "70000", "", "ftp://nope", "", "canada", ""],
         ["short", PASSWORD, "different password", PASSWORD, PASSWORD],
         codes=["000000"],
     )
     run(terminal, env_file)
     values = read_env(env_file)
+    assert values["port"] == "8000"
     assert values["public_base_url"] == "http://127.0.0.1:8000"
     assert values["itunes_country"] == "us"
     shown = "\n".join(terminal.shown)
     for message in (
+        "between 1 and 65535",
         "must be an origin",
         "two letters",
         "at least 12 characters",
@@ -110,5 +113,13 @@ def test_never_overwrites_without_force(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="already exists"):
         run(Terminal([], []), env_file)
     assert env_file.read_text() == "APP_SECRET=keep-me\n"
-    run(Terminal(["", ""], [PASSWORD, PASSWORD]), env_file, force=True)
+    run(Terminal(["", "", ""], [PASSWORD, PASSWORD]), env_file, force=True)
     assert "keep-me" not in env_file.read_text()
+
+
+def test_the_default_address_follows_the_port(tmp_path: Path) -> None:
+    env_file = tmp_path / ".env"
+    run(Terminal(["9000", "", ""], [PASSWORD, PASSWORD]), env_file)
+    values = read_env(env_file)
+    assert values["port"] == "9000"
+    assert values["public_base_url"] == "http://127.0.0.1:9000"
