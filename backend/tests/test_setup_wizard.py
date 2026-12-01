@@ -77,6 +77,7 @@ def test_setup_writes_settings_the_server_accepts(tmp_path: Path) -> None:
     assert pyotp.parse_uri(terminal.uri).secret == settings.admin_totp_secret.get_secret_value()
     assert PASSWORD not in env_file.read_text()
     assert env_file.read_text().isascii()
+    assert "# NO_NEW_PRIVILEGES=false" in env_file.read_text()
     admin_line = next(line for line in terminal.shown if "Admin page" in line)
     assert f"https://drops.example.com/{settings.admin_path.get_secret_value()}/" in admin_line
     if sys.platform != "win32":

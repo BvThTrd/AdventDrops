@@ -46,6 +46,9 @@ def render_env(
         f"ADMIN_TOTP_SECRET={totp_secret}",
         f"TRUSTED_PROXY_IPS={DOCKER_GATEWAY}",
         f"ITUNES_COUNTRY={itunes_country}",
+        "# Uncomment if the app keeps restarting with 'exec ... operation not permitted'",
+        "# (Docker inside LXC and some AppArmor hosts refuse no-new-privileges):",
+        "# NO_NEW_PRIVILEGES=false",
     ]
     return "\n".join(lines) + "\n"
 

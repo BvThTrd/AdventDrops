@@ -13,7 +13,11 @@ trap cleanup EXIT
 fail() { echo "FAIL: $*"; exit 1; }
 
 docker compose config --quiet
+relaxed=$(NO_NEW_PRIVILEGES=false docker compose config)
+grep -q 'no-new-privileges:false' <<< "$relaxed" || fail "NO_NEW_PRIVILEGES=false does not reach the compose file"
 docker compose build
+setuid_files=$(docker run --rm advent-drops:local find / -xdev -perm /6000 -type f 2>/dev/null || true)
+[ -z "$setuid_files" ] || fail "setuid or setgid programs left in the image: $setuid_files"
 
 # The real setup service (root, no network, project folder mounted), with scripted answers
 # instead of a person typing; the TOTP code is computed from the QR payload.
