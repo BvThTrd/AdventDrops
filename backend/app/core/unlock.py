@@ -1,15 +1,18 @@
-import re
+import string
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.models import Calendar
 
-_ZONE_NAME = re.compile(r"[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+){0,2}")
+_ZONE_CHARACTERS = frozenset(string.ascii_letters + string.digits + "_+-/")
 UTC_ZONE = ZoneInfo("UTC")
 
 
 def zone_or_none(name: str | None) -> ZoneInfo | None:
-    if not name or len(name) > 64 or not _ZONE_NAME.fullmatch(name):
+    if not name or len(name) > 64 or not set(name) <= _ZONE_CHARACTERS:
+        return None
+    segments = name.split("/")
+    if len(segments) > 3 or not all(segments):
         return None
     try:
         return ZoneInfo(name)
