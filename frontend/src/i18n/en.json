@@ -34,7 +34,24 @@
     "locked": "Too many attempts. Try again in {{minutes}} min.",
     "retry": "That took too long. Please try again.",
     "network": "Can't reach the server. Check your connection.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "codes": {
+      "resolve_not_a_link": "Paste a link to one song.",
+      "resolve_not_a_track": "This link is not a single song.",
+      "resolve_unknown_platform": "Use a link from Spotify, YouTube, Deezer, Apple Music, SoundCloud or Tidal.",
+      "resolve_amazon_source": "Amazon Music links cannot be read. Paste the same song from another platform.",
+      "resolve_not_found": "This song could not be found. Check the link.",
+      "resolve_quota": "You reached today's limit of new songs. Try again tomorrow.",
+      "too_many_tracks": "This calendar is full.",
+      "invite_used_up": "This invite has no calendars left.",
+      "no_invite": "Open your invite link to create a calendar.",
+      "no_session": "Your session ended. Open your invite or edit link again.",
+      "bad_link": "This link is not a song on that platform.",
+      "bad_order": "Each day holds one song.",
+      "disabled": "This calendar was disabled by the site admin.",
+      "not_found": "Not found.",
+      "invalid_request": "Some fields are not valid."
+    }
   },
   "privacy": {
     "title": "Privacy",
@@ -47,5 +64,130 @@
   "notFound": {
     "title": "Nothing here",
     "back": "Back home"
+  },
+  "common": {
+    "copy": "Copy",
+    "copied": "Copied!",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete",
+    "confirmDelete": "Click again to delete",
+    "loading": "Loading..."
+  },
+  "status": {
+    "draft": "Draft",
+    "published": "Published",
+    "disabled": "Disabled"
+  },
+  "badges": {
+    "exact": "exact",
+    "matched": "matched",
+    "search": "search"
+  },
+  "my": {
+    "title": "My calendars",
+    "noSession": "This browser is not linked to an invite yet. Open your invite link or your private edit link.",
+    "empty": "No calendar yet.",
+    "songs": "{{placed}}/{{total}} songs",
+    "view": "View",
+    "edit": "Edit",
+    "forget": "Forget this browser"
+  },
+  "new": {
+    "title": "New calendar",
+    "intro": "Pick a title and dates. You will add the songs right after.",
+    "submit": "Create the calendar"
+  },
+  "form": {
+    "title": "Title",
+    "from": "From",
+    "message": "Message for your friends",
+    "messageHint": "Shown on the first screen, before the tiles.",
+    "startDate": "First day",
+    "dayCount": "Number of days",
+    "layout": "Tile order",
+    "layouts": {
+      "scrambled": "Scrambled",
+      "ordered": "In order"
+    },
+    "unlock": "Tiles open at midnight",
+    "unlockModes": {
+      "local": "Each friend's time",
+      "fixed": "One time zone"
+    },
+    "unlockHints": {
+      "local": "Every friend opens a tile at midnight where they live.",
+      "fixed": "Everyone opens the tile at the same moment, midnight in this zone."
+    },
+    "timezone": "Time zone"
+  },
+  "studio": {
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "share": "Share",
+    "openWarning": "Some days are already open for your friends: changing them changes what they already saw.",
+    "settings": "Calendar settings",
+    "danger": "Danger zone",
+    "deleteCalendar": "Delete this calendar",
+    "confirmDeleteCalendar": "Click again: this cannot be undone",
+    "paste": {
+      "title": "Add songs",
+      "hint": "Paste links from Spotify, YouTube, YouTube Music, Deezer, Apple Music, SoundCloud or Tidal, one per line.",
+      "submit": "Add songs",
+      "working": "Finding songs...",
+      "status": {
+        "waiting": "waiting",
+        "working": "searching",
+        "done": "added",
+        "failed": "failed"
+      }
+    },
+    "board": {
+      "title": "Days",
+      "hint": "Drag a song by its handle onto a day. Click a song to edit it.",
+      "shuffle": "Shuffle",
+      "day": "Day {{day}}",
+      "open": "open",
+      "empty": "No song yet",
+      "tray": "Not placed",
+      "trayHint": "Songs without a day. Drag one onto a day, or drop a day's song here.",
+      "trayEmpty": "Every song has a day.",
+      "drag": "Move {{title}}",
+      "found_one": "Found on {{count}} platform",
+      "found_other": "Found on {{count}} platforms"
+    },
+    "track": {
+      "title": "Song",
+      "song": "Title",
+      "artist": "Artist",
+      "note": "Your note",
+      "notePlaceholder": "Why this song? (optional)",
+      "pin": "Pin to this day (shuffle keeps it)",
+      "pinned": "Pinned",
+      "moveTo": "Move to",
+      "links": "Platforms",
+      "linksHint": "Exact and matched links open the song itself; search links open a search. Paste a link to replace one.",
+      "pasteExact": "Paste the exact link",
+      "linkFor": "Link for {{platform}}",
+      "openOn": "Open on {{platform}}"
+    },
+    "preview": {
+      "title": "Preview",
+      "pretend": "Pretend it is {{date}}",
+      "hint": "This is what your friends see that day. Locked tiles reveal nothing."
+    }
+  },
+  "publish": {
+    "title": "Share your calendar",
+    "missing_one": "{{count}} day has no song yet: friends will see 'coming soon' there.",
+    "missing_other": "{{count}} days have no song yet: friends will see 'coming soon' there.",
+    "shareLink": "Link for your friends",
+    "qr": "QR code of the share link",
+    "share": "Share",
+    "shareText": "A musical advent calendar from {{from}}",
+    "saveEditLink": "Save your private edit link now",
+    "editLinkHint": "It is shown only once. It lets you edit this calendar from another device. Never share it.",
+    "editLink": "Private edit link",
+    "newEditLink": "Lost your edit link? Create a new one (the old one stops working)."
   }
 }

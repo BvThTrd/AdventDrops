@@ -7,9 +7,11 @@ tests and the server share them without writing anything but a temporary databas
 
 import asyncio
 import os
+import re
 import secrets
 import tempfile
 from pathlib import Path
+from typing import Any
 
 import uvicorn
 from argon2 import PasswordHasher
@@ -20,6 +22,34 @@ from app.db import create_engine, create_sessionmaker
 from app.invites import codes
 from app.main import create_app
 from app.models import InviteCode
+from app.resolver.service import ResolveError
+from app.routes import creator
+
+
+async def fake_resolve(db: Any, resolver: Any, url: str, session_id: int, quota: int) -> Any:
+    """Deterministic songs, so browser tests never depend on the live music platforms."""
+    numbers = re.findall(r"\d+", url)
+    if not numbers or "amazon" in url:
+        raise ResolveError("amazon_source" if "amazon" in url else "not_a_track")
+    number = numbers[-1]
+    deezer = f"https://www.deezer.com/track/{number}"
+    return {
+        "source_platform": "deezer",
+        "source_url": deezer,
+        "title": f"E2E Song {number}",
+        "artist": "Test Artist",
+        "duration_ms": 180_000,
+        "artwork_url": None,
+        "isrc": None,
+        "links": {
+            "deezer": {"url": deezer, "badge": "exact", "method": "source", "id": number},
+            "spotify": {
+                "url": "https://open.spotify.com/search/test",
+                "badge": "search",
+                "method": "search",
+            },
+        },
+    }
 
 
 async def seed_invite(settings: Settings, raw_code: str) -> None:
@@ -36,8 +66,8 @@ async def seed_invite(settings: Settings, raw_code: str) -> None:
                     prefix=parsed.prefix,
                     code_hmac=codes.lookup_hmac(keys.invite_lookup, parsed.body),
                     code_enc=keys.invite_fernet.encrypt(parsed.display.encode()).decode(),
-                    max_uses=2,
-                    uses_left=2,
+                    max_uses=10,
+                    uses_left=10,
                 )
             )
             await db.commit()
@@ -63,6 +93,8 @@ def main() -> None:
     )
     migrate(settings)
     asyncio.run(seed_invite(settings, os.environ["E2E_INVITE_CODE"]))
+    if os.environ.get("E2E_LIVE_RESOLVER") != "1":
+        creator.resolve_for_creator = fake_resolve
     uvicorn.run(
         create_app(settings), host="127.0.0.1", port=port, server_header=False, log_level="warning"
     )

@@ -4,7 +4,7 @@ import { randomInviteCode } from './secrets'
 test('an invite link opens a session and leaves no code in the address bar', async ({ page }) => {
   await page.goto(`/join#${state().inviteCode}`)
   await expect(page.getByText("You're in!")).toBeVisible()
-  await expect(page.getByText('This invite lets you create 2 calendars.')).toBeVisible()
+  await expect(page.getByText(/This invite lets you create \d+ calendars?\./)).toBeVisible()
   expect(new URL(page.url()).hash).toBe('')
   const cookie = (await page.context().cookies()).find((item) => item.name === '__Host-ad_session')
   expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: 'Lax', path: '/' })

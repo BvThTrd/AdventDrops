@@ -1,0 +1,318 @@
+import asyncio
+import re
+from typing import Any
+
+import pytest
+from fastapi import FastAPI
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.config import Keys
+from app.models import Calendar
+from app.resolver.service import ResolveError
+from app.routes import creator
+from tests.helpers import client_from, create_invite, join, pow_solution
+
+CALENDAR = {"title": "Noel 2026", "from_name": "Kiki", "start_date": "2026-12-01"}
+
+
+def payload(number: int) -> dict[str, Any]:
+    return {
+        "source_platform": "deezer",
+        "source_url": f"https://www.deezer.com/track/{number}",
+        "title": f"Song {number}",
+        "artist": "Artist",
+        "duration_ms": 200_000,
+        "artwork_url": None,
+        "isrc": None,
+        "links": {
+            "deezer": {
+                "url": f"https://www.deezer.com/track/{number}",
+                "badge": "exact",
+                "method": "source",
+                "id": str(number),
+            },
+            "spotify": {
+                "url": "https://open.spotify.com/search/x",
+                "badge": "search",
+                "method": "search",
+            },
+        },
+    }
+
+
+@pytest.fixture(autouse=True)
+def fake_resolver(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def resolve(db: Any, resolver: Any, url: str, session_id: int, quota: int) -> Any:
+        if "amazon" in url:
+            raise ResolveError("amazon_source")
+        await asyncio.sleep(0)
+        return payload(int(re.findall(r"\d+", url)[-1]))
+
+    monkeypatch.setattr(creator, "resolve_for_creator", resolve)
+
+
+async def creator_client(
+    app: FastAPI, db: AsyncSession, keys: Keys, ip: str, uses: int = 3
+) -> AsyncClient:
+    http = client_from(app, ip)
+    _, code = await create_invite(db, keys, uses=uses)
+    assert (await join(http, code)).status_code == 200
+    return http
+
+
+async def new_calendar(http: AsyncClient, **overrides: Any) -> dict[str, Any]:
+    response = await http.post("/api/calendars", json={**CALENDAR, **overrides})
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+async def add(http: AsyncClient, calendar_id: int, number: int) -> dict[str, Any]:
+    response = await http.post(
+        f"/api/calendars/{calendar_id}/tracks",
+        json={"url": f"https://www.deezer.com/track/{number}"},
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+async def test_creating_a_calendar_uses_one_invite_use(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    http = await creator_client(app, db, keys, "198.51.100.1", uses=2)
+    created = await new_calendar(http, message="Line one\r\nLine two")
+    assert created["status"] == "draft"
+    assert created["message"] == "Line one\nLine two"
+    assert re.fullmatch(r"[A-Za-z0-9]{12}", created["slug"])
+    assert created["share_url"] == f"https://testserver/c/{created['slug']}"
+    assert (await http.get("/api/session")).json()["uses_left"] == 1
+    mine = (await http.get("/api/my/calendars")).json()
+    assert [item["id"] for item in mine] == [created["id"]]
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"unlock_mode": "fixed", "fixed_tz": "Mars/Olympus"},
+        {"title": "Bad\x00title"},
+        {"title": "   "},
+        {"day_count": 40},
+        {"start_date": "1999-12-01"},
+        {"extra": "field"},
+    ],
+)
+async def test_invalid_calendars_are_refused(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys, overrides: dict[str, Any]
+) -> None:
+    http = await creator_client(app, db, keys, "198.51.100.2")
+    response = await http.post("/api/calendars", json={**CALENDAR, **overrides})
+    assert response.status_code == 422
+
+
+async def test_two_creators_racing_for_the_last_use(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    _, code = await create_invite(db, keys, uses=1)
+    first, second = client_from(app, "198.51.100.3"), client_from(app, "198.51.100.4")
+    for http in (first, second):
+        assert (await join(http, code)).status_code == 200
+    results = await asyncio.gather(
+        first.post("/api/calendars", json=CALENDAR), second.post("/api/calendars", json=CALENDAR)
+    )
+    assert sorted(response.status_code for response in results) == [201, 409]
+
+
+async def test_edit_link_sessions_cannot_create(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    owner = await creator_client(app, db, keys, "198.51.100.5")
+    calendar = await new_calendar(owner)
+    published = (await owner.post(f"/api/calendars/{calendar['id']}/publish")).json()
+    token = published["edit_url"].split("#", 1)[1]
+    other = client_from(app, "198.51.100.6")
+    solution = await pow_solution(other, purpose="edit")
+    assert (
+        await other.post("/api/edit/exchange", json={"token": token, "pow": solution})
+    ).status_code == 200
+    response = await other.post("/api/calendars", json=CALENDAR)
+    assert response.json()["error"] == "no_invite"
+    assert (await other.get(f"/api/calendars/{calendar['id']}")).status_code == 200
+
+
+async def test_songs_fill_the_next_free_day_even_in_parallel(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    http = await creator_client(app, db, keys, "198.51.100.7")
+    calendar = await new_calendar(http, day_count=3)
+    results = await asyncio.gather(*(add(http, calendar["id"], number) for number in range(1, 6)))
+    days = sorted((track["day"] for track in results), key=lambda day: day or 99)
+    assert days == [1, 2, 3, None, None]
+    amazon = await http.post(
+        f"/api/calendars/{calendar['id']}/tracks", json={"url": "https://music.amazon.com/tracks/1"}
+    )
+    assert amazon.status_code == 400
+    assert amazon.json()["error"] == "resolve_amazon_source"
+
+
+async def test_editing_a_song_and_its_links(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    http = await creator_client(app, db, keys, "198.51.100.8")
+    calendar = await new_calendar(http)
+    track = await add(http, calendar["id"], 1)
+    url = f"/api/calendars/{calendar['id']}/tracks/{track['id']}"
+    spotify = "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=x"
+    response = await http.patch(
+        url, json={"note": "For you", "pinned": True, "links": {"spotify": spotify}}
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["note"], body["pinned"]) == ("For you", True)
+    assert body["links"]["spotify"] == {
+        "url": "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+        "badge": "exact",
+        "method": "manual",
+    }
+    for platform, bad in (
+        ("spotify", "https://www.deezer.com/track/1"),
+        ("amazon_music", "https://music.amazon.evil.example/tracks/1"),
+        ("youtube", "javascript:alert(1)"),
+    ):
+        refused = await http.patch(url, json={"links": {platform: bad}})
+        assert refused.status_code == 400, platform
+    reset = await http.patch(url, json={"links": {"spotify": ""}})
+    assert reset.json()["links"]["spotify"]["badge"] == "search"
+
+
+async def test_reorder_shuffle_and_shrinking(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    http = await creator_client(app, db, keys, "198.51.100.9")
+    calendar = await new_calendar(http, day_count=4)
+    first, second, third = [await add(http, calendar["id"], n) for n in (1, 2, 3)]
+    base = f"/api/calendars/{calendar['id']}"
+
+    swapped = await http.put(
+        f"{base}/order",
+        json={
+            "days": [
+                {"track_id": first["id"], "day": 2},
+                {"track_id": second["id"], "day": 1},
+                {"track_id": third["id"], "day": None},
+            ]
+        },
+    )
+    assert swapped.status_code == 200
+    days = {track["id"]: track["day"] for track in swapped.json()["tracks"]}
+    assert days == {first["id"]: 2, second["id"]: 1, third["id"]: None}
+
+    duplicate = await http.put(
+        f"{base}/order",
+        json={
+            "days": [
+                {"track_id": first["id"], "day": 1},
+                {"track_id": second["id"], "day": 1},
+                {"track_id": third["id"], "day": None},
+            ]
+        },
+    )
+    missing = await http.put(f"{base}/order", json={"days": [{"track_id": first["id"], "day": 1}]})
+    assert duplicate.status_code == missing.status_code == 400
+
+    await http.patch(f"{base}/tracks/{first['id']}", json={"pinned": True})
+    for _ in range(5):
+        shuffled = (await http.post(f"{base}/shuffle")).json()
+        pinned = next(track for track in shuffled["tracks"] if track["id"] == first["id"])
+        assert pinned["day"] == 2
+        assert shuffled["placed_count"] == 3
+
+    shrunk = (await http.patch(base, json={"day_count": 1})).json()
+    assert shrunk["placed_count"] <= 1
+    assert all(track["day"] in (1, None) for track in shrunk["tracks"])
+
+
+async def test_publish_gives_the_edit_link_once(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    http = await creator_client(app, db, keys, "198.51.100.10")
+    calendar = await new_calendar(http)
+    first = (await http.post(f"/api/calendars/{calendar['id']}/publish")).json()
+    again = (await http.post(f"/api/calendars/{calendar['id']}/publish")).json()
+    assert first["edit_url"].startswith("https://testserver/edit#")
+    assert again["edit_url"] is None
+    assert first["calendar"]["status"] == "published"
+    assert first["calendar"]["has_edit_link"] is True
+
+    rotated = (await http.post(f"/api/calendars/{calendar['id']}/edit-link")).json()["edit_url"]
+    assert rotated != first["edit_url"]
+    assert (await http.get(f"/api/calendars/{calendar['id']}")).status_code == 200
+    stranger = client_from(app, "198.51.100.11")
+    old_token = first["edit_url"].split("#", 1)[1]
+    solution = await pow_solution(stranger, purpose="edit")
+    stale = await stranger.post("/api/edit/exchange", json={"token": old_token, "pow": solution})
+    assert stale.status_code == 400
+
+
+async def test_preview_follows_the_date_slider(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    http = await creator_client(app, db, keys, "198.51.100.12")
+    calendar = await new_calendar(http, day_count=5)
+    for number in range(1, 6):
+        await add(http, calendar["id"], number)
+    base = f"/api/calendars/{calendar['id']}/preview"
+    before = (await http.get(base, params={"as_of": "2026-11-30", "tz": "America/Montreal"})).json()
+    third = (await http.get(base, params={"as_of": "2026-12-03", "tz": "America/Montreal"})).json()
+    assert [tile["state"] for tile in before["tiles"]] == ["locked"] * 5
+    assert [tile["state"] for tile in third["tiles"]] == ["unlocked"] * 3 + ["locked"] * 2
+    assert third["tiles"][2]["track"]["title"] == "Song 3"
+    assert third["tiles"][2]["track"]["embeds"]["deezer"].endswith("/track/3")
+    assert "track" not in third["tiles"][3]
+    assert third["timezone"] == "America/Montreal"
+
+
+async def test_other_people_cannot_touch_my_calendar(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    owner = await creator_client(app, db, keys, "198.51.100.13")
+    calendar = await new_calendar(owner)
+    track = await add(owner, calendar["id"], 1)
+    intruder = await creator_client(app, db, keys, "198.51.100.14")
+    base = f"/api/calendars/{calendar['id']}"
+    attempts = [
+        intruder.get(base),
+        intruder.patch(base, json={"title": "Mine now"}),
+        intruder.delete(base),
+        intruder.post(f"{base}/publish"),
+        intruder.post(f"{base}/edit-link"),
+        intruder.patch(f"{base}/tracks/{track['id']}", json={"note": "x"}),
+        intruder.get(f"{base}/qr.svg"),
+    ]
+    for response in await asyncio.gather(*attempts):
+        assert response.status_code == 404
+    assert (await client_from(app, "198.51.100.15").get(base)).status_code == 401
+
+
+async def test_disabled_calendars_are_frozen(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    http = await creator_client(app, db, keys, "198.51.100.16")
+    calendar = await new_calendar(http)
+    stored = await db.get(Calendar, calendar["id"])
+    assert stored is not None
+    stored.status = "disabled"
+    await db.commit()
+    response = await http.patch(f"/api/calendars/{calendar['id']}", json={"title": "x"})
+    assert response.status_code == 403
+
+
+async def test_qr_code_and_delete(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    http = await creator_client(app, db, keys, "198.51.100.17")
+    calendar = await new_calendar(http)
+    qr = await http.get(f"/api/calendars/{calendar['id']}/qr.svg")
+    assert qr.headers["content-type"] == "image/svg+xml"
+    assert qr.text.startswith("<svg")
+    assert (await http.delete(f"/api/calendars/{calendar['id']}")).status_code == 204
+    assert (await http.get(f"/api/calendars/{calendar['id']}")).status_code == 404

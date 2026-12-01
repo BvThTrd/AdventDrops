@@ -1,4 +1,4 @@
-from app.resolver.parse import UnsupportedUrl, parse_music_url
+from app.resolver.parse import UnsupportedUrl, is_amazon_music_url, parse_music_url
 from app.resolver.safe_http import SafeHttp
 from app.resolver.sources.page_meta import dig, next_data
 from app.resolver.types import Platform, SourceRef
@@ -25,7 +25,7 @@ SONGLINK_PLATFORMS: dict[str, Platform] = {
 def _accept(platform: Platform, url: str, country: str) -> tuple[str, str | None] | None:
     """Keeps only links that parse back to a track on the platform they claim."""
     if platform == "amazon_music":
-        return (url, None) if url.startswith("https://music.amazon.") else None
+        return (url, None) if is_amazon_music_url(url) else None
     try:
         parsed = parse_music_url(url, country)
     except UnsupportedUrl:
