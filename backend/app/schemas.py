@@ -126,6 +126,11 @@ class TrackPatch(RequestModel):
     links: dict[Platform, Annotated[str, Field(max_length=500)]] | None = None
 
 
+class ReportIn(RequestModel):
+    reason: Literal["spam", "abuse", "copyright", "other"]
+    details: MultiLine = Field(default="", max_length=500)
+
+
 class OrderItem(RequestModel):
     track_id: int
     day: int | None = Field(default=None, ge=1, le=31)

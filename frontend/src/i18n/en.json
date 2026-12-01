@@ -174,7 +174,8 @@
     "preview": {
       "title": "Preview",
       "pretend": "Pretend it is {{date}}",
-      "hint": "This is what your friends see that day. Locked tiles reveal nothing."
+      "hint": "This is what your friends see that day. Locked tiles reveal nothing.",
+      "full": "Open the full preview"
     }
   },
   "publish": {
@@ -189,5 +190,56 @@
     "editLinkHint": "It is shown only once. It lets you edit this calendar from another device. Never share it.",
     "editLink": "Private edit link",
     "newEditLink": "Lost your edit link? Create a new one (the old one stops working)."
+  },
+  "friend": {
+    "from": "From {{name}}",
+    "start": "Open the calendar",
+    "whereListen": "Where do you listen to music?",
+    "dayLabel": "Day {{day}}",
+    "searchOn": "Search on {{platform}}",
+    "openOn": "Open in {{platform}}",
+    "player": "{{platform}} player",
+    "playHere": "Play here ({{platform}})",
+    "morePlatforms": "More platforms",
+    "inDays": "in {{days}}d {{hours}}h",
+    "inHours": "in {{hours}}h {{minutes}}m",
+    "inMinutes": "in {{minutes}} min",
+    "openNow": "Open me!",
+    "catchUp": "Open now",
+    "comingSoon": "Coming soon",
+    "noPeeking": "No peeking!",
+    "tile": {
+      "locked": "Day {{day}}, locked",
+      "today": "Day {{day}}, ready to open",
+      "missed": "Day {{day}}, waiting for you",
+      "opened": "Day {{day}}, opened",
+      "empty": "Day {{day}}, coming soon"
+    },
+    "bigDrop": "The Big Drop",
+    "tapToClose": "Tap outside the card to close",
+    "noDrops": "The songs you open will show up here.",
+    "tabs": {
+      "calendar": "Calendar",
+      "drops": "My Drops ({{count}})"
+    },
+    "remind": "Remind me",
+    "changePlatform": "Change platform",
+    "reportLink": "Report this calendar",
+    "unavailable": "This calendar is not available.",
+    "preview": "Preview as on {{date}}",
+    "backToStudio": "Back to the studio",
+    "report": {
+      "title": "Report this calendar",
+      "reason": "What is wrong?",
+      "reasons": {
+        "spam": "Spam or ads",
+        "abuse": "Hateful or abusive",
+        "copyright": "Copyright",
+        "other": "Something else"
+      },
+      "details": "Details (optional)",
+      "send": "Send the report",
+      "thanks": "Thank you. The site admin will look at it."
+    }
   }
 }
