@@ -1,0 +1,51 @@
+import { expect, state, test } from './fixtures'
+
+test('a creator builds, previews and publishes a calendar', async ({ page }) => {
+  await page.goto(`/join#${state().inviteCode}`)
+  await page.getByRole('link', { name: 'Create a calendar' }).click()
+
+  await page.getByLabel('Title').fill('Noel 2026')
+  await page.getByLabel('From').fill('Kiki')
+  await page.getByLabel('Number of days').fill('5')
+  await page.getByRole('button', { name: 'Create the calendar' }).click()
+  await expect(page.getByRole('heading', { name: 'Noel 2026' })).toBeVisible()
+  await expect(page.getByText('0/5 songs')).toBeVisible()
+
+  await page
+    .getByLabel('Add songs')
+    .fill(['https://www.deezer.com/track/101', 'https://www.deezer.com/track/102', 'https://www.deezer.com/track/103'].join('\n'))
+  await page.getByRole('button', { name: 'Add songs' }).click()
+  await expect(page.getByText('3/5 songs')).toBeVisible()
+  await expect(page.getByText('added')).toHaveCount(3)
+
+  await page.getByRole('button', { name: /^E2E Song 101 Test Artist/ }).click()
+  await page.getByLabel('Your note').fill('Our song from the road trip')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+
+  await page.getByRole('button', { name: /^E2E Song 103 Test Artist/ }).click()
+  await page.getByLabel('Move to').selectOption('5')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  const dayFive = page.locator('li', { hasText: 'Day 5' })
+  await expect(dayFive.getByText('E2E Song 103')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Shuffle' }).click()
+  await expect(page.getByText('3/5 songs')).toBeVisible()
+
+  const preview = page.locator('section', { hasText: 'Preview' })
+  await preview.getByRole('slider').fill('0')
+  await expect(preview.locator('li svg')).toHaveCount(5)
+
+  await page.getByRole('button', { name: 'Publish' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Share your calendar' })
+  await expect(dialog.getByText('2 days have no song yet')).toBeVisible()
+  await expect(dialog.getByLabel('Link for your friends')).toHaveValue(/\/c\/[A-Za-z0-9]{12}$/)
+  await expect(dialog.getByLabel('Private edit link')).toHaveValue(/\/edit#[A-Za-z0-9_-]{43}$/)
+  await expect(dialog.getByRole('img', { name: 'QR code of the share link' })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+
+  await page.goto('/my')
+  const card = page.locator('li', { hasText: 'Noel 2026' })
+  await expect(card.getByText('Published')).toBeVisible()
+  await expect(card.getByText('3/5 songs')).toBeVisible()
+})

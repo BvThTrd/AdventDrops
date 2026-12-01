@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from sqlalchemy import select
 
 from app.config import Keys, Settings
+from app.core.rate_limit import SlidingWindowLimiter
 from app.db import create_engine, create_sessionmaker
 from app.errors import install_error_handlers
 from app.maintenance import run_maintenance_loop
@@ -19,7 +20,7 @@ from app.models import Calendar
 from app.resolver.safe_http import SafeHttp, Throttle
 from app.resolver.service import Resolver
 from app.resolver.sources.ytmusic import YouTubeMusic
-from app.routes import access
+from app.routes import access, creator, public
 from app.web import Frontend, install_admin_frontend, install_public_frontend
 
 
@@ -71,6 +72,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.keys = Keys.from_settings(settings)
+    app.state.public_limiter = SlidingWindowLimiter(limit=120, window_seconds=60)
+    app.state.report_limiter = SlidingWindowLimiter(limit=5, window_seconds=3600)
     install_error_handlers(app)
     app.add_middleware(UnhandledErrorMiddleware)
     app.add_middleware(
@@ -85,6 +88,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"ok": True}
 
     app.include_router(access.router)
+    app.include_router(creator.router)
+    app.include_router(public.router)
     install_admin_frontend(app, settings, frontend)
     install_public_frontend(app, settings, frontend, calendar_preview)
     return app

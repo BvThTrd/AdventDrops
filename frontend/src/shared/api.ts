@@ -27,7 +27,8 @@ export function createApi(base: string) {
       body: json === undefined ? undefined : JSON.stringify(json),
     })
     const isJson = response.headers.get('content-type')?.includes('application/json') ?? false
-    const data: Record<string, unknown> = isJson ? await response.json() : {}
+    const text = await response.text()
+    const data: Record<string, unknown> = isJson && text ? JSON.parse(text) : {}
     if (!response.ok) {
       const code = typeof data.error === 'string' ? data.error : 'http_error'
       const message = typeof data.message === 'string' ? data.message : ''

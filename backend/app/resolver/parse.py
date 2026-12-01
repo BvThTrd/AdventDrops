@@ -32,6 +32,16 @@ _SOUNDCLOUD_NOT_USERS = frozenset(
 )
 
 
+_AMAZON_MUSIC_HOST = re.compile(
+    r"music\.amazon\.(com|ca|fr|de|es|it|in|nl|se|pl|co\.uk|co\.jp|com\.au|com\.br|com\.mx)"
+)
+
+
+def is_amazon_music_url(url: str) -> bool:
+    parts = urlsplit(url)
+    return parts.scheme == "https" and bool(_AMAZON_MUSIC_HOST.fullmatch(parts.hostname or ""))
+
+
 class UnsupportedUrl(ValueError):
     def __init__(self, reason: str) -> None:
         super().__init__(reason)
