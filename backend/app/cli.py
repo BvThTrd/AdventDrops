@@ -3,6 +3,7 @@ import base64
 import getpass
 import secrets
 import sqlite3
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -52,12 +53,22 @@ def serve(settings: Settings) -> None:
     )
 
 
+def require_terminal() -> None:
+    if not sys.stdout.isatty():
+        raise SystemExit(
+            "This command prints a secret. Run it in an interactive terminal "
+            "(for example docker run --rm -it ...) so the value never lands in captured logs."
+        )
+
+
 def new_secrets() -> None:
+    require_terminal()
     print(f"ADMIN_PATH={secrets.token_urlsafe(24)}")
     print(f"APP_SECRET={secrets.token_urlsafe(48)}")
 
 
 def hash_password() -> None:
+    require_terminal()
     password = getpass.getpass("Admin password: ")
     if len(password) < MIN_PASSWORD_LENGTH:
         raise SystemExit(f"Use at least {MIN_PASSWORD_LENGTH} characters.")
@@ -68,6 +79,7 @@ def hash_password() -> None:
 
 
 def totp_setup(svg: Path | None) -> None:
+    require_terminal()
     secret = pyotp.random_base32()
     uri = TOTP(secret).provisioning_uri(name="admin", issuer_name="Advent Drops")
     qr = segno.make(uri, error="m")
