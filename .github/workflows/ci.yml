@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: secrets
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+
+  hygiene:
+    name: hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: No tracked env files, databases or keys
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)\.env($|\.)|\.(db|sqlite3?|pem|key)$' | grep -v '\.env\.example$' || true)
+          if [ -n "$bad" ]; then echo "Tracked files that must never be committed:"; echo "$bad"; exit 1; fi
+      - name: Text files are ASCII only
+        run: |
+          files=$(git ls-files | grep -vE '(^|/)(package-lock\.json|uv\.lock)$' || true)
+          if [ -z "$files" ]; then exit 0; fi
+          if echo "$files" | xargs grep -nIP '[^\x00-\x7F]'; then
+            echo "Non-ASCII characters found (use escapes such as \\u00e9 in JSON or code)."
+            exit 1
+          fi
