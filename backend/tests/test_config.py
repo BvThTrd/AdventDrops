@@ -1,0 +1,68 @@
+import base64
+import ipaddress
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from pydantic import ValidationError
+
+from app.config import BACKEND_DIR, Keys
+from app.db import sqlite_url
+from tests.conftest import FAST_HASHER, make_settings
+
+
+def test_password_hash_accepts_raw_and_base64(tmp_path: Path) -> None:
+    raw = FAST_HASHER.hash("a long enough password")
+    encoded = base64.b64encode(raw.encode()).decode()
+    for value in (raw, encoded):
+        settings = make_settings(tmp_path, admin_password_hash=value)
+        assert settings.admin_password_hash.get_secret_value() == raw
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("admin_path", "short"),
+        ("admin_path", "contains/slash-0123456789abcdef"),
+        ("admin_password_hash", "plaintext-password"),
+        ("admin_totp_secret", "not base32!"),
+        ("admin_totp_secret", "JBSWY3DP"),
+        ("app_secret", "too-short"),
+        ("public_base_url", "https://example.com/path"),
+        ("public_base_url", "ftp://example.com"),
+    ],
+)
+def test_invalid_settings_are_rejected(tmp_path: Path, field: str, value: str) -> None:
+    with pytest.raises(ValidationError):
+        make_settings(tmp_path, **{field: value})
+
+
+def test_trusted_proxies_and_base_url_are_normalized(tmp_path: Path) -> None:
+    settings = make_settings(
+        tmp_path,
+        trusted_proxy_ips="172.18.0.1, 10.0.0.0/8,2001:db8::1",
+        public_base_url="https://drops.example.com/",
+    )
+    assert settings.trusted_proxy_ips == (
+        ipaddress.ip_network("172.18.0.1/32"),
+        ipaddress.ip_network("10.0.0.0/8"),
+        ipaddress.ip_network("2001:db8::1/128"),
+    )
+    assert settings.public_base_url == "https://drops.example.com"
+
+
+def test_derived_keys_are_distinct_and_stable(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path)
+    keys, again = Keys.from_settings(settings), Keys.from_settings(settings)
+    assert keys.invite_lookup == again.invite_lookup
+    assert len({keys.invite_lookup, keys.pow_hmac, keys.ip_hash}) == 3
+
+
+def test_migrations_match_models(tmp_path: Path) -> None:
+    config = Config(str(BACKEND_DIR / "alembic.ini"))
+    config.attributes["configure_logger"] = False
+    config.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
+    config.set_main_option("sqlalchemy.url", sqlite_url(tmp_path / "migrated.db", driver=""))
+    command.upgrade(config, "head")
+    command.check(config)

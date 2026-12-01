@@ -1,0 +1,132 @@
+import base64
+import binascii
+import ipaddress
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Annotated, Literal
+from urllib.parse import urlsplit
+
+from cryptography.fernet import Fernet
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+IpNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+ARGON2ID_PREFIX = "$argon2id$"
+_ADMIN_PATH_RE = re.compile(r"[A-Za-z0-9_-]{24,128}")
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", frozen=True)
+
+    app_env: Literal["production", "development", "test"] = "production"
+    app_secret: SecretStr = Field(min_length=32)
+    public_base_url: str
+    admin_path: SecretStr
+    admin_password_hash: SecretStr
+    admin_totp_secret: SecretStr
+    trusted_proxy_ips: Annotated[tuple[IpNetwork, ...], NoDecode] = ()
+    database_path: Path = BACKEND_DIR / "data" / "advent.db"
+    static_dir: Path = BACKEND_DIR / "static"
+    lookup_daily_quota: int = Field(default=150, ge=1, le=10_000)
+    itunes_country: str = Field(default="us", pattern=r"^[a-z]{2}$")
+    songlink_page_enabled: bool = False
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    @field_validator("trusted_proxy_ips", mode="before")
+    @classmethod
+    def _parse_networks(cls, value: object) -> object:
+        if isinstance(value, str):
+            return tuple(
+                ipaddress.ip_network(part.strip(), strict=False)
+                for part in value.split(",")
+                if part.strip()
+            )
+        return value
+
+    @field_validator("public_base_url")
+    @classmethod
+    def _check_base_url(cls, value: str) -> str:
+        parts = urlsplit(value)
+        if (
+            parts.scheme not in {"http", "https"}
+            or not parts.netloc
+            or parts.query
+            or parts.fragment
+            or parts.path not in {"", "/"}
+        ):
+            raise ValueError("must be an origin such as https://drops.example.com")
+        return f"{parts.scheme}://{parts.netloc}"
+
+    @field_validator("admin_path")
+    @classmethod
+    def _check_admin_path(cls, value: SecretStr) -> SecretStr:
+        if not _ADMIN_PATH_RE.fullmatch(value.get_secret_value()):
+            raise ValueError("must be 24 to 128 URL-safe characters (see the new-secrets command)")
+        return value
+
+    @field_validator("admin_password_hash", mode="before")
+    @classmethod
+    def _decode_password_hash(cls, value: object) -> object:
+        # Compose and Portainer interpolate "$" in env values, so the CLI prints the
+        # hash base64-encoded; a raw argon2id string is accepted too.
+        raw = value.get_secret_value() if isinstance(value, SecretStr) else value
+        if isinstance(raw, str) and not raw.startswith(ARGON2ID_PREFIX):
+            try:
+                raw = base64.b64decode(raw, validate=True).decode("ascii")
+            except (binascii.Error, UnicodeDecodeError) as exc:
+                raise ValueError(
+                    "must be an argon2id hash (see the hash-password command)"
+                ) from exc
+        if not isinstance(raw, str) or not raw.startswith(ARGON2ID_PREFIX):
+            raise ValueError("must be an argon2id hash (see the hash-password command)")
+        return raw
+
+    @field_validator("admin_totp_secret")
+    @classmethod
+    def _check_totp_secret(cls, value: SecretStr) -> SecretStr:
+        secret = value.get_secret_value().upper()
+        try:
+            decoded = base64.b32decode(secret + "=" * (-len(secret) % 8))
+        except binascii.Error as exc:
+            raise ValueError("must be a base32 TOTP secret (see the totp-setup command)") from exc
+        if len(decoded) < 16:
+            raise ValueError("must hold at least 128 bits (see the totp-setup command)")
+        return SecretStr(secret)
+
+    @property
+    def admin_prefix(self) -> str:
+        return f"/{self.admin_path.get_secret_value()}"
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
+
+@dataclass(frozen=True)
+class Keys:
+    invite_lookup: bytes
+    invite_fernet: Fernet
+    pow_hmac: bytes
+    ip_hash: bytes
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> "Keys":
+        secret = settings.app_secret.get_secret_value().encode()
+        return cls(
+            invite_lookup=_derive(secret, "invite-lookup"),
+            invite_fernet=Fernet(base64.urlsafe_b64encode(_derive(secret, "invite-encryption"))),
+            pow_hmac=_derive(secret, "proof-of-work"),
+            ip_hash=_derive(secret, "ip-hash"),
+        )
+
+
+def _derive(secret: bytes, purpose: str) -> bytes:
+    hkdf = HKDF(
+        algorithm=hashes.SHA256(), length=32, salt=None, info=f"advent-drops/{purpose}".encode()
+    )
+    return hkdf.derive(secret)
