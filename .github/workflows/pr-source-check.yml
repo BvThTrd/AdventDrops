@@ -1,0 +1,32 @@
+name: pr-source-check
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  source-branch:
+    name: source-branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only develop or hotfix/* may target main
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$BASE" != "main" ]; then
+            echo "Target is $BASE, no source restriction."
+            exit 0
+          fi
+          if [ "$HEAD_REPO" != "$REPO" ]; then
+            echo "Pull requests into main must come from this repository."
+            exit 1
+          fi
+          case "$HEAD" in
+            develop|hotfix/*) echo "Source branch $HEAD is allowed into main." ;;
+            *) echo "Pull requests into main must come from develop or hotfix/*, got $HEAD."; exit 1 ;;
+          esac
