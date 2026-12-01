@@ -1,5 +1,6 @@
 import base64
 import ipaddress
+import logging
 from pathlib import Path
 
 import pytest
@@ -7,7 +8,7 @@ from alembic import command
 from alembic.config import Config
 from pydantic import ValidationError
 
-from app.config import BACKEND_DIR, Keys
+from app.config import BACKEND_DIR, Keys, keeps_secure_cookies
 from app.db import sqlite_url
 from tests.conftest import FAST_HASHER, make_settings
 
@@ -66,3 +67,32 @@ def test_migrations_match_models(tmp_path: Path) -> None:
     config.set_main_option("sqlalchemy.url", sqlite_url(tmp_path / "migrated.db", driver=""))
     command.upgrade(config, "head")
     command.check(config)
+
+
+@pytest.mark.parametrize(
+    ("origin", "keeps"),
+    [
+        ("https://drops.example.com", True),
+        ("http://127.0.0.1:8010", True),
+        ("http://localhost:8000", True),
+        ("http://[::1]:8000", True),
+        ("http://advent.localhost", True),
+        ("http://192.168.1.20:8010", False),
+        ("http://devserver:8000", False),
+    ],
+)
+def test_which_addresses_keep_secure_cookies(origin: str, keeps: bool) -> None:
+    assert keeps_secure_cookies(origin) is keeps
+
+
+def test_startup_warns_about_plain_http_addresses(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    from app.main import create_app
+
+    caplog.set_level(logging.WARNING, logger="app.main")
+    create_app(make_settings(tmp_path, public_base_url="http://192.168.1.20:8010"))
+    assert "browsers will refuse the sign-in cookie" in caplog.text
+    caplog.clear()
+    create_app(make_settings(tmp_path, public_base_url="http://127.0.0.1:8010"))
+    assert caplog.text == ""

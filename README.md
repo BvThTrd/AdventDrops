@@ -126,6 +126,7 @@ If something goes wrong:
 |---|---|
 | `Bind for ...:8000 failed: port is already allocated` | Another program uses that port. Set another `PORT` in `.env`, then `docker compose up -d`. |
 | `dependency failed to start: container advent-drops-app-1 is unhealthy` | The app did not start. `docker compose logs app` shows why. |
+| Joining says "Your browser refused the sign-in cookie", or creating a calendar says "Your session ended" | The site is opened over plain `http://` at an address other than `127.0.0.1`, and browsers drop the `Secure` sign-in cookie there. Serve it over HTTPS (reverse proxy), or set `PUBLIC_BASE_URL=http://127.0.0.1:<port>` in `.env` and reach the server through an SSH tunnel: `ssh -L <port>:127.0.0.1:<port> you@server`. |
 | The app keeps restarting and its logs say `exec /app/.venv/bin/python: operation not permitted` | Your Docker host refuses the `no-new-privileges` option (common with Docker inside a Proxmox LXC container). Add `NO_NEW_PRIVILEGES=false` to `.env`, then `docker compose up -d`. The image contains no setuid program, so the app loses no protection. |
 
 ## Install from source (for development)

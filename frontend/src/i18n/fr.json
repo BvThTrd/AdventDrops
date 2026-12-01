@@ -22,7 +22,8 @@
     "allowance_one": "Cette invitation te permet de cr\u00e9er {{count}} calendrier.",
     "allowance_other": "Cette invitation te permet de cr\u00e9er {{count}} calendriers.",
     "create": "Cr\u00e9er un calendrier",
-    "myCalendars": "Mes calendriers"
+    "myCalendars": "Mes calendriers",
+    "cookieBlocked": "Ton navigateur a refus\u00e9 le cookie de connexion : impossible de continuer depuis cette adresse. Ouvre le site en https://, ou \u00e0 l'adresse http://127.0.0.1 avec un tunnel SSH."
   },
   "edit": {
     "title": "Ouverture de ton calendrier",

@@ -25,6 +25,10 @@ export function EditExchange() {
           method: 'POST',
           json: { token, pow },
         })
+        if (!(await api<{ active: boolean }>('/session')).active) {
+          setError(t('join.cookieBlocked'))
+          return
+        }
         navigate(`/studio/${result.calendar_id}`, { replace: true })
       } catch (caught) {
         setError(

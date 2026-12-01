@@ -34,6 +34,17 @@ def site_origin(value: str) -> str:
     return f"{parts.scheme}://{parts.netloc}"
 
 
+def keeps_secure_cookies(origin: str) -> bool:
+    """Browsers store Secure cookies over https, and over plain http only on a loopback address."""
+    parts = urlsplit(origin)
+    host = (parts.hostname or "").lower()
+    return (
+        parts.scheme == "https"
+        or host in {"127.0.0.1", "localhost", "::1"}
+        or host.endswith(".localhost")
+    )
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", frozen=True)
 

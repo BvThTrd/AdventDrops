@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -6,7 +7,7 @@ import httpx
 from fastapi import FastAPI, Request
 from sqlalchemy import select
 
-from app.config import Keys, Settings
+from app.config import Keys, Settings, keeps_secure_cookies
 from app.core.rate_limit import SlidingWindowLimiter
 from app.db import create_engine, create_sessionmaker
 from app.errors import install_error_handlers
@@ -22,6 +23,8 @@ from app.resolver.service import Resolver
 from app.resolver.sources.ytmusic import YouTubeMusic
 from app.routes import access, creator, public
 from app.web import Frontend, install_admin_frontend, install_public_frontend
+
+logger = logging.getLogger("app.main")
 
 
 async def calendar_preview(request: Request, slug: str) -> tuple[str, str] | None:
@@ -46,6 +49,12 @@ def build_resolver(settings: Settings, client: httpx.AsyncClient) -> Resolver:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()  # type: ignore[call-arg]
+    if not keeps_secure_cookies(settings.public_base_url):
+        logger.warning(
+            "PUBLIC_BASE_URL=%s is plain http on a non-local address: browsers will refuse "
+            "the sign-in cookie, so nobody can join. Use https:// or http://127.0.0.1.",
+            settings.public_base_url,
+        )
     frontend = Frontend(settings.static_dir)
 
     @asynccontextmanager
