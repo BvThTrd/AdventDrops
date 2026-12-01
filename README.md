@@ -1,17 +1,240 @@
 # Advent Drops
 
-Invite-only musical advent calendars. Someone with an invite code builds a calendar of songs and
-shares one link. Friends open one tile per day, at midnight in their own timezone, and listen on
-the platform they prefer.
+Invite-only musical advent calendars. You build a calendar of songs and share one link. Your
+friends open one tile a day, at midnight where they live, and listen on the platform they prefer.
 
-Status: under construction.
+- One song a day, from December 1 to 24 or any dates you pick (1 to 31 days)
+- Paste a link from any big platform: the site finds the same song everywhere else, with no API key
+- Tiles stay sealed until midnight: the server never sends a locked song to the browser
+- Invite only: nobody creates a calendar without a code you handed out
+- Self-hosted: one Python process, one SQLite file, no third-party account needed
+- English and French, picked from the browser language
 
-## Stack
+## How it works
 
-- Server: Python 3.13, FastAPI, SQLAlchemy, SQLite
-- Pages: React + TypeScript (Vite), compiled to static files served by the Python server
-- Delivery: a single Docker image
+**Creators** open an invite link (or type the code on the home page) and create a calendar. They
+paste song links, one per line, and every link becomes a card with its cover, title, artist and
+the song on every platform. They order the days by drag and drop, shuffle (pinned songs keep their
+day), add a personal note per song, and preview any date with a slider to see exactly what friends
+will see. Publishing gives a share link (with a QR code) for friends and a private edit link to
+manage the calendar from another device.
+
+**Friends** open the share link, choose where they listen (Spotify, Apple Music, YouTube Music,
+YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
+
+- locked tiles show a countdown, and tapping one only says "No peeking!"
+- today's tile glows; missed days can be opened any time
+- opening a tile plays a short reveal, then a song card with a big "Open in <your platform>"
+  button, the other platforms, an optional inline player and the creator's note
+- opened songs are collected in "My Drops", and "Remind me" adds one daily reminder to their
+  calendar app
+
+**The admin** hands out invite codes. Each code has a number of uses (one use creates one
+calendar) and an optional expiry. The admin panel (in progress) adds revocation, printable QR
+cards and moderation of calendars.
+
+## Song links without API keys
+
+| Pasted from | How the song is identified |
+|---|---|
+| Deezer | public API, including the ISRC |
+| Apple Music | iTunes lookup API |
+| Spotify | data from the public embed page |
+| YouTube, YouTube Music | YouTube Music web API (ytmusicapi), oEmbed as fallback |
+| SoundCloud | oEmbed |
+| TIDAL | public page tags |
+
+The song is then searched on Deezer, Apple Music, YouTube Music and YouTube, and matched by ISRC or
+by cleaned title, artist and duration (within 3 seconds). Below the match threshold the platform
+gets a search link instead: a friend may land on a search page, never on the wrong song. Spotify,
+SoundCloud, TIDAL and Amazon Music get an exact link when the song was pasted from them, a search
+link otherwise. Creators see a badge on every link (exact, matched or search) and can replace any
+of them by pasting the right one.
+
+ytmusicapi and the optional song.link page reader are unofficial and can break without notice.
+When one fails, only that platform falls back to a search link; calendars keep working.
+
+## Security and privacy
+
+- Invite codes carry 80 random bits plus a check letter that catches typos in the browser
+- Guessing is slowed per IP, per network (/24 and /64) and site-wide: escalating lockouts (15 min,
+  1 h, 6 h, 24 h) and a proof-of-work challenge that gets harder after each failure
+- The admin area lives under a secret path; its sign-in (password plus a TOTP code) comes with the
+  admin panel
+- Every secret is an environment variable; the repository never contains one
+- No accounts and no email. The only personal data is IP addresses in security logs, deleted
+  after 30 days. Friends' progress stays in their own browser.
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## Quick install (run from source)
+
+You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 by itself), Node.js 22 or newer,
+and git. The commands are the same in PowerShell, macOS and Linux terminals.
+
+**1. Get the code and build the pages**
+
+```
+git clone https://github.com/BvThTrd/AdventDrops.git
+cd AdventDrops/frontend
+npm ci
+npm run build
+cd ../backend
+uv sync
+```
+
+**2. Generate your secrets** (in an interactive terminal: these commands refuse to print a secret
+into a pipe or a log)
+
+```
+uv run python -m app.cli new-secrets
+uv run python -m app.cli hash-password
+uv run python -m app.cli totp-setup
+```
+
+`new-secrets` prints `ADMIN_PATH` and `APP_SECRET`. `hash-password` asks for your admin password and
+prints `ADMIN_PASSWORD_HASH`. `totp-setup` shows a QR code to scan with your authenticator app and
+prints `ADMIN_TOTP_SECRET` (if the QR code does not render, add `--svg totp.svg` and delete the file
+after scanning).
+
+**3. Create `backend/.env`** with those values (git ignores this file):
+
+```
+APP_ENV=development
+PUBLIC_BASE_URL=http://127.0.0.1:8000
+APP_SECRET=<from new-secrets>
+ADMIN_PATH=<from new-secrets>
+ADMIN_PASSWORD_HASH=<from hash-password>
+ADMIN_TOTP_SECRET=<from totp-setup>
+STATIC_DIR=../frontend/dist
+```
+
+**4. Create the database and your first invite**
+
+```
+uv run python -m app.cli migrate
+uv run python -m app.cli invite create --label "Family" --uses 3
+```
+
+The second command prints the code and the invite link, for example
+`http://127.0.0.1:8000/join#NOEL-7K3Q-9TFD-M2RW-4HJP-A`.
+
+**5. Start the server**
+
+```
+uv run uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+Open the invite link, create your first calendar, paste a few songs and publish it.
+
+Good to know:
+
+- Browse with exactly the address in `PUBLIC_BASE_URL`: the server refuses form posts coming from
+  any other origin (`localhost` and `127.0.0.1` count as different).
+- Session cookies are `Secure`. Locally, Chrome, Edge and Firefox accept them on `127.0.0.1`; in
+  production the site must be served over HTTPS.
+- On Windows, run step 2 in PowerShell or Windows Terminal: Git Bash is not seen as an interactive
+  terminal.
+- The server needs outbound internet access to reach the music platforms.
+
+## Managing invites
+
+```
+uv run python -m app.cli invite create --label "Family" --uses 5 --prefix NOEL --expires 2026-12-31
+uv run python -m app.cli invite list
+```
+
+Codes look like `NOEL-7K3Q-9TFD-M2RW-4HJP-A`: a readable prefix you choose, 16 random characters
+and a check letter. Share the invite link (`https://<your-site>/join#<code>`) rather than the bare
+code. The code sits after the `#`, which browsers never send to servers, so it stays out of logs
+and link previews. Treat a link like a house key: anyone holding it can create calendars until its
+uses run out.
+
+## Configuration
+
+Every setting is an environment variable (or a line in `backend/.env`).
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `PUBLIC_BASE_URL` | yes | | Address of the site, `https://...` in production |
+| `APP_SECRET` | yes | | Master secret (32+ characters). Invite codes depend on it: never change it lightly |
+| `ADMIN_PATH` | yes | | Secret path of the admin area (24+ URL-safe characters) |
+| `ADMIN_PASSWORD_HASH` | yes | | Output of `hash-password` |
+| `ADMIN_TOTP_SECRET` | yes | | Output of `totp-setup` |
+| `APP_ENV` | no | `production` | `production` turns on HSTS |
+| `TRUSTED_PROXY_IPS` | no | none | IPs or CIDR ranges of your reverse proxy, the only ones allowed to set `X-Forwarded-For` |
+| `DATABASE_PATH` | no | `backend/data/advent.db` | SQLite database file |
+| `STATIC_DIR` | no | `backend/static` | Folder holding the built pages (`frontend/dist`) |
+| `LOOKUP_DAILY_QUOTA` | no | `150` | New songs one creator can look up per day |
+| `ITUNES_COUNTRY` | no | `us` | Apple Music store used for links, for example `ca` or `fr` |
+| `SONGLINK_PAGE_ENABLED` | no | `false` | Also read song.link pages (unofficial) to fill TIDAL and Amazon Music links |
+| `LOG_LEVEL` | no | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
+
+## Running it for real
+
+The target setup is one container behind your own HTTPS reverse proxy, for example a Portainer
+stack on a small VPS. The Docker image, the compose file and a step-by-step deployment guide are
+the next piece of work. The container will run:
+
+```
+uv run python -m app.cli serve
+uv run python -m app.cli backup --dir /backups --keep 14 --every-hours 24
+```
+
+`serve` applies the database migrations, then serves on port 8000 with the admin path removed from
+every log line. `backup` copies the SQLite file safely while the site runs and keeps the last 14
+copies.
+
+Before going live:
+
+- serve the site over HTTPS only
+- set `TRUSTED_PROXY_IPS` to your reverse proxy, otherwise every visitor shares the proxy's IP and
+  one person's lockout blocks everyone (behind Cloudflare, trust its ranges too)
+- keep your proxy logs private: they contain the admin path
+- store the admin path, password and TOTP secret in your password manager
+
+## Development
+
+```
+cd backend
+uv run ruff check .
+uv run pyright
+uv run pytest
+
+cd ../frontend
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium
+npx playwright test
+```
+
+The Playwright tests start their own server with throwaway secrets and run every flow on desktop
+and phone sizes. To use your installed Chrome instead of downloading Chromium, set the environment
+variable `PW_CHANNEL=chrome`.
+
+Install the git hooks once with `uv tool install pre-commit`, then `pre-commit install`: they run
+gitleaks, ruff, eslint and an ASCII-only check on every commit.
+
+Branches: work happens on `feature/*` and `fix/*` branches, merged into `develop` through pull
+requests. `main` is production and only accepts pull requests from `develop` or `hotfix/*`.
+
+```
+backend/    FastAPI server, CLI, Alembic migrations, tests
+frontend/   React pages (public bundle and a separate admin bundle), Playwright tests
+.github/    CI, CodeQL, Dependabot
+```
+
+## Project status
+
+- Done: invite codes and brute-force protection, creator sessions and edit links, song links
+  without API keys, the creator studio, the friends' calendar with its reveal animation, My Drops,
+  reminders and reports
+- Next: admin panel, Docker image and release pipeline, deployment guide
+- Later: "Big Drop" finale for the last tile, sound effects, installable app, optional Spotify
+  and YouTube keys, playlist import
 
 ## License
 
-MIT, see LICENSE.
+MIT, see [LICENSE](LICENSE).
