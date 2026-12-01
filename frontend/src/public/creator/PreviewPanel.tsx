@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import type { CalendarDetail, FriendCalendar } from '../../shared/types'
 import { LockIcon, MusicIcon } from '../../shared/ui/icons'
 import { errorText } from '../errorText'
@@ -64,6 +65,9 @@ export function PreviewPanel({ calendar }: { calendar: CalendarDetail }) {
         ))}
       </ol>
       <p className="mt-3 text-xs text-mute">{t('studio.preview.hint')}</p>
+      <Link to={`/studio/${calendar.id}/preview?as_of=${asOf}`} className="btn-ghost mt-3 w-full">
+        {t('studio.preview.full')}
+      </Link>
     </section>
   )
 }

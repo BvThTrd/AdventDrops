@@ -174,7 +174,8 @@
     "preview": {
       "title": "Aper\u00e7u",
       "pretend": "Faisons comme si on \u00e9tait le {{date}}",
-      "hint": "Voici ce que tes amis voient ce jour-l\u00e0. Les cases ferm\u00e9es ne r\u00e9v\u00e8lent rien."
+      "hint": "Voici ce que tes amis voient ce jour-l\u00e0. Les cases ferm\u00e9es ne r\u00e9v\u00e8lent rien.",
+      "full": "Ouvrir l'aper\u00e7u complet"
     }
   },
   "publish": {
@@ -189,5 +190,56 @@
     "editLinkHint": "Il ne s'affiche qu'une fois. Il permet de modifier ce calendrier depuis un autre appareil. Ne le partage jamais.",
     "editLink": "Lien de modification priv\u00e9",
     "newEditLink": "Lien de modification perdu ? Cr\u00e9e-en un nouveau (l'ancien cesse de fonctionner)."
+  },
+  "friend": {
+    "from": "De la part de {{name}}",
+    "start": "Ouvrir le calendrier",
+    "whereListen": "O\u00f9 \u00e9coutes-tu ta musique ?",
+    "dayLabel": "Jour {{day}}",
+    "searchOn": "Chercher sur {{platform}}",
+    "openOn": "Ouvrir dans {{platform}}",
+    "player": "Lecteur {{platform}}",
+    "playHere": "\u00c9couter ici ({{platform}})",
+    "morePlatforms": "Plus de plateformes",
+    "inDays": "dans {{days}} j {{hours}} h",
+    "inHours": "dans {{hours}} h {{minutes}} min",
+    "inMinutes": "dans {{minutes}} min",
+    "openNow": "Ouvre-moi !",
+    "catchUp": "\u00c0 ouvrir",
+    "comingSoon": "Bient\u00f4t",
+    "noPeeking": "Pas de triche !",
+    "tile": {
+      "locked": "Jour {{day}}, ferm\u00e9",
+      "today": "Jour {{day}}, pr\u00eat \u00e0 ouvrir",
+      "missed": "Jour {{day}}, t'attend",
+      "opened": "Jour {{day}}, ouvert",
+      "empty": "Jour {{day}}, bient\u00f4t"
+    },
+    "bigDrop": "Le Big Drop",
+    "tapToClose": "Touche en dehors de la carte pour fermer",
+    "noDrops": "Les chansons que tu ouvres s'afficheront ici.",
+    "tabs": {
+      "calendar": "Calendrier",
+      "drops": "Mes Drops ({{count}})"
+    },
+    "remind": "Me le rappeler",
+    "changePlatform": "Changer de plateforme",
+    "reportLink": "Signaler ce calendrier",
+    "unavailable": "Ce calendrier n'est pas disponible.",
+    "preview": "Aper\u00e7u au {{date}}",
+    "backToStudio": "Retour au studio",
+    "report": {
+      "title": "Signaler ce calendrier",
+      "reason": "Quel est le probl\u00e8me ?",
+      "reasons": {
+        "spam": "Pourriel ou pub",
+        "abuse": "Haineux ou abusif",
+        "copyright": "Droits d'auteur",
+        "other": "Autre chose"
+      },
+      "details": "D\u00e9tails (facultatif)",
+      "send": "Envoyer le signalement",
+      "thanks": "Merci. L'admin du site va regarder."
+    }
   }
 }
