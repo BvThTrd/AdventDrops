@@ -1,0 +1,33 @@
+import type { TFunction } from 'i18next'
+import { ApiError } from '../shared/api'
+
+const KNOWN_CODES = new Set([
+  'resolve_not_a_link',
+  'resolve_not_a_track',
+  'resolve_unknown_platform',
+  'resolve_amazon_source',
+  'resolve_not_found',
+  'resolve_quota',
+  'too_many_tracks',
+  'invite_used_up',
+  'no_invite',
+  'no_session',
+  'bad_link',
+  'bad_order',
+  'disabled',
+  'not_found',
+  'invalid_request',
+])
+
+export function errorText(error: unknown, t: TFunction): string {
+  if (error instanceof ApiError) {
+    if (error.code === 'locked') {
+      const seconds = Number(error.body.retry_after ?? 60)
+      return t('errors.locked', { minutes: Math.max(1, Math.ceil(seconds / 60)) })
+    }
+    if (KNOWN_CODES.has(error.code)) return t(`errors.codes.${error.code}`)
+    return t('errors.generic')
+  }
+  if (error instanceof TypeError) return t('errors.network')
+  return t('errors.generic')
+}

@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.auth.limiter import LEVEL_RESET_AFTER
 from app.models import (
     AdminSession,
     AttemptLimit,
@@ -34,7 +35,7 @@ async def purge(db: AsyncSession, now: datetime | None = None) -> None:
     await db.execute(
         delete(AttemptLimit).where(
             AttemptLimit.locked_until < epoch,
-            AttemptLimit.last_failure_at < epoch - 86400,
+            AttemptLimit.last_failure_at < epoch - LEVEL_RESET_AFTER,
         )
     )
     await db.execute(

@@ -26,7 +26,12 @@ export default defineConfig([
     },
   },
   {
-    files: ['scripts/**/*.mjs', '*.config.{js,ts}', 'vite.*.ts'],
+    files: ['scripts/**/*.mjs', '*.config.{js,ts}', 'vite.*.ts', 'e2e/**/*.ts'],
     languageOptions: { globals: globals.node },
+  },
+  {
+    // Playwright names its fixture callback `use`, which is not React's use() hook.
+    files: ['e2e/**/*.ts'],
+    rules: { 'react-hooks/rules-of-hooks': 'off' },
   },
 ])

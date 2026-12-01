@@ -1,0 +1,23 @@
+{
+  "valid": [
+    { "raw": "NOEL-7K3Q-9TFD-M2RW-4HJP-A", "prefix": "NOEL", "body": "7K3Q9TFDM2RW4HJP", "display": "NOEL-7K3Q-9TFD-M2RW-4HJP-A" },
+    { "raw": "noel 7k3q 9tfd m2rw 4hjp a", "prefix": "NOEL", "body": "7K3Q9TFDM2RW4HJP", "display": "NOEL-7K3Q-9TFD-M2RW-4HJP-A" },
+    { "raw": "7K3Q-9TFD-M2RW-4HJP-A", "prefix": "", "body": "7K3Q9TFDM2RW4HJP", "display": "7K3Q-9TFD-M2RW-4HJP-A" },
+    { "raw": "FAMILLE-0123-4567-89AB-CDEF-8", "prefix": "FAMILLE", "body": "0123456789ABCDEF", "display": "FAMILLE-0123-4567-89AB-CDEF-8" },
+    { "raw": "NOEL-O123-4567-89AB-CDEF-8", "prefix": "NOEL", "body": "0123456789ABCDEF", "display": "NOEL-0123-4567-89AB-CDEF-8" },
+    { "raw": "NOEL-0l23-4567-89AB-CDEF-8", "prefix": "NOEL", "body": "0123456789ABCDEF", "display": "NOEL-0123-4567-89AB-CDEF-8" },
+    { "raw": "NOEL-OOOO-OOOO-OOOO-OOOO-O", "prefix": "NOEL", "body": "0000000000000000", "display": "NOEL-0000-0000-0000-0000-0" },
+    { "raw": "  noel-zzzz-zzzz-zzzz-zzzz-g  ", "prefix": "NOEL", "body": "ZZZZZZZZZZZZZZZZ", "display": "NOEL-ZZZZ-ZZZZ-ZZZZ-ZZZZ-G" },
+    { "raw": "NOEL-X1Y2-Z3W4-V5T6-S7R8-W", "prefix": "NOEL", "body": "X1Y2Z3W4V5T6S7R8", "display": "NOEL-X1Y2-Z3W4-V5T6-S7R8-W" }
+  ],
+  "invalid": [
+    "NOEL-7K3Q-9TFD-M2RW-4HJP-B",
+    "NOEL-7K3Q-9TFD-M2RW-4HJQ-A",
+    "NOEL-K73Q-9TFD-M2RW-4HJP-A",
+    "NOEL-7K3Q-9TFD-M2RW-4HJ-A",
+    "N0EL-7K3Q-9TFD-M2RW-4HJP-A",
+    "NOEL-7K3Q-9TFD-M2RW-4HJU-A",
+    "NOELNOELNOELNOEL-7K3Q-9TFD-M2RW-4HJP-A",
+    ""
+  ]
+}

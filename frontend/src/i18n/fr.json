@@ -10,6 +10,49 @@
     "myCalendars": "Mes calendriers",
     "language": "Langue"
   },
+  "join": {
+    "title": "Tu as une invitation ?",
+    "label": "Code d'invitation",
+    "placeholder": "NOEL-XXXX-XXXX-XXXX-XXXX-X",
+    "submit": "C'est parti",
+    "checking": "V\u00e9rification de ton invitation...",
+    "typo": "Ce code semble mal tap\u00e9. V\u00e9rifie chaque caract\u00e8re.",
+    "invalid": "Ce code ne fonctionne pas.",
+    "welcome": "Bienvenue !",
+    "allowance_one": "Cette invitation te permet de cr\u00e9er {{count}} calendrier.",
+    "allowance_other": "Cette invitation te permet de cr\u00e9er {{count}} calendriers.",
+    "create": "Cr\u00e9er un calendrier",
+    "myCalendars": "Mes calendriers"
+  },
+  "edit": {
+    "title": "Ouverture de ton calendrier",
+    "checking": "V\u00e9rification de ton lien de modification...",
+    "invalid": "Ce lien ne fonctionne pas. Demande un nouveau lien \u00e0 l'admin du site.",
+    "missing": "Cette page a besoin du lien de modification priv\u00e9 que tu as gard\u00e9 en publiant."
+  },
+  "errors": {
+    "locked": "Trop de tentatives. R\u00e9essaie dans {{minutes}} min.",
+    "retry": "C'\u00e9tait trop long. R\u00e9essaie.",
+    "network": "Impossible de joindre le serveur. V\u00e9rifie ta connexion.",
+    "generic": "Une erreur s'est produite. R\u00e9essaie.",
+    "codes": {
+      "resolve_not_a_link": "Colle le lien d'une chanson.",
+      "resolve_not_a_track": "Ce lien n'est pas une chanson unique.",
+      "resolve_unknown_platform": "Utilise un lien Spotify, YouTube, Deezer, Apple Music, SoundCloud ou Tidal.",
+      "resolve_amazon_source": "Les liens Amazon Music ne sont pas lisibles. Colle la m\u00eame chanson depuis une autre plateforme.",
+      "resolve_not_found": "Chanson introuvable. V\u00e9rifie le lien.",
+      "resolve_quota": "Tu as atteint la limite de nouvelles chansons pour aujourd'hui. R\u00e9essaie demain.",
+      "too_many_tracks": "Ce calendrier est plein.",
+      "invite_used_up": "Cette invitation ne permet plus de cr\u00e9er de calendrier.",
+      "no_invite": "Ouvre ton lien d'invitation pour cr\u00e9er un calendrier.",
+      "no_session": "Ta session a expir\u00e9. Rouvre ton lien d'invitation ou de modification.",
+      "bad_link": "Ce lien n'est pas une chanson sur cette plateforme.",
+      "bad_order": "Chaque jour accueille une seule chanson.",
+      "disabled": "Ce calendrier a \u00e9t\u00e9 d\u00e9sactiv\u00e9 par l'admin du site.",
+      "not_found": "Introuvable.",
+      "invalid_request": "Certains champs ne sont pas valides."
+    }
+  },
   "privacy": {
     "title": "Confidentialit\u00e9",
     "noAccounts": "Advent Drops n'a ni comptes, ni courriel, ni publicit\u00e9.",
@@ -21,5 +64,182 @@
   "notFound": {
     "title": "Rien ici",
     "back": "Retour \u00e0 l'accueil"
+  },
+  "common": {
+    "copy": "Copier",
+    "copied": "Copi\u00e9 !",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "confirmDelete": "Clique encore pour supprimer",
+    "loading": "Chargement..."
+  },
+  "status": {
+    "draft": "Brouillon",
+    "published": "Publi\u00e9",
+    "disabled": "D\u00e9sactiv\u00e9"
+  },
+  "badges": {
+    "exact": "exact",
+    "matched": "trouv\u00e9",
+    "search": "recherche"
+  },
+  "my": {
+    "title": "Mes calendriers",
+    "noSession": "Ce navigateur n'est li\u00e9 \u00e0 aucune invitation. Ouvre ton lien d'invitation ou ton lien de modification priv\u00e9.",
+    "empty": "Aucun calendrier pour l'instant.",
+    "songs": "{{placed}}/{{total}} chansons",
+    "view": "Voir",
+    "edit": "Modifier",
+    "forget": "Oublier ce navigateur"
+  },
+  "new": {
+    "title": "Nouveau calendrier",
+    "intro": "Choisis un titre et des dates. Tu ajouteras les chansons juste apr\u00e8s.",
+    "submit": "Cr\u00e9er le calendrier"
+  },
+  "form": {
+    "title": "Titre",
+    "from": "De la part de",
+    "message": "Message pour tes amis",
+    "messageHint": "Affich\u00e9 sur le premier \u00e9cran, avant les cases.",
+    "startDate": "Premier jour",
+    "dayCount": "Nombre de jours",
+    "layout": "Ordre des cases",
+    "layouts": {
+      "scrambled": "M\u00e9lang\u00e9es",
+      "ordered": "Dans l'ordre"
+    },
+    "unlock": "Les cases s'ouvrent \u00e0 minuit",
+    "unlockModes": {
+      "local": "Heure de chaque ami",
+      "fixed": "Un seul fuseau"
+    },
+    "unlockHints": {
+      "local": "Chaque ami ouvre une case \u00e0 minuit l\u00e0 o\u00f9 il vit.",
+      "fixed": "Tout le monde ouvre la case au m\u00eame moment, minuit dans ce fuseau."
+    },
+    "timezone": "Fuseau horaire"
+  },
+  "studio": {
+    "publish": "Publier",
+    "unpublish": "D\u00e9publier",
+    "share": "Partager",
+    "openWarning": "Certains jours sont d\u00e9j\u00e0 ouverts pour tes amis : les modifier change ce qu'ils ont d\u00e9j\u00e0 vu.",
+    "settings": "R\u00e9glages du calendrier",
+    "danger": "Zone sensible",
+    "deleteCalendar": "Supprimer ce calendrier",
+    "confirmDeleteCalendar": "Clique encore : c'est d\u00e9finitif",
+    "paste": {
+      "title": "Ajouter des chansons",
+      "hint": "Colle des liens Spotify, YouTube, YouTube Music, Deezer, Apple Music, SoundCloud ou Tidal, un par ligne.",
+      "submit": "Ajouter",
+      "working": "Recherche des chansons...",
+      "status": {
+        "waiting": "en attente",
+        "working": "recherche",
+        "done": "ajout\u00e9e",
+        "failed": "\u00e9chec"
+      }
+    },
+    "board": {
+      "title": "Jours",
+      "hint": "Glisse une chanson par sa poign\u00e9e sur un jour. Clique une chanson pour la modifier.",
+      "shuffle": "M\u00e9langer",
+      "day": "Jour {{day}}",
+      "open": "ouvert",
+      "empty": "Pas encore de chanson",
+      "tray": "Non plac\u00e9es",
+      "trayHint": "Chansons sans jour. Glisses-en une sur un jour, ou d\u00e9pose ici la chanson d'un jour.",
+      "trayEmpty": "Chaque chanson a son jour.",
+      "drag": "D\u00e9placer {{title}}",
+      "found_one": "Trouv\u00e9e sur {{count}} plateforme",
+      "found_other": "Trouv\u00e9e sur {{count}} plateformes"
+    },
+    "track": {
+      "title": "Chanson",
+      "song": "Titre",
+      "artist": "Artiste",
+      "note": "Ton mot",
+      "notePlaceholder": "Pourquoi cette chanson ? (facultatif)",
+      "pin": "\u00c9pingler \u00e0 ce jour (le m\u00e9lange la garde)",
+      "pinned": "\u00c9pingl\u00e9e",
+      "moveTo": "D\u00e9placer vers",
+      "links": "Plateformes",
+      "linksHint": "Les liens exacts et trouv\u00e9s ouvrent la chanson; les liens recherche ouvrent une recherche. Colle un lien pour en remplacer un.",
+      "pasteExact": "Colle le lien exact",
+      "linkFor": "Lien pour {{platform}}",
+      "openOn": "Ouvrir sur {{platform}}"
+    },
+    "preview": {
+      "title": "Aper\u00e7u",
+      "pretend": "Faisons comme si on \u00e9tait le {{date}}",
+      "hint": "Voici ce que tes amis voient ce jour-l\u00e0. Les cases ferm\u00e9es ne r\u00e9v\u00e8lent rien.",
+      "full": "Ouvrir l'aper\u00e7u complet"
+    }
+  },
+  "publish": {
+    "title": "Partage ton calendrier",
+    "missing_one": "{{count}} jour n'a pas encore de chanson : tes amis y verront \u00ab bient\u00f4t \u00bb.",
+    "missing_other": "{{count}} jours n'ont pas encore de chanson : tes amis y verront \u00ab bient\u00f4t \u00bb.",
+    "shareLink": "Lien pour tes amis",
+    "qr": "Code QR du lien de partage",
+    "share": "Partager",
+    "shareText": "Un calendrier de l'Avent musical de la part de {{from}}",
+    "saveEditLink": "Garde ton lien de modification priv\u00e9 maintenant",
+    "editLinkHint": "Il ne s'affiche qu'une fois. Il permet de modifier ce calendrier depuis un autre appareil. Ne le partage jamais.",
+    "editLink": "Lien de modification priv\u00e9",
+    "newEditLink": "Lien de modification perdu ? Cr\u00e9e-en un nouveau (l'ancien cesse de fonctionner)."
+  },
+  "friend": {
+    "from": "De la part de {{name}}",
+    "start": "Ouvrir le calendrier",
+    "whereListen": "O\u00f9 \u00e9coutes-tu ta musique ?",
+    "dayLabel": "Jour {{day}}",
+    "searchOn": "Chercher sur {{platform}}",
+    "openOn": "Ouvrir dans {{platform}}",
+    "player": "Lecteur {{platform}}",
+    "playHere": "\u00c9couter ici ({{platform}})",
+    "morePlatforms": "Plus de plateformes",
+    "inDays": "dans {{days}} j {{hours}} h",
+    "inHours": "dans {{hours}} h {{minutes}} min",
+    "inMinutes": "dans {{minutes}} min",
+    "openNow": "Ouvre-moi !",
+    "catchUp": "\u00c0 ouvrir",
+    "comingSoon": "Bient\u00f4t",
+    "noPeeking": "Pas de triche !",
+    "tile": {
+      "locked": "Jour {{day}}, ferm\u00e9",
+      "today": "Jour {{day}}, pr\u00eat \u00e0 ouvrir",
+      "missed": "Jour {{day}}, t'attend",
+      "opened": "Jour {{day}}, ouvert",
+      "empty": "Jour {{day}}, bient\u00f4t"
+    },
+    "bigDrop": "Le Big Drop",
+    "tapToClose": "Touche en dehors de la carte pour fermer",
+    "noDrops": "Les chansons que tu ouvres s'afficheront ici.",
+    "tabs": {
+      "calendar": "Calendrier",
+      "drops": "Mes Drops ({{count}})"
+    },
+    "remind": "Me le rappeler",
+    "changePlatform": "Changer de plateforme",
+    "reportLink": "Signaler ce calendrier",
+    "unavailable": "Ce calendrier n'est pas disponible.",
+    "preview": "Aper\u00e7u au {{date}}",
+    "backToStudio": "Retour au studio",
+    "report": {
+      "title": "Signaler ce calendrier",
+      "reason": "Quel est le probl\u00e8me ?",
+      "reasons": {
+        "spam": "Pourriel ou pub",
+        "abuse": "Haineux ou abusif",
+        "copyright": "Droits d'auteur",
+        "other": "Autre chose"
+      },
+      "details": "D\u00e9tails (facultatif)",
+      "send": "Envoyer le signalement",
+      "thanks": "Merci. L'admin du site va regarder."
+    }
   }
 }

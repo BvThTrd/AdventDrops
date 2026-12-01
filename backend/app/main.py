@@ -2,10 +2,12 @@ import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI, Request
 from sqlalchemy import select
 
 from app.config import Keys, Settings
+from app.core.rate_limit import SlidingWindowLimiter
 from app.db import create_engine, create_sessionmaker
 from app.errors import install_error_handlers
 from app.maintenance import run_maintenance_loop
@@ -15,6 +17,10 @@ from app.middleware import (
     UnhandledErrorMiddleware,
 )
 from app.models import Calendar
+from app.resolver.safe_http import SafeHttp, Throttle
+from app.resolver.service import Resolver
+from app.resolver.sources.ytmusic import YouTubeMusic
+from app.routes import access, creator, public
 from app.web import Frontend, install_admin_frontend, install_public_frontend
 
 
@@ -28,6 +34,16 @@ async def calendar_preview(request: Request, slug: str) -> tuple[str, str] | Non
     return calendar.title, f"A musical advent calendar from {calendar.from_name}"
 
 
+def build_resolver(settings: Settings, client: httpx.AsyncClient) -> Resolver:
+    throttle = Throttle()
+    return Resolver(
+        SafeHttp(client, throttle),
+        YouTubeMusic(throttle),
+        itunes_country=settings.itunes_country,
+        songlink_enabled=settings.songlink_page_enabled,
+    )
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()  # type: ignore[call-arg]
     frontend = Frontend(settings.static_dir)
@@ -37,11 +53,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = create_engine(settings.database_path)
         app.state.engine = engine
         app.state.sessionmaker = create_sessionmaker(engine)
+        http_client = httpx.AsyncClient()
+        app.state.resolver = build_resolver(settings, http_client)
         maintenance = asyncio.create_task(run_maintenance_loop(app.state.sessionmaker))
         try:
             yield
         finally:
             maintenance.cancel()
+            await http_client.aclose()
             await engine.dispose()
 
     app = FastAPI(
@@ -53,6 +72,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.keys = Keys.from_settings(settings)
+    app.state.public_limiter = SlidingWindowLimiter(limit=120, window_seconds=60)
+    app.state.report_limiter = SlidingWindowLimiter(limit=5, window_seconds=3600)
     install_error_handlers(app)
     app.add_middleware(UnhandledErrorMiddleware)
     app.add_middleware(
@@ -66,6 +87,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def healthz() -> dict[str, bool]:
         return {"ok": True}
 
+    app.include_router(access.router)
+    app.include_router(creator.router)
+    app.include_router(public.router)
     install_admin_frontend(app, settings, frontend)
     install_public_frontend(app, settings, frontend, calendar_preview)
     return app
