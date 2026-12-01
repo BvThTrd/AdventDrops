@@ -1,70 +1,68 @@
-"""Runs the app for the browser tests, with throwaway secrets and a seeded invite.
+"""Runs the app for the browser tests.
 
-Usage: uv run python -m tests.e2e_server <state-file> [port]
-The state file receives the admin path, credentials and invite code the tests need.
+Playwright generates the throwaway secrets once per run and passes them in the environment
+(E2E_PORT, E2E_ADMIN_PATH, E2E_ADMIN_PASSWORD, E2E_TOTP_SECRET, E2E_INVITE_CODE), so the
+tests and the server share them without writing anything but a temporary database.
 """
 
 import asyncio
-import json
+import os
 import secrets
-import sys
 import tempfile
 from pathlib import Path
-from typing import Any
 
-import pyotp
 import uvicorn
 from argon2 import PasswordHasher
 
 from app.cli import migrate
 from app.config import BACKEND_DIR, Keys, Settings
 from app.db import create_engine, create_sessionmaker
-from app.invites import service
+from app.invites import codes
 from app.main import create_app
+from app.models import InviteCode
 
 
-async def seed(settings: Settings) -> dict[str, Any]:
+async def seed_invite(settings: Settings, raw_code: str) -> None:
+    parsed = codes.parse(raw_code)
+    if parsed is None:
+        raise SystemExit("E2E_INVITE_CODE is not a valid invite code")
+    keys = Keys.from_settings(settings)
     engine = create_engine(settings.database_path)
     try:
         async with create_sessionmaker(engine)() as db:
-            _, code = await service.create_invite(
-                db, Keys.from_settings(settings), "Browser tests", 2, "NOEL", None
+            db.add(
+                InviteCode(
+                    label="Browser tests",
+                    prefix=parsed.prefix,
+                    code_hmac=codes.lookup_hmac(keys.invite_lookup, parsed.body),
+                    code_enc=keys.invite_fernet.encrypt(parsed.display.encode()).decode(),
+                    max_uses=2,
+                    uses_left=2,
+                )
             )
             await db.commit()
     finally:
         await engine.dispose()
-    return {"inviteCode": code, "inviteLink": service.invite_link(settings, code)}
 
 
 def main() -> None:
-    state_file = Path(sys.argv[1]).resolve()
-    port = int(sys.argv[2]) if len(sys.argv) > 2 else 8799
+    port = int(os.environ["E2E_PORT"])
     workdir = Path(tempfile.mkdtemp(prefix="advent-e2e-"))
-    password = secrets.token_urlsafe(12)
-    totp_secret = pyotp.random_base32()
+    hasher = PasswordHasher(time_cost=1, memory_cost=1024, parallelism=1)
     settings = Settings.model_validate(
         {
             "app_env": "development",
             "app_secret": secrets.token_urlsafe(48),
             "public_base_url": f"http://127.0.0.1:{port}",
-            "admin_path": secrets.token_urlsafe(24),
-            "admin_password_hash": PasswordHasher(
-                time_cost=1, memory_cost=1024, parallelism=1
-            ).hash(password),
-            "admin_totp_secret": totp_secret,
+            "admin_path": os.environ["E2E_ADMIN_PATH"],
+            "admin_password_hash": hasher.hash(os.environ["E2E_ADMIN_PASSWORD"]),
+            "admin_totp_secret": os.environ["E2E_TOTP_SECRET"],
             "database_path": workdir / "e2e.db",
             "static_dir": BACKEND_DIR.parent / "frontend" / "dist",
         }
     )
     migrate(settings)
-    state = {
-        "baseUrl": settings.public_base_url,
-        "adminPath": settings.admin_path.get_secret_value(),
-        "adminPassword": password,
-        "totpSecret": totp_secret,
-        **asyncio.run(seed(settings)),
-    }
-    state_file.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    asyncio.run(seed_invite(settings, os.environ["E2E_INVITE_CODE"]))
     uvicorn.run(
         create_app(settings), host="127.0.0.1", port=port, server_header=False, log_level="warning"
     )

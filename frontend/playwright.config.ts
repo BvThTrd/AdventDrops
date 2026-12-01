@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { ensureE2ESecrets } from './e2e/secrets'
 
 const PORT = 8799
 const BASE_URL = `http://127.0.0.1:${PORT}`
@@ -16,7 +17,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: `uv run --directory ../backend python -m tests.e2e_server ../frontend/e2e/.state.json ${PORT}`,
+    command: 'uv run --directory ../backend python -m tests.e2e_server',
+    env: ensureE2ESecrets(PORT),
     url: `${BASE_URL}/healthz`,
     reuseExistingServer: false,
     timeout: 90_000,

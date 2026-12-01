@@ -1,14 +1,8 @@
-import { ALPHABET, checkChar } from '../src/shared/inviteCode'
 import { expect, state, test } from './fixtures'
-
-function randomValidCode(): string {
-  const body = Array.from({ length: 16 }, () => ALPHABET[Math.floor(Math.random() * 32)]).join('')
-  return `NOEL-${body.match(/.{4}/g)?.join('-')}-${checkChar(body)}`
-}
+import { randomInviteCode } from './secrets'
 
 test('an invite link opens a session and leaves no code in the address bar', async ({ page }) => {
-  const { inviteLink, baseUrl } = state()
-  await page.goto(inviteLink.replace(baseUrl, ''))
+  await page.goto(`/join#${state().inviteCode}`)
   await expect(page.getByText("You're in!")).toBeVisible()
   await expect(page.getByText('This invite lets you create 2 calendars.')).toBeVisible()
   expect(new URL(page.url()).hash).toBe('')
@@ -39,7 +33,7 @@ test('a typed code works from the home page', async ({ page }) => {
 
 test('an unknown code gets the generic answer', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('Invite code').fill(randomValidCode())
+  await page.getByLabel('Invite code').fill(randomInviteCode())
   await page.getByRole('button', { name: "Let's go" }).click()
   await expect(page.getByText('This code does not work.')).toBeVisible()
 })

@@ -1,17 +1,20 @@
 import { test as base, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
 
 export type E2EState = {
-  baseUrl: string
   adminPath: string
   adminPassword: string
   totpSecret: string
   inviteCode: string
-  inviteLink: string
 }
 
 export function state(): E2EState {
-  return JSON.parse(readFileSync('e2e/.state.json', 'utf8')) as E2EState
+  const env = process.env
+  return {
+    adminPath: env.E2E_ADMIN_PATH ?? '',
+    adminPassword: env.E2E_ADMIN_PASSWORD ?? '',
+    totpSecret: env.E2E_TOTP_SECRET ?? '',
+    inviteCode: env.E2E_INVITE_CODE ?? '',
+  }
 }
 
 /** Every test fails on a Content-Security-Policy violation or an uncaught page error. */
