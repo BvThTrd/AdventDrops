@@ -120,6 +120,14 @@ A `backup` service copies the database every day and keeps the last 14 copies in
 volume. With Portainer, create the stack from this Git repository (so Portainer can build the
 image) and paste the lines of your `.env` as the stack's environment variables.
 
+If something goes wrong:
+
+| Symptom | Fix |
+|---|---|
+| `Bind for ...:8000 failed: port is already allocated` | Another program uses that port. Set another `PORT` in `.env`, then `docker compose up -d`. |
+| `dependency failed to start: container advent-drops-app-1 is unhealthy` | The app did not start. `docker compose logs app` shows why. |
+| The app keeps restarting and its logs say `exec /app/.venv/bin/python: operation not permitted` | Your Docker host refuses the `no-new-privileges` option (common with Docker inside a Proxmox LXC container). Add `NO_NEW_PRIVILEGES=false` to `.env`, then `docker compose up -d`. The image contains no setuid program, so the app loses no protection. |
+
 ## Install from source (for development)
 
 You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 by itself), Node.js 22 or newer,

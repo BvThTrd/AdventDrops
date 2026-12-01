@@ -22,7 +22,8 @@ x-hardening: &hardening
   cap_drop:
     - ALL
   security_opt:
-    - no-new-privileges:true
+    # Some hosts (Docker inside LXC, some AppArmor kernels) refuse it: NO_NEW_PRIVILEGES=false in .env.
+    - no-new-privileges:${NO_NEW_PRIVILEGES:-true}
   logging:
     driver: json-file
     options:
