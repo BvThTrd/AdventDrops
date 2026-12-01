@@ -137,6 +137,27 @@ async def invite_list(settings: Settings) -> None:
         )
 
 
+async def resolve_once(url: str, country: str) -> None:
+    import json
+
+    import httpx
+
+    from app.resolver.health import run_health_check
+    from app.resolver.safe_http import SafeHttp, Throttle
+    from app.resolver.service import Resolver
+    from app.resolver.sources.ytmusic import YouTubeMusic
+
+    async with httpx.AsyncClient() as client:
+        throttle = Throttle()
+        resolver = Resolver(
+            SafeHttp(client, throttle), YouTubeMusic(throttle), itunes_country=country
+        )
+        if url == "health":
+            print(json.dumps(await run_health_check(resolver), indent=2))
+        else:
+            print(json.dumps((await resolver.resolve_url(url)).to_payload(), indent=2))
+
+
 def backup(settings: Settings, directory: Path, keep: int) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / f"advent-{datetime.now(UTC):%Y%m%d-%H%M%S}.db"
@@ -172,6 +193,12 @@ def main(argv: list[str] | None = None) -> None:
     create.add_argument("--expires", type=date.fromisoformat, help="last valid day, YYYY-MM-DD")
     invite_commands.add_parser("list", help="list invite codes")
 
+    resolve = commands.add_parser("resolve", help="resolve one song link and print every platform")
+    resolve.add_argument("url")
+    resolve.add_argument("--country", default="us")
+    health = commands.add_parser("resolver-health", help="resolve three known songs")
+    health.add_argument("--country", default="us")
+
     backup_parser = commands.add_parser("backup", help="copy the database to a backup file")
     backup_parser.add_argument("--dir", type=Path, default=Path("/backups"))
     backup_parser.add_argument("--keep", type=int, default=14)
@@ -195,6 +222,10 @@ def main(argv: list[str] | None = None) -> None:
             )
         case "invite":
             asyncio.run(invite_list(load_settings()))
+        case "resolve":
+            asyncio.run(resolve_once(args.url, args.country))
+        case "resolver-health":
+            asyncio.run(resolve_once("health", args.country))
         case "backup":
             settings = load_settings()
             while True:

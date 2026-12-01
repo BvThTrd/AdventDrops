@@ -62,7 +62,9 @@ async def test_admin_path_serves_admin_page_without_referrer(client: AsyncClient
     assert "frame-src 'none'" in page.headers["content-security-policy"]
 
 
-@pytest.mark.parametrize("path", ["/", "/join", "/edit", "/my", "/new", "/privacy", "/studio/3"])
+@pytest.mark.parametrize(
+    "path", ["/", "/join", "/edit", "/my", "/new", "/privacy", "/studio/3", "/studio/3/preview"]
+)
 async def test_spa_routes_serve_the_public_page(client: AsyncClient, path: str) -> None:
     response = await client.get(path)
     assert response.status_code == 200
