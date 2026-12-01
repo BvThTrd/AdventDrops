@@ -11,7 +11,8 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import Settings
+from app.auth import pow
+from app.config import Keys, Settings
 from app.db import sqlite_url
 from app.main import create_app
 from app.models import Base
@@ -44,9 +45,20 @@ def create_schema(settings: Settings) -> None:
     engine.dispose()
 
 
+@pytest.fixture(autouse=True)
+def fast_pow(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(pow, "BASE_DIFFICULTY", 200)
+    monkeypatch.setattr(pow, "MAX_DIFFICULTY", 6400)
+
+
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
     return make_settings(tmp_path)
+
+
+@pytest.fixture
+def keys(settings: Settings) -> Keys:
+    return Keys.from_settings(settings)
 
 
 @pytest.fixture

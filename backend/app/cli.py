@@ -1,11 +1,13 @@
 import argparse
+import asyncio
 import base64
 import getpass
 import secrets
 import sqlite3
 import sys
 import time
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
+from datetime import time as day_time
 from pathlib import Path
 
 import pyotp
@@ -91,6 +93,50 @@ def totp_setup(svg: Path | None) -> None:
     print(f"ADMIN_TOTP_SECRET={secret}")
 
 
+async def invite_create(
+    settings: Settings, label: str, uses: int, prefix: str, expires: date | None
+) -> None:
+    from app.config import Keys
+    from app.db import create_engine, create_sessionmaker
+    from app.invites import service
+
+    engine = create_engine(settings.database_path)
+    try:
+        async with create_sessionmaker(engine)() as db:
+            expires_at = datetime.combine(expires, day_time(23, 59, 59), UTC) if expires else None
+            invite, code = await service.create_invite(
+                db, Keys.from_settings(settings), label, uses, prefix, expires_at
+            )
+            await db.commit()
+    finally:
+        await engine.dispose()
+    print(f"Invite #{invite.id} ({label}): {uses} calendar(s)")
+    print(f"Code: {code}")
+    print(f"Link: {service.invite_link(settings, code)}")
+
+
+async def invite_list(settings: Settings) -> None:
+    from sqlalchemy import select
+
+    from app.db import create_engine, create_sessionmaker
+    from app.invites import service
+    from app.models import InviteCode, utcnow
+
+    engine = create_engine(settings.database_path)
+    try:
+        async with create_sessionmaker(engine)() as db:
+            invites = (await db.scalars(select(InviteCode).order_by(InviteCode.id))).all()
+    finally:
+        await engine.dispose()
+    now = utcnow()
+    for invite in invites:
+        status = service.status_of(invite, now)
+        print(
+            f"#{invite.id:<4} {invite.label:<24} {invite.uses_left:>4}/{invite.max_uses:<4}"
+            f" {status:<8} {invite.prefix}"
+        )
+
+
 def backup(settings: Settings, directory: Path, keep: int) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / f"advent-{datetime.now(UTC):%Y%m%d-%H%M%S}.db"
@@ -117,6 +163,15 @@ def main(argv: list[str] | None = None) -> None:
     totp = commands.add_parser("totp-setup", help="print ADMIN_TOTP_SECRET and its QR code")
     totp.add_argument("--svg", type=Path, help="write the QR code to this SVG file instead")
 
+    invite = commands.add_parser("invite", help="manage invite codes")
+    invite_commands = invite.add_subparsers(dest="invite_command", required=True)
+    create = invite_commands.add_parser("create", help="create an invite code")
+    create.add_argument("--label", required=True)
+    create.add_argument("--uses", type=int, default=1, help="calendars it can create")
+    create.add_argument("--prefix", default="NOEL", help="2 to 10 letters")
+    create.add_argument("--expires", type=date.fromisoformat, help="last valid day, YYYY-MM-DD")
+    invite_commands.add_parser("list", help="list invite codes")
+
     backup_parser = commands.add_parser("backup", help="copy the database to a backup file")
     backup_parser.add_argument("--dir", type=Path, default=Path("/backups"))
     backup_parser.add_argument("--keep", type=int, default=14)
@@ -134,6 +189,12 @@ def main(argv: list[str] | None = None) -> None:
             serve(load_settings())
         case "migrate":
             migrate(load_settings())
+        case "invite" if args.invite_command == "create":
+            asyncio.run(
+                invite_create(load_settings(), args.label, args.uses, args.prefix, args.expires)
+            )
+        case "invite":
+            asyncio.run(invite_list(load_settings()))
         case "backup":
             settings = load_settings()
             while True:

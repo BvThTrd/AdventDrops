@@ -15,6 +15,7 @@ from app.middleware import (
     UnhandledErrorMiddleware,
 )
 from app.models import Calendar
+from app.routes import access
 from app.web import Frontend, install_admin_frontend, install_public_frontend
 
 
@@ -66,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def healthz() -> dict[str, bool]:
         return {"ok": True}
 
+    app.include_router(access.router)
     install_admin_frontend(app, settings, frontend)
     install_public_frontend(app, settings, frontend, calendar_preview)
     return app

@@ -42,3 +42,6 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Browser test state (contains throwaway secrets)
+frontend/e2e/.state.json

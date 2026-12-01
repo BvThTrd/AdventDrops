@@ -1,0 +1,86 @@
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Request, Response
+from sqlalchemy import delete
+
+from app.auth import audit, creator_sessions, edit_links, guard
+from app.auth.origin import require_same_origin
+from app.deps import Db, KeysDep
+from app.errors import AppError
+from app.invites import service
+from app.models import CreatorSession, InviteCode, utcnow
+from app.schemas import (
+    EditExchangeIn,
+    EditExchangeOut,
+    JoinIn,
+    PowChallengeOut,
+    SessionOut,
+)
+
+router = APIRouter(prefix="/api", dependencies=[Depends(require_same_origin)])
+
+
+@router.get("/pow/challenge")
+async def pow_challenge(
+    purpose: Literal["join", "edit"], request: Request, db: Db, keys: KeysDep
+) -> PowChallengeOut:
+    return PowChallengeOut(**await guard.challenge_for(db, request, keys, purpose))
+
+
+@router.post("/join")
+async def join(
+    body: JoinIn, request: Request, response: Response, db: Db, keys: KeysDep
+) -> SessionOut:
+    ip = await guard.check_attempt(db, request, keys, body.pow, "join")
+    invite, reason = await service.find_usable_invite(db, keys, body.code)
+    if invite is None:
+        await guard.fail_attempt(db, request, ip, "invite_failed", reason)
+        raise AppError(400, "invite_invalid", "This code does not work.")
+    session = await creator_sessions.load_session(db, request)
+    if session is None:
+        session, token = await creator_sessions.create_session(db, request, invite.id)
+        creator_sessions.set_session_cookie(response, token)
+    else:
+        session.invite_id = invite.id
+    audit.record(db, request, "invite_ok", f"invite={invite.id}")
+    await db.commit()
+    return SessionOut(active=True, can_create=True, uses_left=invite.uses_left)
+
+
+@router.get("/session")
+async def session_info(request: Request, db: Db) -> SessionOut:
+    session = await creator_sessions.load_session(db, request)
+    if session is None:
+        return SessionOut(active=False)
+    invite = await db.get(InviteCode, session.invite_id) if session.invite_id else None
+    if invite is None or service.status_of(invite, utcnow()) != "active":
+        return SessionOut(active=True)
+    return SessionOut(active=True, can_create=True, uses_left=invite.uses_left)
+
+
+@router.post("/session/logout", status_code=204)
+async def logout(request: Request, response: Response, db: Db) -> None:
+    session = await creator_sessions.load_session(db, request)
+    if session is not None:
+        await db.execute(delete(CreatorSession).where(CreatorSession.id == session.id))
+        await db.commit()
+    creator_sessions.clear_session_cookie(response)
+
+
+@router.post("/edit/exchange")
+async def exchange_edit_link(
+    body: EditExchangeIn, request: Request, response: Response, db: Db, keys: KeysDep
+) -> EditExchangeOut:
+    ip = await guard.check_attempt(db, request, keys, body.pow, "edit")
+    calendar = await edit_links.find_calendar(db, body.token)
+    if calendar is None:
+        await guard.fail_attempt(db, request, ip, "edit_failed", "unknown or disabled")
+        raise AppError(400, "link_invalid", "This link does not work.")
+    session = await creator_sessions.load_session(db, request)
+    if session is None:
+        session, token = await creator_sessions.create_session(db, request, invite_id=None)
+        creator_sessions.set_session_cookie(response, token)
+    await creator_sessions.grant_access(db, session.id, calendar.id)
+    audit.record(db, request, "edit_ok", f"calendar={calendar.id}")
+    await db.commit()
+    return EditExchangeOut(calendar_id=calendar.id)

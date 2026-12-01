@@ -10,6 +10,32 @@
     "myCalendars": "Mes calendriers",
     "language": "Langue"
   },
+  "join": {
+    "title": "Tu as une invitation ?",
+    "label": "Code d'invitation",
+    "placeholder": "NOEL-XXXX-XXXX-XXXX-XXXX-X",
+    "submit": "C'est parti",
+    "checking": "V\u00e9rification de ton invitation...",
+    "typo": "Ce code semble mal tap\u00e9. V\u00e9rifie chaque caract\u00e8re.",
+    "invalid": "Ce code ne fonctionne pas.",
+    "welcome": "Bienvenue !",
+    "allowance_one": "Cette invitation te permet de cr\u00e9er {{count}} calendrier.",
+    "allowance_other": "Cette invitation te permet de cr\u00e9er {{count}} calendriers.",
+    "create": "Cr\u00e9er un calendrier",
+    "myCalendars": "Mes calendriers"
+  },
+  "edit": {
+    "title": "Ouverture de ton calendrier",
+    "checking": "V\u00e9rification de ton lien de modification...",
+    "invalid": "Ce lien ne fonctionne pas. Demande un nouveau lien \u00e0 l'admin du site.",
+    "missing": "Cette page a besoin du lien de modification priv\u00e9 que tu as gard\u00e9 en publiant."
+  },
+  "errors": {
+    "locked": "Trop de tentatives. R\u00e9essaie dans {{minutes}} min.",
+    "retry": "C'\u00e9tait trop long. R\u00e9essaie.",
+    "network": "Impossible de joindre le serveur. V\u00e9rifie ta connexion.",
+    "generic": "Une erreur s'est produite. R\u00e9essaie."
+  },
   "privacy": {
     "title": "Confidentialit\u00e9",
     "noAccounts": "Advent Drops n'a ni comptes, ni courriel, ni publicit\u00e9.",

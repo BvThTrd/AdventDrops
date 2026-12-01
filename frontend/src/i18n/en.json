@@ -10,6 +10,32 @@
     "myCalendars": "My calendars",
     "language": "Language"
   },
+  "join": {
+    "title": "Got an invite?",
+    "label": "Invite code",
+    "placeholder": "NOEL-XXXX-XXXX-XXXX-XXXX-X",
+    "submit": "Let's go",
+    "checking": "Checking your invite...",
+    "typo": "That code looks mistyped. Check each character.",
+    "invalid": "This code does not work.",
+    "welcome": "You're in!",
+    "allowance_one": "This invite lets you create {{count}} calendar.",
+    "allowance_other": "This invite lets you create {{count}} calendars.",
+    "create": "Create a calendar",
+    "myCalendars": "My calendars"
+  },
+  "edit": {
+    "title": "Opening your calendar",
+    "checking": "Checking your edit link...",
+    "invalid": "This link does not work. Ask the site admin for a new one.",
+    "missing": "This page needs the private edit link you saved when you published."
+  },
+  "errors": {
+    "locked": "Too many attempts. Try again in {{minutes}} min.",
+    "retry": "That took too long. Please try again.",
+    "network": "Can't reach the server. Check your connection.",
+    "generic": "Something went wrong. Please try again."
+  },
   "privacy": {
     "title": "Privacy",
     "noAccounts": "Advent Drops has no accounts, no email and no ads.",
