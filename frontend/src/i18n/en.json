@@ -22,7 +22,8 @@
     "allowance_one": "This invite lets you create {{count}} calendar.",
     "allowance_other": "This invite lets you create {{count}} calendars.",
     "create": "Create a calendar",
-    "myCalendars": "My calendars"
+    "myCalendars": "My calendars",
+    "cookieBlocked": "Your browser refused the sign-in cookie, so you cannot continue from this address. Open the site over https://, or at http://127.0.0.1 through an SSH tunnel."
   },
   "edit": {
     "title": "Opening your calendar",

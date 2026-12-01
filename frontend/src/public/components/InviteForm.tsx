@@ -30,6 +30,10 @@ export function InviteForm({ initialCode = '', autoSubmit = false, onJoined }: P
         method: 'POST',
         json: { code: parsed.display, pow },
       })
+      if (!(await api<SessionInfo>('/session')).active) {
+        setError(t('join.cookieBlocked'))
+        return
+      }
       setUsesLeft(result.uses_left)
       onJoined?.()
     } catch (caught) {

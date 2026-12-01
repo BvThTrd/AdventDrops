@@ -124,3 +124,11 @@ def test_the_default_address_follows_the_port(tmp_path: Path) -> None:
     values = read_env(env_file)
     assert values["port"] == "9000"
     assert values["public_base_url"] == "http://127.0.0.1:9000"
+
+
+def test_refuses_addresses_that_cannot_keep_the_session(tmp_path: Path) -> None:
+    env_file = tmp_path / ".env"
+    terminal = Terminal(["8010", "http://192.168.1.20:8010", "", ""], [PASSWORD, PASSWORD])
+    run(terminal, env_file)
+    assert any("only over https://" in line for line in terminal.shown)
+    assert read_env(env_file)["public_base_url"] == "http://127.0.0.1:8010"

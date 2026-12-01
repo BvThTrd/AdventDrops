@@ -12,7 +12,7 @@ import segno
 from argon2 import PasswordHasher
 from pyotp.totp import TOTP
 
-from app.config import site_origin
+from app.config import keeps_secure_cookies, site_origin
 
 # Minimum length of the admin password.
 MIN_CHARACTERS = 12
@@ -63,6 +63,17 @@ def write_private(path: Path, content: str) -> None:
         # Some Docker Desktop bind mounts refuse chown; the host user can read the file there.
         with contextlib.suppress(PermissionError):
             os.chown(path, folder.st_uid, folder.st_gid)
+
+
+def _public_address(value: str) -> str:
+    origin = site_origin(value)
+    if not keeps_secure_cookies(origin):
+        raise ValueError(
+            "browsers keep the sign-in cookie only over https:// or on 127.0.0.1. Use "
+            "https://your-domain behind a reverse proxy, or http://127.0.0.1:<port> "
+            "through an SSH tunnel"
+        )
+    return origin
 
 
 def _port(value: str) -> str:
@@ -119,7 +130,7 @@ def run_setup(
     show("Advent Drops setup. Press Enter to keep the value in brackets.\n")
     port = _ask(read, show, "Port on this computer (listens on 127.0.0.1)", DEFAULT_PORT, _port)
     public_base_url = _ask(
-        read, show, "Public address of the site", f"http://127.0.0.1:{port}", site_origin
+        read, show, "Public address of the site", f"http://127.0.0.1:{port}", _public_address
     )
     itunes_country = _ask(read, show, "Apple Music country (two letters)", "us", _country)
     password = _ask_password(read_secret, show)
