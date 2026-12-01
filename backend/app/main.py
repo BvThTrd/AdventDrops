@@ -2,6 +2,7 @@ import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI, Request
 from sqlalchemy import select
 
@@ -15,6 +16,9 @@ from app.middleware import (
     UnhandledErrorMiddleware,
 )
 from app.models import Calendar
+from app.resolver.safe_http import SafeHttp, Throttle
+from app.resolver.service import Resolver
+from app.resolver.sources.ytmusic import YouTubeMusic
 from app.routes import access
 from app.web import Frontend, install_admin_frontend, install_public_frontend
 
@@ -29,6 +33,16 @@ async def calendar_preview(request: Request, slug: str) -> tuple[str, str] | Non
     return calendar.title, f"A musical advent calendar from {calendar.from_name}"
 
 
+def build_resolver(settings: Settings, client: httpx.AsyncClient) -> Resolver:
+    throttle = Throttle()
+    return Resolver(
+        SafeHttp(client, throttle),
+        YouTubeMusic(throttle),
+        itunes_country=settings.itunes_country,
+        songlink_enabled=settings.songlink_page_enabled,
+    )
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()  # type: ignore[call-arg]
     frontend = Frontend(settings.static_dir)
@@ -38,11 +52,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = create_engine(settings.database_path)
         app.state.engine = engine
         app.state.sessionmaker = create_sessionmaker(engine)
+        http_client = httpx.AsyncClient()
+        app.state.resolver = build_resolver(settings, http_client)
         maintenance = asyncio.create_task(run_maintenance_loop(app.state.sessionmaker))
         try:
             yield
         finally:
             maintenance.cancel()
+            await http_client.aclose()
             await engine.dispose()
 
     app = FastAPI(
