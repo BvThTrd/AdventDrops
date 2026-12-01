@@ -23,7 +23,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH=/app/.venv/bin:$PATH \
     STATIC_DIR=/app/static \
     DATABASE_PATH=/data/advent.db
-RUN useradd --system --uid 10001 --home-dir /app --shell /usr/sbin/nologin app \
+# Security updates for the base image, and no pip at runtime: the app runs from its own venv,
+# and pip's vendored copies of urllib3, msgpack and setuptools only add vulnerabilities.
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall --yes pip \
+    && rm -rf /usr/local/lib/python3.13/ensurepip \
+    && useradd --system --uid 10001 --home-dir /app --shell /usr/sbin/nologin app \
     && mkdir -p /data /backups \
     && chown app:app /data /backups
 WORKDIR /app

@@ -14,7 +14,8 @@ from pyotp.totp import TOTP
 
 from app.config import site_origin
 
-MIN_PASSWORD_LENGTH = 12
+# Minimum length of the admin password.
+MIN_CHARACTERS = 12
 DEFAULT_ADDRESS = "http://127.0.0.1:8000"
 # Fixed in docker-compose.yml: a reverse proxy on the host reaches the app through this gateway.
 DOCKER_GATEWAY = "172.31.250.1"
@@ -77,9 +78,9 @@ def _ask(read: Read, show: Show, question: str, default: str, check: Callable[[s
 
 def _ask_password(read_secret: Read, show: Show) -> str:
     while True:
-        password = read_secret(f"Admin password ({MIN_PASSWORD_LENGTH}+ characters): ")
-        if len(password) < MIN_PASSWORD_LENGTH:
-            show(f"  Use at least {MIN_PASSWORD_LENGTH} characters.")
+        password = read_secret(f"Admin password ({MIN_CHARACTERS}+ characters): ")
+        if len(password) < MIN_CHARACTERS:
+            show(f"  Use at least {MIN_CHARACTERS} characters.")
         elif read_secret("Same password again: ") != password:
             show("  The two passwords differ.")
         else:

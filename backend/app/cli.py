@@ -17,8 +17,7 @@ from pyotp.totp import TOTP
 
 from app.config import BACKEND_DIR, Settings
 from app.db import sqlite_url
-
-MIN_PASSWORD_LENGTH = 12
+from app.setup_wizard import MIN_CHARACTERS
 
 
 def load_settings() -> Settings:
@@ -72,8 +71,8 @@ def new_secrets() -> None:
 def hash_password() -> None:
     require_terminal()
     password = getpass.getpass("Admin password: ")
-    if len(password) < MIN_PASSWORD_LENGTH:
-        raise SystemExit(f"Use at least {MIN_PASSWORD_LENGTH} characters.")
+    if len(password) < MIN_CHARACTERS:
+        raise SystemExit(f"Use at least {MIN_CHARACTERS} characters.")
     if getpass.getpass("Same password again: ") != password:
         raise SystemExit("The two passwords differ.")
     encoded = base64.b64encode(PasswordHasher().hash(password).encode()).decode()
