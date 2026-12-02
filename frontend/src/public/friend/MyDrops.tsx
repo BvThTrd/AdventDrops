@@ -2,15 +2,18 @@ import { useTranslation } from 'react-i18next'
 import { platformLabel } from '../../shared/platforms'
 import type { PlatformKey, Tile, UnlockedTile } from '../../shared/types'
 import { ArrowUpRightIcon } from '../../shared/ui/icons'
+import { RatingFace } from './RatingFaces'
+import type { Score } from './scores'
 
 type Props = {
   tiles: Tile[]
   opened: Set<number>
   platform: PlatformKey | null
+  ratings: Partial<Record<number, Score>>
   onShow: (tile: UnlockedTile) => void
 }
 
-export function MyDrops({ tiles, opened, platform, onShow }: Props) {
+export function MyDrops({ tiles, opened, platform, ratings, onShow }: Props) {
   const { t } = useTranslation()
   const drops = tiles
     .filter((tile): tile is UnlockedTile => tile.state === 'unlocked' && tile.track !== null && opened.has(tile.day))
@@ -25,6 +28,7 @@ export function MyDrops({ tiles, opened, platform, onShow }: Props) {
       {drops.map((tile) => {
         const track = tile.track!
         const link = track.links[platform ?? 'spotify']
+        const score = ratings[tile.day]
         return (
           <li key={tile.day} className="flex items-center gap-3 border-b border-rule py-3 sm:gap-5">
             <button type="button" onClick={() => onShow(tile)} className="flex min-w-0 flex-1 items-center gap-3 text-left sm:gap-5">
@@ -36,10 +40,16 @@ export function MyDrops({ tiles, opened, platform, onShow }: Props) {
               ) : (
                 <span className="size-14 shrink-0 rounded-[3px] border border-rule sm:size-16" aria-hidden="true" />
               )}
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="block truncate text-lg font-semibold tracking-[-0.01em] text-ink">{track.title}</span>
                 <span className="block truncate text-mute">{track.artist}</span>
               </span>
+              {score !== undefined && (
+                <span className="flex shrink-0 items-center" title={t(`rating.labels.${score}`)}>
+                  <RatingFace score={score} on className="size-8" />
+                  <span className="sr-only">{t('rating.yours', { label: t(`rating.labels.${score}`) })}</span>
+                </span>
+              )}
             </button>
             {link && (
               <a

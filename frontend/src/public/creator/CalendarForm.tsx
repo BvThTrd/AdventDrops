@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CalendarInput } from '../../shared/types'
+import { Segmented } from '../../shared/ui/Segmented'
 import { browserTimezone } from './api'
 
 type Props = {
@@ -18,24 +19,6 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
       <div className="mt-1.5">{children}</div>
       {hint && <span className="mt-1.5 block text-xs text-faint">{hint}</span>}
     </label>
-  )
-}
-
-function Segmented<T extends string>({ name, options, value, label, onChange }: { name: string; options: readonly T[]; value: T; label: (option: T) => string; onChange: (option: T) => void }) {
-  return (
-    <div className="grid grid-cols-2 gap-1 rounded-full border border-rule-strong p-1">
-      {options.map((option) => (
-        <label
-          key={option}
-          className={`flex min-h-10 cursor-pointer items-center justify-center rounded-full px-3 text-center text-sm font-semibold transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white ${
-            value === option ? 'bg-white text-black' : 'text-mute hover:text-ink'
-          }`}
-        >
-          <input type="radio" name={name} className="sr-only" checked={value === option} onChange={() => onChange(option)} />
-          {label(option)}
-        </label>
-      ))}
-    </div>
   )
 }
 

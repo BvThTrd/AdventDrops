@@ -17,6 +17,9 @@ const KNOWN_CODES = new Set([
   'disabled',
   'not_found',
   'invalid_request',
+  'not_open',
+  'no_song',
+  'rate_limited',
 ])
 
 /** The site works only at the address it was set up for; say which one, so the admin can fix it. */

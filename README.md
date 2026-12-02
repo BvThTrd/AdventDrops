@@ -17,7 +17,9 @@ paste song links, one per line, and every link becomes a card with its cover, ti
 the song on every platform. They order the days by drag and drop, shuffle (pinned songs keep their
 day), add a personal note per song, and preview any date with a slider to see exactly what friends
 will see. Publishing gives a share link (with a QR code) for friends and a private edit link to
-manage the calendar from another device.
+manage the calendar from another device. Once friends start rating, the studio shows the overall
+score, how the votes split, an average per day and a song-by-song table (running order or top
+rated): averages and counts only, never who gave which score.
 
 **Friends** open the share link, choose where they listen (Spotify, Apple Music, YouTube Music,
 YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
@@ -29,8 +31,11 @@ YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
 - opening a day plays a short announcement (the cover assembles, the artist name decodes), then a
   song card with a big "Open in <your platform>" button, the other platforms, an optional inline
   player and the creator's note
-- opened songs are collected in "My Drops", and "Remind me" adds one daily reminder to their
-  calendar app
+- each song card asks for a rating from 1 to 5, drawn as animated line faces: a shivering face
+  ("not my thing"), a bored one, a smile, a laugh that nods to the beat, and a flame for 5; the
+  rating is saved and can be changed at any time
+- opened songs are collected in "My Drops" with the rating given, and "Remind me" adds one daily
+  reminder to their calendar app
 
 **The admin** hands out invite codes. Each code has a number of uses (one use creates one
 calendar) and an optional expiry. The admin panel (in progress) adds revocation, printable QR
@@ -67,6 +72,9 @@ When one fails, only that platform falls back to a search link; calendars keep w
 - Every secret is an environment variable; the repository never contains one
 - No accounts and no email. The only personal data is IP addresses in security logs, deleted
   after 30 days. Friends' progress stays in their own browser.
+- Rating a song sets one random cookie so the friend can change the score later. The database keeps
+  the score with a keyed hash of that cookie, different for every calendar, and no IP address. New
+  raters per IP address and rating writes per minute are capped.
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
@@ -291,7 +299,8 @@ frontend/   React pages (public bundle and a separate admin bundle), Playwright 
 
 - Done: invite codes and brute-force protection, creator sessions and edit links, song links
   without API keys, the creator studio, the friends' calendar with its reveal animation, My Drops,
-  reminders and reports, Docker install with a setup wizard and daily backups
+  song ratings with the creator's ratings view, reminders and reports, Docker install with a setup
+  wizard and daily backups
 - Next: admin panel, prebuilt images published on each release
 - Later: "Big Drop" finale for the last tile, sound effects, installable app, optional Spotify
   and YouTube keys, playlist import

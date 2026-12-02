@@ -6,6 +6,7 @@ import { StageLights } from '../../shared/fx/StageLights'
 import { HyperText } from '../../shared/magic/HyperText'
 import { PixelImage } from '../../shared/magic/PixelImage'
 import type { PlatformKey, PublicTrack } from '../../shared/types'
+import type { RatingProps } from './RatingFaces'
 import { SongCard } from './SongCard'
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
   fromName: string
   platform: PlatformKey | null
   animate: boolean
+  rating?: RatingProps
   onClose: () => void
 }
 
@@ -38,7 +40,7 @@ function snowBurst() {
   }
 }
 
-export function RevealOverlay({ track, day, date, finale, fromName, platform, animate, onClose }: Props) {
+export function RevealOverlay({ track, day, date, finale, fromName, platform, animate, rating, onClose }: Props) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
   const [phase, setPhase] = useState<'announce' | 'card'>(animate && !reduced ? 'announce' : 'card')
@@ -97,7 +99,7 @@ export function RevealOverlay({ track, day, date, finale, fromName, platform, an
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             >
-              <SongCard track={track} day={day} date={date} fromName={fromName} platform={platform} onClose={onClose} />
+              <SongCard track={track} day={day} date={date} fromName={fromName} platform={platform} rating={rating} onClose={onClose} />
               <p className="mt-4 text-center text-xs text-faint">{t('friend.tapToClose')}</p>
             </motion.div>
           )}

@@ -131,6 +131,10 @@ class ReportIn(RequestModel):
     details: MultiLine = Field(default="", max_length=500)
 
 
+class RatingIn(RequestModel):
+    score: int = Field(ge=1, le=5, strict=True)
+
+
 class OrderItem(RequestModel):
     track_id: int
     day: int | None = Field(default=None, ge=1, le=31)
@@ -238,3 +242,27 @@ class FriendCalendarOut(BaseModel):
     timezone: str
     server_now: datetime
     tiles: list[Tile]
+
+
+class MyRatingsOut(BaseModel):
+    """This browser's own scores, keyed by day."""
+
+    ratings: dict[int, int]
+
+
+class ScoreStats(BaseModel):
+    count: int
+    average: float | None
+    distribution: list[int]
+
+
+class TrackRatingsOut(ScoreStats):
+    track_id: int
+
+
+class CalendarRatingsOut(BaseModel):
+    """What the creator sees: counts and averages, never who gave which score."""
+
+    listeners: int
+    overall: ScoreStats
+    tracks: list[TrackRatingsOut]

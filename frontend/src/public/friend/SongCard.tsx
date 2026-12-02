@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { PLATFORMS, platformLabel } from '../../shared/platforms'
 import type { PlatformKey, PublicTrack } from '../../shared/types'
 import { ArrowUpRightIcon, CloseIcon, PlayIcon } from '../../shared/ui/icons'
+import { RatingFaces, type RatingProps } from './RatingFaces'
 import { bestEmbed } from './tiles'
 
 const PLAYER_HEIGHT: Partial<Record<PlatformKey, number>> = {
@@ -22,10 +23,11 @@ type Props = {
   date: string
   fromName: string
   platform: PlatformKey | null
+  rating?: RatingProps
   onClose: () => void
 }
 
-export function SongCard({ track, day, date, fromName, platform, onClose }: Props) {
+export function SongCard({ track, day, date, fromName, platform, rating, onClose }: Props) {
   const { t } = useTranslation()
   const [playing, setPlaying] = useState(false)
   const preferred = platform ?? 'spotify'
@@ -99,6 +101,11 @@ export function SongCard({ track, day, date, fromName, platform, onClose }: Prop
               </button>
             ))}
         </div>
+        {rating && (
+          <div className="border-t border-rule pt-5">
+            <RatingFaces {...rating} />
+          </div>
+        )}
         {others.length > 0 && (
           <ul className="border-t border-rule">
             {others.map((item) => {

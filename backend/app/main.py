@@ -83,6 +83,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.keys = Keys.from_settings(settings)
     app.state.public_limiter = SlidingWindowLimiter(limit=120, window_seconds=60)
     app.state.report_limiter = SlidingWindowLimiter(limit=5, window_seconds=3600)
+    app.state.rating_limiter = SlidingWindowLimiter(limit=60, window_seconds=60)
+    app.state.listener_limiter = SlidingWindowLimiter(limit=20, window_seconds=3600)
     install_error_handlers(app)
     app.add_middleware(UnhandledErrorMiddleware)
     app.add_middleware(

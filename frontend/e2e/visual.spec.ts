@@ -11,6 +11,15 @@ const links = songs.length > 0 ? songs : Array.from({ length: 13 }, (_, index) =
 
 test.skip(!directory, 'set SCREENSHOTS_DIR to capture screenshots')
 
+const RATINGS = ['1 out of 5: Not my thing', '2 out of 5: Meh', '3 out of 5: Nice', '4 out of 5: Love it', '5 out of 5: Fire']
+// Scores from four more friends, by day, so the studio shows a believable spread.
+const CROWD: Record<number, number>[] = [
+  { 1: 4, 2: 5, 3: 3, 4: 4, 5: 2, 6: 5, 7: 4, 8: 5 },
+  { 1: 5, 2: 4, 3: 2, 4: 5, 6: 4, 8: 5 },
+  { 1: 3, 2: 5, 4: 4, 5: 1, 6: 5, 7: 3 },
+  { 2: 4, 3: 3, 5: 2, 7: 5, 8: 4 },
+]
+
 function montrealDate(daysAgo: number): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montreal' }).format(new Date(Date.now() - daysAgo * 86_400_000))
 }
@@ -104,9 +113,11 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
   await friend.getByText('Deezer', { exact: true }).click()
   await friend.getByRole('button', { name: 'Open the calendar' }).click()
 
-  for (const day of [2, 5]) {
+  for (const [day, rating] of [[2, '4 out of 5: Love it'], [5, '2 out of 5: Meh']] as const) {
     await friend.getByRole('button', { name: `Day ${day}, waiting for you` }).click()
     await friend.getByRole('dialog').click()
+    await friend.getByRole('radio', { name: rating }).locator('..').click()
+    await expect(friend.getByText('Saved')).toBeVisible()
     await friend.keyboard.press('Escape')
   }
   await expect(friend.getByRole('button', { name: 'Day 8, ready to open' })).toBeVisible()
@@ -121,10 +132,41 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
   await friend.screenshot({ path: `${directory}/11-friend-reveal-${project}.png` })
   await expect(friend.getByRole('link', { name: /Open in Deezer|Search on Deezer/ })).toBeVisible({ timeout: 10_000 })
   await shot(friend, '12-friend-song-card', project)
+  const faces = friend.locator('fieldset.rating')
+  await faces.scrollIntoViewIfNeeded()
+  for (const [index, name] of RATINGS.entries()) {
+    await friend.getByRole('radio', { name }).locator('..').hover()
+    await friend.waitForTimeout(160)
+    await faces.screenshot({ path: `${directory}/12b-rating-hover-${index + 1}-${project}.png` })
+  }
+  await friend.getByRole('radio', { name: '5 out of 5: Fire' }).locator('..').click()
+  await friend.mouse.move(1, 1)
+  await expect(friend.getByText('Saved')).toBeVisible()
+  await friend.waitForTimeout(500)
+  await faces.screenshot({ path: `${directory}/12c-rating-fire-${project}.png` })
+  await shot(friend, '12d-friend-song-card-rated', project)
   await friend.keyboard.press('Escape')
 
   await friend.getByRole('tab', { name: /My Drops/ }).click()
   await shot(friend, '13-friend-drops', project, true)
+
+  for (const scores of CROWD) {
+    const listener = await browser.newContext({ baseURL })
+    for (const [day, score] of Object.entries(scores)) {
+      const rated = await listener.request.put(`/api/c/${slug}/ratings/${day}?tz=America/Montreal`, { headers, data: { score } })
+      expect(rated.status()).toBe(204)
+    }
+    await listener.close()
+  }
+  await page.goto(`/studio/${id}`)
+  await expect(page.getByRole('heading', { name: /Friends' ratings/ })).toBeVisible()
+  await shot(page, '17-studio-ratings', project, true)
+  await page.locator('section').filter({ has: page.getByRole('heading', { name: /Friends' ratings/ }) }).screenshot({ path: `${directory}/17c-studio-panel-${project}.png` })
+  const chart = page.getByRole('group', { name: /Average rating of each day/ })
+  const box = await chart.boundingBox()
+  if (box) await page.mouse.move(box.x + (box.width * 5.5) / 24, box.y + box.height * 0.7)
+  await page.waitForTimeout(200)
+  await page.locator('figure').filter({ hasText: 'Average by day' }).screenshot({ path: `${directory}/17b-studio-chart-hover-${project}.png` })
 
   await page.goto(`/studio/${id}/preview?as_of=${montrealDate(3)}`)
   await expect(page.getByRole('heading', { name: 'Les 24 jours de Camille' })).toBeVisible()

@@ -3,6 +3,7 @@ from typing import Any, ClassVar
 
 from sqlalchemy import (
     JSON,
+    CheckConstraint,
     DateTime,
     Dialect,
     ForeignKey,
@@ -152,6 +153,20 @@ class Track(Base):
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     calendar: Mapped[Calendar] = relationship(back_populates="tracks")
+
+
+class Rating(Base):
+    """One listener's score for one song. The listener is a keyed hash, different per calendar."""
+
+    __tablename__ = "ratings"
+    __table_args__ = (CheckConstraint("score BETWEEN 1 AND 5", name="score_range"),)
+
+    track_id: Mapped[int] = mapped_column(
+        ForeignKey("tracks.id", ondelete="CASCADE"), primary_key=True
+    )
+    listener_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    score: Mapped[int]
+    rated_at: Mapped[datetime] = mapped_column(default=utcnow)
 
 
 class ResolveCache(Base):

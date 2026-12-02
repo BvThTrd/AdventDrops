@@ -18,6 +18,7 @@ import { ReportDialog } from './ReportDialog'
 import { RevealOverlay } from './RevealOverlay'
 import { loadIntroSeen, loadOpened, loadPlatform, saveIntroSeen, saveOpened, savePlatform } from './storage'
 import { nextUnlock, tileOrder } from './tiles'
+import { useRatings } from './useRatings'
 
 type Props = { slug?: string; preview?: { calendarId: number; asOf: string } }
 const MAX_TIMER_MS = 2 ** 31 - 1
@@ -76,6 +77,7 @@ export function FriendView({ slug, preview }: Props) {
   const [reporting, setReporting] = useState(false)
   const previewId = preview?.calendarId
   const previewDate = preview?.asOf
+  const { ratings, ratingFor } = useRatings(isPreview ? undefined : slug)
 
   useEffect(() => {
     let cancelled = false
@@ -224,7 +226,13 @@ export function FriendView({ slug, preview }: Props) {
             onOpen={openTile}
           />
         ) : (
-          <MyDrops tiles={calendar.tiles} opened={opened} platform={platform} onShow={(tile) => setReveal({ tile, animate: false })} />
+          <MyDrops
+            tiles={calendar.tiles}
+            opened={opened}
+            platform={platform}
+            ratings={ratings}
+            onShow={(tile) => setReveal({ tile, animate: false })}
+          />
         )}
       </div>
       <footer className="relative mt-16 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-rule pt-5 text-[0.95rem]">
@@ -254,6 +262,7 @@ export function FriendView({ slug, preview }: Props) {
           fromName={calendar.from_name}
           platform={platform}
           animate={reveal.animate}
+          rating={isPreview ? undefined : ratingFor(reveal.tile.day)}
           onClose={() => setReveal(null)}
         />
       )}
