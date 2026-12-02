@@ -11,7 +11,7 @@ from app.auth.audit import user_agent
 from app.auth.client_ip import client_ip
 from app.deps import Db
 from app.errors import AppError
-from app.models import Calendar, CalendarAccess, CreatorSession, utcnow
+from app.models import Calendar, CalendarAccess, CreatorSession, InviteCode, utcnow
 
 COOKIE_NAME = "__Host-ad_session"
 SESSION_LIFETIME = timedelta(days=60)
@@ -94,9 +94,16 @@ async def grant_access(db: AsyncSession, session_id: int, calendar_id: int) -> N
     )
 
 
+async def live_invite(db: AsyncSession, session: CreatorSession) -> InviteCode | None:
+    """The session's invite unless the admin revoked it: a revoked code opens nothing any more."""
+    invite = await db.get(InviteCode, session.invite_id) if session.invite_id else None
+    return invite if invite is not None and invite.revoked_at is None else None
+
+
 async def can_manage(db: AsyncSession, session: CreatorSession, calendar: Calendar) -> bool:
     """An invite belongs to one person: every device signed in with it manages its calendars."""
-    if session.invite_id is not None and calendar.invite_id == session.invite_id:
+    same_owner = calendar.invite_id is not None and calendar.invite_id == session.invite_id
+    if same_owner and await live_invite(db, session) is not None:
         return True
     return await has_access(db, session.id, calendar.id)
 

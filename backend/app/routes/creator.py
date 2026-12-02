@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import ColumnElement, delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.creator_sessions import can_manage, grant_access, require_creator
+from app.auth.creator_sessions import can_manage, grant_access, live_invite, require_creator
 from app.auth.edit_links import edit_link, new_edit_token, rotate
 from app.auth.origin import require_same_origin
 from app.config import Settings
@@ -113,8 +113,9 @@ def manual_link(platform: Platform, url: str, country: str) -> dict[str, str]:
 async def my_calendars(db: Db, settings: SettingsDep, session: Creator) -> list[CalendarOut]:
     granted = select(CalendarAccess.calendar_id).where(CalendarAccess.session_id == session.id)
     mine: list[ColumnElement[bool]] = [Calendar.id.in_(granted)]
-    if session.invite_id is not None:
-        mine.append(Calendar.invite_id == session.invite_id)
+    invite = await live_invite(db, session)
+    if invite is not None:
+        mine.append(Calendar.invite_id == invite.id)
     calendars = (
         await db.scalars(select(Calendar).where(or_(*mine)).order_by(Calendar.created_at.desc()))
     ).all()
@@ -128,8 +129,8 @@ async def my_calendars(db: Db, settings: SettingsDep, session: Creator) -> list[
 
 
 async def own_invite(db: AsyncSession, session: CreatorSession) -> InviteCode:
-    invite = await db.get(InviteCode, session.invite_id) if session.invite_id else None
-    if invite is None or invite.revoked_at is not None:
+    invite = await live_invite(db, session)
+    if invite is None:
         raise AppError(404, "no_invite", "This browser is not signed in with an invite.")
     return invite
 

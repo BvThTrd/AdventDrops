@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../../shared/api'
 import type { CalendarSummary } from '../../shared/types'
+import { Modal } from '../../shared/ui/Modal'
 import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { InviteForm } from '../components/InviteForm'
 import { errorText } from '../errorText'
@@ -32,6 +33,8 @@ export function MyCalendars() {
     }
     void load()
   }, [session?.active, t])
+
+  const [confirmForget, setConfirmForget] = useState(false)
 
   const forget = async () => {
     forgetInvite()
@@ -115,9 +118,22 @@ export function MyCalendars() {
         ))}
       </ul>
       {session?.has_invite && <OtherDevice />}
-      <button type="button" onClick={() => void forget()} className="btn-quiet mt-8">
+      <button type="button" onClick={() => setConfirmForget(true)} className="btn-danger mt-8">
         {t('my.forget')}
       </button>
+      {confirmForget && (
+        <Modal title={t('my.forgetTitle')} closeLabel={t('common.close')} onClose={() => setConfirmForget(false)}>
+          <p className="leading-relaxed text-body">{t('my.forgetBody')}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" className="btn-ghost flex-1 sm:flex-none" onClick={() => setConfirmForget(false)}>
+              {t('common.cancel')}
+            </button>
+            <button type="button" className="btn-danger flex-1 sm:flex-none" onClick={() => void forget()}>
+              {t('my.forget')}
+            </button>
+          </div>
+        </Modal>
+      )}
     </Layout>
   )
 }

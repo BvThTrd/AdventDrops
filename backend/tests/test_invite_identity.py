@@ -129,3 +129,20 @@ async def test_sessions_in_use_are_renewed(
 
         clock.shift(timedelta(days=50))
         assert (await owner.get("/api/session")).json()["active"] is True
+
+
+async def test_a_revoked_invite_stops_opening_calendars_on_other_devices(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    invite, code = await create_invite(db, keys, uses=2)
+    laptop = await device(app, "203.0.113.37", code)
+    made_here = (await laptop.post("/api/calendars", json=CALENDAR)).json()
+    phone = await device(app, "198.51.100.37", code)
+    assert (await phone.get(f"/api/calendars/{made_here['id']}")).status_code == 200
+
+    invite.revoked_at = utcnow()
+    await db.commit()
+    assert (await phone.get(f"/api/calendars/{made_here['id']}")).status_code == 404
+    assert (await phone.get("/api/my/calendars")).json() == []
+    assert (await laptop.get(f"/api/calendars/{made_here['id']}")).status_code == 200
+    assert (await laptop.get("/api/my/invite")).status_code == 404

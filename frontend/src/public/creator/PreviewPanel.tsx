@@ -46,16 +46,17 @@ export function PreviewPanel({ calendar }: { calendar: CalendarDetail }) {
       <ol className="mt-5 flex flex-wrap items-start gap-x-4 gap-y-2.5 border-t border-rule pt-4">
         {view?.tiles.map((tile) => {
           const track = tile.state === 'unlocked' ? tile.track : null
+          const waiting = tile.state === 'locked' && tile.booked
           return (
             <li key={tile.day} className="flex max-w-full items-start gap-0.5">
               <span className="mt-0.5 text-[0.65rem] font-semibold text-mute tabular-nums">{String(tile.day).padStart(2, '0')}</span>
               <span
                 className={`type-poster min-w-0 truncate ${tile.day === calendar.day_count ? 'text-5xl' : 'text-2xl'} ${
-                  tile.state === 'locked' ? 'text-faint' : track ? 'text-ink' : 'text-faint opacity-60'
+                  waiting ? 'text-faint' : track ? 'text-ink' : 'text-faint opacity-60'
                 }`}
                 title={track ? `${track.artist} - ${track.title}` : undefined}
               >
-                {tile.state === 'locked' ? t('friend.tba') : track ? track.artist : t('friend.comingSoon')}
+                {waiting ? t('friend.tba') : track ? track.artist : t('friend.tbd')}
               </span>
             </li>
           )

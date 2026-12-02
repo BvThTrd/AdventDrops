@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import type { CalendarDetail, Track } from '../../shared/types'
 import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { ShuffleIcon, TrashIcon } from '../../shared/ui/icons'
@@ -43,6 +43,11 @@ export function Studio() {
         <p className={`pt-24 text-lg ${error ? 'text-alert' : 'text-mute'}`} role={error ? 'alert' : 'status'}>
           {error ?? t('common.loading')}
         </p>
+        {error && (
+          <Link to="/my" className="btn-ghost mt-8">
+            {t('nav.myCalendars')}
+          </Link>
+        )}
       </Layout>
     )
   }
@@ -98,6 +103,10 @@ export function Studio() {
             )}
           </div>
         </div>
+        {calendar.status === 'draft' && <p className="mt-4 max-w-2xl text-sm text-mute">{t('studio.draftHint')}</p>}
+        {calendar.status === 'published' && calendar.placed_count < calendar.day_count && (
+          <p className="mt-4 max-w-2xl text-sm text-mute">{t('studio.missingHint', { count: calendar.day_count - calendar.placed_count })}</p>
+        )}
         {calendar.status === 'published' && open.size > 0 && (
           <p className="mt-6 max-w-2xl text-sm text-caution">{t('studio.openWarning')}</p>
         )}

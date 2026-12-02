@@ -1,7 +1,7 @@
 import { seededRandom } from '../../shared/random'
 import type { PlatformKey, PublicTrack, Tile } from '../../shared/types'
 
-export type TileStatus = 'locked' | 'today' | 'missed' | 'opened' | 'empty'
+export type TileStatus = 'locked' | 'unbooked' | 'today' | 'missed' | 'opened' | 'empty'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -28,7 +28,7 @@ export function tileSize(day: number, dayCount: number): 'big' | 'wide' | 'norma
 }
 
 export function tileStatus(tile: Tile, opened: Set<number>, now: number): TileStatus {
-  if (tile.state === 'locked') return 'locked'
+  if (tile.state === 'locked') return tile.booked ? 'locked' : 'unbooked'
   if (tile.track === null) return 'empty'
   if (opened.has(tile.day)) return 'opened'
   return now - Date.parse(tile.unlock_at) < DAY_MS ? 'today' : 'missed'

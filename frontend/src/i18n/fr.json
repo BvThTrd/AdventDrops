@@ -64,7 +64,7 @@
     "title": "Confidentialit\u00e9",
     "noAccounts": "Advent Drops n'a ni comptes, ni courriel, ni publicit\u00e9.",
     "securityLogs": "Pour prot\u00e9ger les codes d'invitation et l'espace d'administration, le serveur enregistre l'adresse IP et le navigateur des tentatives de connexion. Ces journaux de s\u00e9curit\u00e9 sont effac\u00e9s apr\u00e8s 30 jours.",
-    "cookies": "Les personnes qui cr\u00e9ent un calendrier re\u00e7oivent un cookie de session valide 60 jours. Les amis n'en re\u00e7oivent aucun, sauf s'ils notent un son (voir plus bas). Les cases ouvertes et la plateforme pr\u00e9f\u00e9r\u00e9e restent dans ce navigateur (stockage local).",
+    "cookies": "Les personnes qui cr\u00e9ent un calendrier re\u00e7oivent un cookie de session qui les garde connect\u00e9es tant qu'elles utilisent le site. Leur code d'invitation est aussi gard\u00e9 dans ce navigateur (stockage local) pour les reconnecter ; \u00ab Oublier ce navigateur \u00bb efface les deux. Les amis ne re\u00e7oivent aucun cookie, sauf s'ils notent un son (voir plus bas). Les cases ouvertes et la plateforme pr\u00e9f\u00e9r\u00e9e restent dans ce navigateur (stockage local).",
     "ratings": "Quand tu notes un son, ton navigateur garde un jeton al\u00e9atoire dans un cookie (jusqu'\u00e0 400 jours) pour que tu puisses changer ta note plus tard. Le serveur enregistre ta note avec une empreinte de ce jeton, diff\u00e9rente pour chaque calendrier, et jamais ton adresse IP. La personne qui a cr\u00e9\u00e9 le calendrier voit des moyennes et des totaux, jamais qui a donn\u00e9 quelle note.",
     "players": "Les chansons s'ouvrent sur les plateformes de musique de ton choix. Leurs lecteurs ne se chargent que quand tu appuies sur lecture, et ces plateformes appliquent alors leurs propres r\u00e8gles de confidentialit\u00e9.",
     "report": "Pour signaler un calendrier, utilise le lien en bas de sa page."
@@ -80,7 +80,8 @@
     "save": "Enregistrer",
     "delete": "Supprimer",
     "confirmDelete": "Clique encore pour supprimer",
-    "loading": "Chargement..."
+    "loading": "Chargement...",
+    "cancel": "Annuler"
   },
   "status": {
     "draft": "Brouillon",
@@ -108,7 +109,9 @@
       "link": "Ton lien d'invitation",
       "code": "Code :",
       "private": "Cette invitation n'est qu'\u00e0 toi : qui l'a peut modifier tes calendriers. Garde-la pour toi."
-    }
+    },
+    "forgetTitle": "Oublier ce navigateur ?",
+    "forgetBody": "Ce navigateur sera d\u00e9connect\u00e9 et le code d'invitation qu'il gardait sera effac\u00e9. Tes calendriers restent intacts : reconnecte-toi quand tu veux avec ton lien d'invitation."
   },
   "new": {
     "title": "Nouveau calendrier",
@@ -223,12 +226,15 @@
         "count": "Notes"
       },
       "notRated": "Pas encore not\u00e9"
-    }
+    },
+    "draftHint": "Tout est enregistr\u00e9 au fil de l'eau. Reviens quand tu veux pour le terminer, ici ou sur n'importe quel appareil connect\u00e9 avec ton invitation.",
+    "missingHint_one": "{{count}} jour n'a pas encore de son : tes amis y voient \u00ab \u00c0 d\u00e9finir \u00bb jusqu'\u00e0 ce que tu en ajoutes un.",
+    "missingHint_other": "{{count}} jours n'ont pas encore de son : tes amis y voient \u00ab \u00c0 d\u00e9finir \u00bb jusqu'\u00e0 ce que tu en ajoutes."
   },
   "publish": {
     "title": "Partage ton calendrier",
-    "missing_one": "{{count}} jour n'a pas encore de chanson : tes amis y verront \u00ab bient\u00f4t \u00bb.",
-    "missing_other": "{{count}} jours n'ont pas encore de chanson : tes amis y verront \u00ab bient\u00f4t \u00bb.",
+    "missing_one": "{{count}} jour n'a pas encore de son : tes amis y verront \u00ab \u00c0 d\u00e9finir \u00bb jusqu'\u00e0 ce que tu en ajoutes un.",
+    "missing_other": "{{count}} jours n'ont pas encore de son : tes amis y verront \u00ab \u00c0 d\u00e9finir \u00bb jusqu'\u00e0 ce que tu en ajoutes.",
     "shareLink": "Lien pour tes amis",
     "qr": "Code QR du lien de partage",
     "share": "Partager",
@@ -252,14 +258,14 @@
     "inMinutes": "dans {{minutes}} min",
     "openNow": "Dispo",
     "catchUp": "\u00c0 rattraper",
-    "comingSoon": "Bient\u00f4t",
     "noPeeking": "Pas de triche !",
     "tile": {
       "locked": "Jour {{day}}, ferm\u00e9",
       "today": "Jour {{day}}, pr\u00eat \u00e0 ouvrir",
       "missed": "Jour {{day}}, t'attend",
       "opened": "Jour {{day}}, ouvert",
-      "empty": "Jour {{day}}, bient\u00f4t"
+      "empty": "Jour {{day}}, pas encore de son",
+      "unbooked": "Jour {{day}}, pas encore de son"
     },
     "bigDrop": "Le Big Drop",
     "tapToClose": "Touche en dehors de la carte pour fermer",
@@ -300,7 +306,9 @@
       "d": "j",
       "h": "h",
       "m": "min"
-    }
+    },
+    "tbd": "\u00c0 d\u00e9finir",
+    "noSongYet": "Pas encore de son"
   },
   "landing": {
     "steps": {

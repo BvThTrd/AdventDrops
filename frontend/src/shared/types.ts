@@ -66,7 +66,7 @@ export type PublicTrack = {
   songlink_url: string | null
 }
 
-export type LockedTile = { day: number; state: 'locked'; unlock_at: string }
+export type LockedTile = { day: number; state: 'locked'; unlock_at: string; booked: boolean }
 export type UnlockedTile = { day: number; state: 'unlocked'; unlock_at: string; track: PublicTrack | null }
 export type Tile = LockedTile | UnlockedTile
 

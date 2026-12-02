@@ -143,6 +143,28 @@ async def invite_list(settings: Settings) -> None:
         )
 
 
+async def invite_revoke(settings: Settings, invite_id: int) -> None:
+    from app.db import create_engine, create_sessionmaker
+    from app.models import InviteCode, utcnow
+
+    engine = create_engine(settings.database_path)
+    try:
+        async with create_sessionmaker(engine)() as db:
+            invite = await db.get(InviteCode, invite_id)
+            if invite is None:
+                raise SystemExit(f"No invite #{invite_id}. See: invite list")
+            if invite.revoked_at is None:
+                invite.revoked_at = utcnow()
+                await db.commit()
+    finally:
+        await engine.dispose()
+    print(
+        f"Invite #{invite.id} ({invite.label}) is revoked: it signs no one in and opens no"
+        " calendar any more. Calendars made with it stay online; devices signed in with it keep"
+        " only the calendars they created themselves."
+    )
+
+
 async def resolve_once(url: str, country: str) -> None:
     import json
 
@@ -201,6 +223,8 @@ def main(argv: list[str] | None = None) -> None:
     create.add_argument("--prefix", default="NOEL", help="2 to 10 letters")
     create.add_argument("--expires", type=date.fromisoformat, help="last valid day, YYYY-MM-DD")
     invite_commands.add_parser("list", help="list invite codes")
+    revoke = invite_commands.add_parser("revoke", help="revoke an invite code (see list for ids)")
+    revoke.add_argument("id", type=int)
 
     resolve = commands.add_parser("resolve", help="resolve one song link and print every platform")
     resolve.add_argument("url")
@@ -234,6 +258,8 @@ def main(argv: list[str] | None = None) -> None:
             asyncio.run(
                 invite_create(load_settings(), args.label, args.uses, args.prefix, args.expires)
             )
+        case "invite" if args.invite_command == "revoke":
+            asyncio.run(invite_revoke(load_settings(), args.id))
         case "invite":
             asyncio.run(invite_list(load_settings()))
         case "resolve":

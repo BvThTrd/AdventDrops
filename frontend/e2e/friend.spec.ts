@@ -43,7 +43,7 @@ test('a friend opens today, cannot peek, and keeps their drops', async ({ page, 
   await expect(friend.getByRole('button', { name: 'Day 3, ready to open' })).toBeVisible()
   await expect(friend.getByRole('button', { name: 'Day 1, waiting for you' })).toBeVisible()
   await expect(friend).toHaveTitle('Calendar \u00b7 Friends 2026')
-  await expect(friend.getByRole('button', { name: 'Day 5, locked' })).toBeVisible()
+  await expect(friend.getByRole('button', { name: 'Day 5, no song yet' })).toBeVisible()
 
   await friend.getByRole('button', { name: 'Day 4, locked' }).click()
   await expect(friend.getByText('No peeking!')).toBeVisible()
