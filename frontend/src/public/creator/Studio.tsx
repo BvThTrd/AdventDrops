@@ -108,7 +108,7 @@ export function Studio() {
         )}
       </header>
       <RatingsPanel calendar={calendar} />
-      <div className="mt-10 grid gap-14 border-t border-rule pt-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-0">
+      <div className="mt-10 grid grid-cols-1 gap-14 border-t border-rule pt-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-0">
         <div className="space-y-14 lg:pr-10">
           <PasteBox calendarId={calendar.id} onAdded={studio.trackAdded} />
           <section>

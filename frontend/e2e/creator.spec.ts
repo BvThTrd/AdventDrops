@@ -50,3 +50,27 @@ test('a creator builds, previews and publishes a calendar', async ({ page }) => 
   await expect(card.getByText('Published')).toBeVisible()
   await expect(card.getByText('3/5 songs')).toBeVisible()
 })
+
+test('a long pasted link never widens the page while it is looked up', async ({ page }) => {
+  await page.goto(`/join#${state().inviteCode}`)
+  await page.getByRole('link', { name: 'Create a calendar' }).click()
+  await page.getByLabel('Title').fill('Long links')
+  await page.getByLabel('From').fill('Kiki')
+  await page.getByRole('button', { name: 'Create the calendar' }).click()
+  await expect(page.getByText('0/24 songs')).toBeVisible()
+  await page.route('**/api/calendars/*/tracks', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await route.continue()
+  })
+
+  await page
+    .getByLabel('Add songs')
+    .fill('https://www.deezer.com/en/track/3135556?utm_source=share&utm_medium=copy-link&utm_campaign=advent-drops-long-tracking-parameter')
+  const idle = await page.getByRole('button', { name: 'Add songs' }).boundingBox()
+  await page.getByRole('button', { name: 'Add songs' }).click()
+  const finding = page.getByRole('button', { name: 'Finding songs...' })
+  await expect(finding).toBeVisible()
+  expect((await finding.boundingBox())?.width).toBe(idle?.width)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  await expect(page.getByText('1/24 songs')).toBeVisible()
+})

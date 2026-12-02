@@ -63,13 +63,17 @@ export function PasteBox({ calendarId, onAdded }: { calendarId: number; onAdded:
         spellCheck={false}
       />
       <button type="submit" className="btn-primary mt-3 w-full sm:w-auto" disabled={busy || splitLinks(text).length === 0}>
-        {busy ? t('studio.paste.working') : t('studio.paste.submit')}
+        {/* Both labels share one cell, so the button keeps the width of the longer one. */}
+        <span className="grid justify-items-center">
+          <span className={`col-start-1 row-start-1 ${busy ? 'invisible' : ''}`}>{t('studio.paste.submit')}</span>
+          <span className={`col-start-1 row-start-1 ${busy ? '' : 'invisible'}`}>{t('studio.paste.working')}</span>
+        </span>
       </button>
       {items.length > 0 && (
         <ul className="mt-5 border-t border-rule text-sm" aria-live="polite">
           {items.map((item) => (
             <li key={item.url} className="flex gap-3 border-b border-rule py-2">
-              <span className={`w-16 shrink-0 font-semibold ${STATUS_COLOR[item.status]}`}>{t(`studio.paste.status.${item.status}`)}</span>
+              <span className={`w-[5.5rem] shrink-0 font-semibold whitespace-nowrap ${STATUS_COLOR[item.status]}`}>{t(`studio.paste.status.${item.status}`)}</span>
               <span className="min-w-0 truncate text-body">{item.detail ?? item.url}</span>
             </li>
           ))}

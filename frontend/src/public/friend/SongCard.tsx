@@ -37,7 +37,7 @@ export function SongCard({ track, day, date, fromName, platform, rating, onClose
 
   return (
     <article
-      className="relative mx-auto grid w-full max-w-4xl overflow-hidden rounded-2xl border border-rule bg-panel text-left sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
+      className="relative mx-auto grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-2xl border border-rule bg-panel text-left sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
       onClick={(event) => event.stopPropagation()}
     >
       <button

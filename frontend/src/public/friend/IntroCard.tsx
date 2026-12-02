@@ -15,7 +15,7 @@ export function IntroCard({ calendar, platform, onPlatform, onStart }: Props) {
   const { t } = useTranslation()
   return (
     <section className="relative pt-6 sm:pt-12">
-      <div className="relative grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-0">
+      <div className="relative grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-0">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}

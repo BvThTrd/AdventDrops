@@ -16,7 +16,7 @@ export function Landing() {
 
   return (
     <Layout wide stage="advent-drops">
-      <section className="relative grid gap-12 pt-8 sm:pt-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-0">
+      <section className="relative grid grid-cols-1 gap-12 pt-8 sm:pt-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-0">
         <div className="relative lg:pr-14">
           <motion.h1
             initial={{ opacity: 0, y: 18 }}
@@ -51,7 +51,7 @@ export function Landing() {
           <p className="mt-5 text-sm leading-relaxed text-mute">{t('app.inviteOnly')}</p>
         </div>
       </section>
-      <section className="relative mt-20 grid border-t border-rule sm:grid-cols-3">
+      <section className="relative mt-20 grid grid-cols-1 border-t border-rule sm:grid-cols-3">
         {STEPS.map((step, index) => (
           <div key={step} className={`py-7 sm:pt-8 sm:pr-8 ${index > 0 ? 'border-t border-rule sm:border-t-0 sm:border-l sm:pl-8' : ''}`}>
             <h2 className="text-xl font-semibold tracking-[-0.02em]">{t(`landing.steps.${step}.title`)}</h2>
