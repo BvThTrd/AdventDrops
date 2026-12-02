@@ -174,6 +174,33 @@
 }
 
 @layer components {
+  /* One follow spot: a cone drawn by an angular gradient from its lens, faded with distance, panned slowly. */
+  .stage-beam {
+    position: absolute;
+    transform-origin: 50% 0;
+    rotate: var(--aim);
+    opacity: var(--power);
+    mix-blend-mode: screen;
+    mask-image: radial-gradient(
+      farthest-corner at 50% 0%,
+      #000,
+      rgb(0 0 0 / 0.55) 35%,
+      rgb(0 0 0 / 0.18) 70%,
+      transparent
+    );
+    animation:
+      beam-strike 0.6s ease-out var(--strike) both,
+      beam-pan var(--pan-duration) ease-in-out var(--pan-delay) infinite;
+    will-change: rotate;
+  }
+
+  .stage-beam-converge {
+    animation:
+      beam-strike 0.6s ease-out var(--strike) both,
+      beam-converge 1.7s var(--ease-out-expo) both,
+      beam-pan var(--pan-duration) ease-in-out var(--pan-delay) infinite;
+  }
+
   /* A pin spot from the rig above: an angular cone that strikes once and pools on today's name. */
   .spotlight {
     position: absolute;
@@ -386,6 +413,37 @@
     border-radius: inherit;
     background: inherit;
     animation: live-ping 1.8s var(--ease-out-expo) infinite;
+  }
+}
+
+@keyframes beam-strike {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: var(--power);
+  }
+}
+
+@keyframes beam-converge {
+  from {
+    rotate: var(--from);
+  }
+  to {
+    rotate: var(--aim);
+  }
+}
+
+@keyframes beam-pan {
+  0%,
+  100% {
+    rotate: var(--aim);
+  }
+  25% {
+    rotate: calc(var(--aim) + var(--sweep));
+  }
+  75% {
+    rotate: calc(var(--aim) - var(--sweep));
   }
 }
 

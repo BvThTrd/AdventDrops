@@ -75,7 +75,10 @@ to a shareable link in minutes.
   the stage light uses the same three hues. Everything else stays black and white.
 - Gold also marks the creator's Publish button, asked for by the user (2026-12-02).
 - Stage light, revised at the user's request (2026-12-02) because the first rays read as generic AI
-  glow: a composed rig of crossed follow spots in haze with lit dust, never randomly scattered rays.
+  glow: a composed rig of crossed follow spots, never randomly scattered rays. The beams stay smooth:
+  the dust and haze texture of the first rig read as stray pixels to the user and were removed.
+- Platform choice, revised at the user's request (2026-12-02) because the square grid felt too boxy:
+  rounded pills, the chosen one white, the selection gliding between them.
 - Song ratings, asked for by the user (2026-12-02): friends rate each song from 1 to 5 with animated
   SVG faces (never yellow emoji faces), 5 being a moving flame. Ratings are saved, anonymous, and
   only the creator sees them, as averages and counts per song and for the whole calendar.

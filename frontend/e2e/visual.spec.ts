@@ -111,6 +111,7 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
   await expect(friend.getByRole('heading', { name: 'Les 24 jours de Camille' })).toBeVisible()
   await shot(friend, '08-friend-intro', project, true)
   await friend.getByText('Deezer', { exact: true }).click()
+  await shot(friend, '08b-friend-intro-picked', project)
   await friend.getByRole('button', { name: 'Open the calendar' }).click()
 
   for (const [day, rating] of [[2, '4 out of 5: Love it'], [5, '2 out of 5: Meh']] as const) {
@@ -149,6 +150,11 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
 
   await friend.getByRole('tab', { name: /My Drops/ }).click()
   await shot(friend, '13-friend-drops', project, true)
+  await friend.getByRole('button', { name: 'Change platform' }).click()
+  await expect(friend.getByRole('dialog')).toBeVisible()
+  await shot(friend, '13b-platform-dialog', project)
+  await friend.getByText('Spotify', { exact: true }).click()
+  await expect(friend.getByRole('dialog')).toHaveCount(0)
 
   for (const scores of CROWD) {
     const listener = await browser.newContext({ baseURL })

@@ -22,6 +22,8 @@ import { useRatings } from './useRatings'
 
 type Props = { slug?: string; preview?: { calendarId: number; asOf: string } }
 const MAX_TIMER_MS = 2 ** 31 - 1
+// Long enough to see the white pill glide to the new platform before the dialog closes.
+const CHOICE_SETTLE_MS = 380
 const DAY_MS = 86_400_000
 
 function StatusLine({ tiles, opened, now, onOpen }: { tiles: Tile[]; opened: Set<number>; now: number; onOpen: (tile: Tile) => void }) {
@@ -272,7 +274,7 @@ export function FriendView({ slug, preview }: Props) {
             value={platform}
             onChange={(value) => {
               choosePlatform(value)
-              setPicking(false)
+              window.setTimeout(() => setPicking(false), CHOICE_SETTLE_MS)
             }}
           />
         </Modal>
