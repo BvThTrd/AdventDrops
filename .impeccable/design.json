@@ -352,9 +352,9 @@
       "name": "Logo Lockup",
       "kind": "brand",
       "refersTo": "logo",
-      "description": "The Drop: an eighth note whose head is a holly drop, 28px high, beside the wordmark in bold 88% width.",
-      "html": "<a class=\"ds-logo\" href=\"#\"><svg viewBox=\"13 8 38 49\" aria-hidden=\"true\"><g transform=\"translate(-2.5 -1.5)\"><path fill=\"#fff\" d=\"M35 11h5v26h-5z\"/><path fill=\"#fff\" d=\"M40 11c5.2 2.9 11.6 7 11.6 15.4 0 3.6-1.3 6.4-3.3 8.8.9-3.4.4-6.8-2-9.3-1.8-1.9-3.9-3.1-6.3-3.6z\"/><path fill=\"#d4213d\" transform=\"translate(26.3 47.6) rotate(40)\" d=\"M0-19C3.4-12.6 9-7.6 9 0A9 9 0 1 1-9 0C-9-7.6-3.4-12.6 0-19Z\"/></g></svg>Advent Drops</a>",
-      "css": ".ds-logo{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#fff;text-decoration:none;font:700 1rem/1 \"Mona Sans Variable\",system-ui,sans-serif;font-stretch:88%;letter-spacing:-.02em}.ds-logo svg{height:28px;width:auto;transform-origin:60% 85%;transition:rotate .35s cubic-bezier(.16,1,.3,1)}.ds-logo:hover svg{rotate:-9deg}"
+      "description": "The Wave Bow: one holly line that beats like a pulse and ties a bow, 28px high, beside the wordmark in bold 88% width.",
+      "html": "<a class=\"ds-logo\" href=\"#\"><svg viewBox=\"0 0 200 60\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"#d4213d\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g><path d=\"M6 30H24L27 25L30 30H38L42 9L47 51L51 30H58L60.5 23.5L63 34L65 30H97\"/><path d=\"M97 28C92 20 84 10.5 77 10.5C71 10.5 68.5 16.5 71.5 21.5C74.5 26.5 86 28.5 97 29.5\"/><path d=\"M98 33L89 51L93.4 48.6L95.6 53.6L100.6 34\"/></g><g transform=\"translate(200 0) scale(-1 1)\"><path d=\"M6 30H24L27 25L30 30H38L42 9L47 51L51 30H58L60.5 23.5L63 34L65 30H97\"/><path d=\"M97 28C92 20 84 10.5 77 10.5C71 10.5 68.5 16.5 71.5 21.5C74.5 26.5 86 28.5 97 29.5\"/><path d=\"M98 33L89 51L93.4 48.6L95.6 53.6L100.6 34\"/></g><circle cx=\"100\" cy=\"29.5\" r=\"3.6\"/></g></svg>Advent Drops</a>",
+      "css": ".ds-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:#fff;text-decoration:none;font:700 1rem/1 \"Mona Sans Variable\",system-ui,sans-serif;font-stretch:88%;letter-spacing:-.02em}.ds-logo svg{height:28px;width:auto}"
     },
     {
       "name": "Holly Button",
@@ -459,7 +459,7 @@
     "rules": [
       {
         "name": "The Three Inks Rule",
-        "body": "Holly means today, gold means the headliner and the act of publishing it, pine means catch-up. No ink takes another meaning and none is used for decoration. The logo's drop is holly for the same reason: it is the day's drop.",
+        "body": "Holly means today, gold means the headliner and the act of publishing it, pine means catch-up. No ink takes another meaning and none is used for decoration. The logo is holly for the same reason: it is the ribbon on each day's song.",
         "section": "colors"
       },
       {
@@ -509,7 +509,7 @@
       "Do honor prefers-reduced-motion: skip the announcement, hold the light, paint one still frame of snow.",
       "Do compose the rig: fixed stations, crossed beams, slow pans. Never scatter random rays.",
       "Do keep the light smooth: no grain, texture or sparkles inside a beam.",
-      "Do use the Drop mark (eighth note with a holly drop head) as the only logo; on light backgrounds put it on its black tile."
+      "Do use the Wave Bow as the only logo: the full line in the header and large uses, the bow alone for icons; on light backgrounds put it on its black tile."
     ],
     "donts": [
       "Don't use the stage light colors (#ff5a64, #4fd68c, #ffd479) as fills, borders or text.",

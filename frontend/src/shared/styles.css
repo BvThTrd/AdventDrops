@@ -174,18 +174,18 @@
 }
 
 @layer components {
-  /* The mark nods on hover, like a head catching the beat. */
-  .logo-mark {
-    transform-origin: 60% 85%;
-    transition: rotate 0.35s var(--ease-out-expo);
+  /* The logo's pulse beats once on hover; the bow holds still. */
+  .logo-line {
+    stroke: var(--color-holly-bright);
   }
 
-  .logo-link:hover .logo-mark {
-    rotate: -9deg;
+  .logo-wave {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
   }
 
-  .logo-drop {
-    fill: var(--color-holly-bright);
+  .logo-link:hover .logo-wave {
+    animation: logo-beat 0.7s var(--ease-out-expo);
   }
 
   /* One follow spot: a cone drawn by an angular gradient from its lens, faded with distance, panned slowly. */
@@ -427,6 +427,19 @@
     border-radius: inherit;
     background: inherit;
     animation: live-ping 1.8s var(--ease-out-expo) infinite;
+  }
+}
+
+@keyframes logo-beat {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  25% {
+    scale: 1 1.3;
+  }
+  50% {
+    scale: 1 0.85;
   }
 }
 

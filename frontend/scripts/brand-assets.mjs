@@ -1,5 +1,6 @@
-// Renders the PNG brand assets from public/favicon.svg: the 32px tab icon, the 180px Apple touch
-// icon and the 1200x630 link preview (og.png). Run after changing the mark: npm run brand:assets
+// Renders the PNG brand assets from the two masters: public/favicon.svg (the bow icon) gives the
+// 32px tab icon and the 180px Apple touch icon, public/logo.svg (the wave bow) gives the 1200x630
+// link preview (og.png). Run after changing either: npm run brand:assets
 // (set PW_CHANNEL=chrome to use the installed Chrome instead of Playwright's own browser).
 import { chromium } from '@playwright/test'
 import { readFileSync } from 'node:fs'
@@ -7,8 +8,15 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const favicon = readFileSync(`${root}public/favicon.svg`, 'utf8')
-const mark = favicon.match(/<g[\s\S]*<\/g>/)?.[0]
-if (!mark) throw new Error('public/favicon.svg has no <g> mark to reuse')
+const logo = readFileSync(`${root}public/logo.svg`, 'utf8')
+const artwork = (svg, file) => {
+  const found = svg.match(/<g fill="none"[\s\S]*<\/g>/)?.[0]
+  if (!found) throw new Error(`public/${file} has no <g fill="none"> artwork to reuse`)
+  return found
+}
+const bow = artwork(favicon, 'favicon.svg')
+const waveBow = artwork(logo, 'logo.svg')
+const iconBox = favicon.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 64 64'
 const font = readFileSync(
   `${root}node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2`,
 ).toString('base64')
@@ -57,21 +65,22 @@ body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:Mon
 .stage{position:absolute;inset:0;isolation:isolate;mask-image:linear-gradient(to bottom,#000 50%,transparent 92%)}
 .beam{position:absolute;top:-40px;transform-origin:50% 0;mix-blend-mode:screen;mask-image:radial-gradient(farthest-corner at 50% 0%,#000,rgb(0 0 0/.55) 35%,rgb(0 0 0/.18) 70%,transparent)}
 i{position:absolute;border-radius:50%;background:#fff}
-svg{position:absolute;left:50%;top:70px;height:190px;translate:-50% 0}
-svg path{fill:#fff}svg path:last-child{fill:#d4213d}
-h1{position:absolute;inset:300px 0 auto;margin:0;text-align:center;font-size:136px;font-weight:640;font-stretch:96%;letter-spacing:-.045em;line-height:.95}
-p{position:absolute;inset:462px 0 auto;margin:0;text-align:center;font-size:38px;font-weight:500;letter-spacing:-.015em;color:#d6d8e1}
+svg{position:absolute;left:50%;top:92px;width:660px;translate:-50% 0}
+h1{position:absolute;inset:318px 0 auto;margin:0;text-align:center;font-size:136px;font-weight:640;font-stretch:96%;letter-spacing:-.045em;line-height:.95}
+p{position:absolute;inset:476px 0 auto;margin:0;text-align:center;font-size:38px;font-weight:500;letter-spacing:-.015em;color:#d6d8e1}
 </style></head><body>
 <div class="stage">${beam(360, -41.6, GELS.red, 3.4, 0.45)}${beam(600, 0, GELS.warm, 2.6, 0.8)}${beam(840, 41.6, GELS.green, 3.4, 0.45)}</div>
 ${flakes()}
-<svg viewBox="13 8 38 49">${mark}</svg>
+<svg viewBox="0 0 200 60">${waveBow}</svg>
 <h1>Advent Drops</h1>
 <p>One song a day, unwrapped at midnight.</p>
 </body></html>`
 
-const icon = (size, radius) =>
-  `<!doctype html><html><head><style>html,body{margin:0;background:transparent}svg{display:block}</style></head><body>` +
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}"><rect width="64" height="64" rx="${radius}" fill="#000"/>${mark}</svg></body></html>`
+const page = (body) =>
+  `<!doctype html><html><head><style>html,body{margin:0;background:transparent}svg{display:block}</style></head><body>${body}</body></html>`
+const sized = (svg, size) => svg.replace('<svg ', `<svg width="${size}" height="${size}" `)
+const fullBleed = (size) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${iconBox}" width="${size}" height="${size}"><rect x="-1000" y="-1000" width="3000" height="3000" fill="#000"/>${bow}</svg>`
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined })
 const render = async (html, width, height, path) => {
@@ -81,7 +90,7 @@ const render = async (html, width, height, path) => {
   await page.screenshot({ path, omitBackground: true, clip: { x: 0, y: 0, width, height } })
   await page.close()
 }
-await render(icon(32, 15), 32, 32, `${root}public/favicon-32.png`)
-await render(icon(180, 0), 180, 180, `${root}public/apple-touch-icon.png`)
+await render(page(sized(favicon, 32)), 32, 32, `${root}public/favicon-32.png`)
+await render(page(fullBleed(180)), 180, 180, `${root}public/apple-touch-icon.png`)
 await render(preview, 1200, 630, `${root}public/og.png`)
 await browser.close()
