@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { StageLights } from '../shared/fx/StageLights'
 import { LANGUAGES } from '../shared/i18n'
+import { LogoMark } from '../shared/ui/LogoMark'
 
 type Props = { children: ReactNode; wide?: boolean; stage?: string }
 
@@ -16,8 +17,9 @@ export function Layout({ children, wide = false, stage }: Props) {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:px-8">
         <Link
           to="/"
-          className="flex min-h-11 items-center text-[0.95rem] font-bold tracking-[-0.02em] text-ink [font-stretch:88%]"
+          className="logo-link -ml-0.5 flex min-h-11 items-center gap-2 text-base font-bold tracking-[-0.02em] text-ink [font-stretch:88%]"
         >
+          <LogoMark className="logo-mark h-7 w-auto shrink-0" />
           {t('app.name')}
         </Link>
         <div className="flex items-center" role="group" aria-label={t('nav.language')}>

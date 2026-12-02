@@ -322,5 +322,10 @@
     "failed": "Pas enregistr\u00e9. {{reason}}",
     "loadFailed": "Impossible de charger tes notes. {{reason}}",
     "yours": "Ta note : {{label}}"
+  },
+  "titles": {
+    "studio": "Studio",
+    "preview": "Aper\u00e7u",
+    "unavailable": "Indisponible"
   }
 }

@@ -15,6 +15,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "i18n:ascii": "node scripts/ascii-json.mjs src/i18n/en.json src/i18n/fr.json",
+    "brand:assets": "node scripts/brand-assets.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {

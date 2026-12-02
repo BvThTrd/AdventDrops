@@ -5,6 +5,7 @@ import { api, ApiError } from '../../shared/api'
 import { platformLabel } from '../../shared/platforms'
 import type { FriendCalendar, PlatformKey, Tile, UnlockedTile } from '../../shared/types'
 import { Modal } from '../../shared/ui/Modal'
+import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { addDays, browserTimezone, creatorApi, formatDay } from '../creator/api'
 import { errorText } from '../errorText'
 import { Layout } from '../Layout'
@@ -123,6 +124,16 @@ export function FriendView({ slug, preview }: Props) {
     () => (calendar ? tileOrder(calendar.tiles, calendar.slug, calendar.layout === 'scrambled') : []),
     [calendar],
   )
+
+  const [view, context] = ((): [string | null, string | null] => {
+    if (unavailable) return [t('titles.unavailable'), null]
+    if (!calendar) return [null, null]
+    if (reveal?.tile.track) return [t('friend.dayLabel', { day: reveal.tile.day }), reveal.tile.track.artist]
+    if (isPreview) return [t('titles.preview'), calendar.title]
+    if (!introSeen) return [calendar.title, null]
+    return [tab === 'grid' ? t('friend.tabs.calendar') : t('friend.tabs.drops', { count: opened.size }), calendar.title]
+  })()
+  useDocumentTitle(view, context)
 
   if (unavailable) {
     return (

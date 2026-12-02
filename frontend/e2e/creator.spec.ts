@@ -10,6 +10,7 @@ test('a creator builds, previews and publishes a calendar', async ({ page }) => 
   await page.getByRole('button', { name: 'Create the calendar' }).click()
   await expect(page.getByRole('heading', { name: 'Noel 2026' })).toBeVisible()
   await expect(page.getByText('0/5 songs')).toBeVisible()
+  await expect(page).toHaveTitle('Studio \u00b7 Noel 2026')
 
   await page
     .getByLabel('Add songs')

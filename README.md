@@ -279,6 +279,9 @@ npx playwright install chromium
 npx playwright test
 ```
 
+The logo lives in `frontend/public/favicon.svg`. After changing it, `npm run brand:assets` (in
+`frontend/`) re-renders the 32px tab icon, the Apple touch icon and the link preview `og.png`.
+
 The Playwright tests start their own server with throwaway secrets and run every flow on desktop
 and phone sizes. To use your installed Chrome instead of downloading Chromium, set the environment
 variable `PW_CHANNEL=chrome`.

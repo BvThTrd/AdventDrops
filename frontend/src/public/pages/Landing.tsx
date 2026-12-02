@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { InviteForm } from '../components/InviteForm'
 import { Layout } from '../Layout'
 import { useSession } from '../session'
@@ -11,6 +12,7 @@ const STEPS = ['paste', 'share', 'drop'] as const
 export function Landing() {
   const { t } = useTranslation()
   const { session, refresh } = useSession()
+  useDocumentTitle(null)
 
   return (
     <Layout wide stage="advent-drops">

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../../shared/api'
 import type { CalendarSummary } from '../../shared/types'
+import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { errorText } from '../errorText'
 import { Layout } from '../Layout'
 import { useSession } from '../session'
@@ -11,6 +12,7 @@ import { StatusMark } from './StatusMark'
 
 export function MyCalendars() {
   const { t, i18n } = useTranslation()
+  useDocumentTitle(t('my.title'))
   const navigate = useNavigate()
   const { session } = useSession()
   const [calendars, setCalendars] = useState<CalendarSummary[] | null>(null)

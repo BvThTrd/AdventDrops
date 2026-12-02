@@ -36,11 +36,13 @@ test('a friend opens today, cannot peek, and keeps their drops', async ({ page, 
   await friend.goto(`/c/${slug}`)
   await expect(friend.getByRole('heading', { name: 'Friends 2026' })).toBeVisible()
   await expect(friend.getByText('Merry everything!')).toBeVisible()
+  await expect(friend).toHaveTitle('Friends 2026 \u00b7 Advent Drops')
   await friend.getByText('Deezer', { exact: true }).click()
   await friend.getByRole('button', { name: 'Open the calendar' }).click()
 
   await expect(friend.getByRole('button', { name: 'Day 3, ready to open' })).toBeVisible()
   await expect(friend.getByRole('button', { name: 'Day 1, waiting for you' })).toBeVisible()
+  await expect(friend).toHaveTitle('Calendar \u00b7 Friends 2026')
   await expect(friend.getByRole('button', { name: 'Day 5, locked' })).toBeVisible()
 
   await friend.getByRole('button', { name: 'Day 4, locked' }).click()
@@ -49,12 +51,14 @@ test('a friend opens today, cannot peek, and keeps their drops', async ({ page, 
   await friend.getByRole('button', { name: 'Day 3, ready to open' }).click()
   await friend.getByRole('dialog').click()
   await expect(friend.getByRole('heading', { name: 'E2E Song 303' })).toBeVisible()
+  await expect(friend).toHaveTitle('Day 3 \u00b7 Test Artist')
   await expect(friend.getByRole('link', { name: /Open in Deezer/ })).toHaveAttribute('href', 'https://www.deezer.com/track/303')
   await friend.keyboard.press('Escape')
   await expect(friend.getByRole('button', { name: 'Day 3, opened' })).toBeVisible()
 
   await friend.getByRole('tab', { name: 'My Drops (1)' }).click()
   await expect(friend.getByText('E2E Song 303')).toBeVisible()
+  await expect(friend).toHaveTitle('My Drops (1) \u00b7 Friends 2026')
 
   await friend.reload()
   await expect(friend.getByRole('button', { name: 'Open the calendar' })).toHaveCount(0)
