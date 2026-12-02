@@ -15,7 +15,7 @@ import segno
 from argon2 import PasswordHasher
 from pyotp.totp import TOTP
 
-from app.config import BACKEND_DIR, Settings
+from app.config import BACKEND_DIR, Settings, keeps_secure_cookies
 from app.db import sqlite_url
 from app.setup_wizard import MIN_CHARACTERS
 
@@ -112,6 +112,13 @@ async def invite_create(
     print(f"Invite #{invite.id} ({label}): {uses} calendar(s)")
     print(f"Code: {code}")
     print(f"Link: {service.invite_link(settings, code)}")
+    if not keeps_secure_cookies(settings.public_base_url):
+        print(
+            f"Warning: PUBLIC_BASE_URL is {settings.public_base_url}. Browsers keep the sign-in"
+            " cookie only over https:// or on 127.0.0.1, so this link cannot sign anyone in."
+            " Serve the site over https and set PUBLIC_BASE_URL to that address.",
+            file=sys.stderr,
+        )
 
 
 async def invite_list(settings: Settings) -> None:
