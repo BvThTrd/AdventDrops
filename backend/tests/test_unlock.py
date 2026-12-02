@@ -97,15 +97,16 @@ def test_fixed_mode_ignores_the_friends_zone() -> None:
     ],
 )
 def test_locked_tiles_carry_no_song(now: datetime, unlocked: int) -> None:
-    tracks = [track(day, day) for day in range(1, 25)]
+    tracks = [track(day, day) for day in range(1, 24)]
     view = friend_view(calendar(), tracks, ZoneInfo("America/Montreal"), now)
     states = [tile.state for tile in view.tiles]
     assert states.count("unlocked") == unlocked
     for tile in view.model_dump(mode="json")["tiles"]:
         if tile["state"] == "locked":
-            assert set(tile) == {"day", "state", "unlock_at"}
+            assert set(tile) == {"day", "state", "unlock_at", "booked"}
+            assert tile["booked"] is (tile["day"] != 24)
     rendered = view.model_dump_json()
-    for day in range(unlocked + 1, 25):
+    for day in range(unlocked + 1, 24):
         assert f'Secret song {day}"' not in rendered
 
 

@@ -5,9 +5,9 @@ import { wrongAddressText } from './errorText'
 import type { Challenge, PowSolution } from '../shared/pow/solve'
 import { solveChallenge } from '../shared/pow/solve'
 
-export type SessionInfo = { active: boolean; can_create: boolean; uses_left: number }
+export type SessionInfo = { active: boolean; can_create: boolean; uses_left: number; has_invite: boolean }
 
-const SIGNED_OUT: SessionInfo = { active: false, can_create: false, uses_left: 0 }
+const SIGNED_OUT: SessionInfo = { active: false, can_create: false, uses_left: 0, has_invite: false }
 
 async function fetchSession(): Promise<SessionInfo> {
   try {

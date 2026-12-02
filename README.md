@@ -16,8 +16,11 @@ friends open one tile a day, at midnight where they live, and listen on the plat
 paste song links, one per line, and every link becomes a card with its cover, title, artist and
 the song on every platform. They order the days by drag and drop, shuffle (pinned songs keep their
 day), add a personal note per song, and preview any date with a slider to see exactly what friends
-will see. Publishing gives a share link (with a QR code) for friends and a private edit link to
-manage the calendar from another device. Once friends start rating, the studio shows the overall
+will see. Drafts save as you go: a calendar can be published with empty days (friends see them as
+TBD) and finished later. An invite belongs to one person, so every device signed in with the same
+code (the QR code in My calendars moves it to a phone) sees the same calendars, drafts included.
+Publishing gives a share link (with a QR code) for friends and a private edit link that also
+works without the invite. Once friends start rating, the studio shows the overall
 score, how the votes split, an average per day and a song-by-song table (running order or top
 rated): averages and counts only, never who gave which score.
 
@@ -72,6 +75,8 @@ When one fails, only that platform falls back to a search link; calendars keep w
 - Every secret is an environment variable; the repository never contains one
 - No accounts and no email. The only personal data is IP addresses in security logs, deleted
   after 30 days. Friends' progress stays in their own browser.
+- A creator's invite code is kept in their browser (local storage) so it signs them back in;
+  "Forget this browser" erases it. Revoking a code stops it opening anything.
 - Rating a song sets one random cookie so the friend can change the score later. The database keeps
   the score with a keyed hash of that cookie, different for every calendar, and no IP address. New
   raters per IP address and rating writes per minute are capped.
@@ -122,7 +127,7 @@ Everyday commands:
 |---|---|
 | Update to the latest code | `git pull`, then `docker compose up -d --build` |
 | Follow the logs | `docker compose logs -f app` |
-| Create or list invites | `docker compose exec app python -m app.cli invite create --label "Work" --uses 5`, `... invite list` |
+| Create, list or revoke invites | `docker compose exec app python -m app.cli invite create --label "Work" --uses 5`, `... invite list`, `... invite revoke <id>` |
 | Copy the daily backups out | `docker compose cp backup:/backups ./backups` |
 | Change the port later | edit `PORT` in `.env` (and `PUBLIC_BASE_URL` too if you browse `http://127.0.0.1` directly), then `docker compose up -d` |
 | Stop everything | `docker compose down` (your data stays in the `data` volume) |
@@ -215,6 +220,7 @@ Good to know:
 ```
 uv run python -m app.cli invite create --label "Family" --uses 5 --prefix NOEL --expires 2026-12-31
 uv run python -m app.cli invite list
+uv run python -m app.cli invite revoke 3
 ```
 
 Codes look like `NOEL-7K3Q-9TFD-M2RW-4HJP-A`: a readable prefix you choose, 16 random characters

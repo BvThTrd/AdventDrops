@@ -1,16 +1,18 @@
 import { expect, state, test } from './fixtures'
 
-test('a creator builds, previews and publishes a calendar', async ({ page }) => {
+test('a creator builds, previews and publishes a calendar', async ({ page }, testInfo) => {
+  // Every test signs in with the same invite, so calendars from the other project share My calendars.
+  const title = `Noel 2026 ${testInfo.project.name}`
   await page.goto(`/join#${state().inviteCode}`)
   await page.getByRole('link', { name: 'Create a calendar' }).click()
 
-  await page.getByLabel('Title').fill('Noel 2026')
+  await page.getByLabel('Title').fill(title)
   await page.getByLabel('From').fill('Kiki')
   await page.getByLabel('Number of days').fill('5')
   await page.getByRole('button', { name: 'Create the calendar' }).click()
-  await expect(page.getByRole('heading', { name: 'Noel 2026' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: title })).toBeVisible()
   await expect(page.getByText('0/5 songs')).toBeVisible()
-  await expect(page).toHaveTitle('Studio \u00b7 Noel 2026')
+  await expect(page).toHaveTitle(`Studio \u00b7 ${title}`)
 
   await page
     .getByLabel('Add songs')
@@ -35,7 +37,8 @@ test('a creator builds, previews and publishes a calendar', async ({ page }) => 
 
   const preview = page.locator('section', { hasText: 'Preview' })
   await preview.getByRole('slider').fill('0')
-  await expect(preview.getByText('TBA', { exact: true })).toHaveCount(5)
+  await expect(preview.getByText('TBA', { exact: true })).toHaveCount(3)
+  await expect(preview.getByText('TBD', { exact: true })).toHaveCount(2)
 
   await page.getByRole('button', { name: 'Publish' }).click()
   const dialog = page.getByRole('dialog', { name: 'Share your calendar' })
@@ -46,7 +49,7 @@ test('a creator builds, previews and publishes a calendar', async ({ page }) => 
   await dialog.getByRole('button', { name: 'Close' }).click()
 
   await page.goto('/my')
-  const card = page.locator('li', { hasText: 'Noel 2026' })
+  const card = page.locator('li', { hasText: title })
   await expect(card.getByText('Published')).toBeVisible()
   await expect(card.getByText('3/5 songs')).toBeVisible()
 })

@@ -23,7 +23,9 @@
     "allowance_other": "This invite lets you create {{count}} calendars.",
     "create": "Create a calendar",
     "myCalendars": "My calendars",
-    "cookieBlocked": "Your browser refused the sign-in cookie, so you cannot continue from this address. Open the site over https://, or at http://127.0.0.1 through an SSH tunnel."
+    "cookieBlocked": "Your browser refused the sign-in cookie, so you cannot continue from this address. Open the site over https://, or at http://127.0.0.1 through an SSH tunnel.",
+    "welcomeBack": "Welcome back!",
+    "manageOnly": "This invite has no calendar left to create, but all your calendars are here."
   },
   "edit": {
     "title": "Opening your calendar",
@@ -62,7 +64,7 @@
     "title": "Privacy",
     "noAccounts": "Advent Drops has no accounts, no email and no ads.",
     "securityLogs": "To protect invite codes and the admin area, the server records the IP address and browser name of sign-in attempts. These security logs are deleted after 30 days.",
-    "cookies": "People who create a calendar get a session cookie that keeps them signed in for 60 days. Friends get no cookie unless they rate a song (see below). The tiles you opened and your favorite platform stay in this browser (local storage).",
+    "cookies": "People who create a calendar get a session cookie that keeps them signed in while they use the site. Their invite code is also kept in this browser (local storage) so it can sign them back in; \"Forget this browser\" removes both. Friends get no cookie unless they rate a song (see below). The tiles you opened and your favorite platform stay in this browser (local storage).",
     "ratings": "When you rate a song, your browser keeps a random token in a cookie (up to 400 days) so you can change your rating later. The server stores your score with a fingerprint of that token, a different one for each calendar, and never your IP address. The person who made the calendar sees averages and counts, never who gave which score.",
     "players": "Songs open on the music platforms you choose. Their players load only when you press play, and those platforms then apply their own privacy rules.",
     "report": "To report a calendar, use the link at the bottom of its page."
@@ -78,7 +80,8 @@
     "save": "Save",
     "delete": "Delete",
     "confirmDelete": "Click again to delete",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "cancel": "Cancel"
   },
   "status": {
     "draft": "Draft",
@@ -97,7 +100,18 @@
     "songs": "{{placed}}/{{total}} songs",
     "view": "View",
     "edit": "Edit",
-    "forget": "Forget this browser"
+    "forget": "Forget this browser",
+    "signingBack": "This browser kept your invite: signing you back in.",
+    "device": {
+      "title": "Open on another device",
+      "qr": "QR code of your invite link",
+      "hint": "Scan this code with your phone, or open the link in another browser. Your calendars follow your invite, drafts included.",
+      "link": "Your invite link",
+      "code": "Code:",
+      "private": "This invite is yours alone: anyone who has it can edit your calendars. Keep it private."
+    },
+    "forgetTitle": "Forget this browser?",
+    "forgetBody": "This browser will be signed out and the invite code it kept will be erased. Your calendars stay safe: sign in again anytime with your invite link."
   },
   "new": {
     "title": "New calendar",
@@ -212,12 +226,15 @@
         "count": "Ratings"
       },
       "notRated": "Not rated yet"
-    }
+    },
+    "draftHint": "Saved as you go. Come back anytime to finish it, here or on any device signed in with your invite.",
+    "missingHint_one": "{{count}} day has no song yet: friends see TBD there until you add one.",
+    "missingHint_other": "{{count}} days have no song yet: friends see TBD there until you add them."
   },
   "publish": {
     "title": "Share your calendar",
-    "missing_one": "{{count}} day has no song yet: friends will see 'coming soon' there.",
-    "missing_other": "{{count}} days have no song yet: friends will see 'coming soon' there.",
+    "missing_one": "{{count}} day has no song yet: friends will see TBD there until you add one.",
+    "missing_other": "{{count}} days have no song yet: friends will see TBD there until you add them.",
     "shareLink": "Link for your friends",
     "qr": "QR code of the share link",
     "share": "Share",
@@ -241,14 +258,14 @@
     "inMinutes": "in {{minutes}}m",
     "openNow": "Out now",
     "catchUp": "Catch up",
-    "comingSoon": "Coming soon",
     "noPeeking": "No peeking!",
     "tile": {
       "locked": "Day {{day}}, locked",
       "today": "Day {{day}}, ready to open",
       "missed": "Day {{day}}, waiting for you",
       "opened": "Day {{day}}, opened",
-      "empty": "Day {{day}}, coming soon"
+      "empty": "Day {{day}}, no song yet",
+      "unbooked": "Day {{day}}, no song yet"
     },
     "bigDrop": "The Big Drop",
     "tapToClose": "Tap outside the card to close",
@@ -289,7 +306,9 @@
       "d": "d",
       "h": "h",
       "m": "m"
-    }
+    },
+    "tbd": "TBD",
+    "noSongYet": "No song yet"
   },
   "landing": {
     "steps": {

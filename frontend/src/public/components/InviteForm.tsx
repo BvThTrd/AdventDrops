@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { api, ApiError } from '../../shared/api'
 import { codeState, parseInviteCode } from '../../shared/inviteCode'
+import { forgetInvite, rememberedInvite, rememberInvite } from '../inviteMemory'
 import { describeError, proveWork, type SessionInfo } from '../session'
 
 type Props = { initialCode?: string; autoSubmit?: boolean; onJoined?: () => void }
@@ -12,7 +13,7 @@ export function InviteForm({ initialCode = '', autoSubmit = false, onJoined }: P
   const [code, setCode] = useState(initialCode)
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [usesLeft, setUsesLeft] = useState<number | null>(null)
+  const [joined, setJoined] = useState<SessionInfo | null>(null)
   const autoSubmitted = useRef(false)
   const state = codeState(code)
 
@@ -34,14 +35,13 @@ export function InviteForm({ initialCode = '', autoSubmit = false, onJoined }: P
         setError(t('join.cookieBlocked'))
         return
       }
-      setUsesLeft(result.uses_left)
+      rememberInvite(parsed.display)
+      setJoined(result)
       onJoined?.()
     } catch (caught) {
-      setError(
-        caught instanceof ApiError && caught.code === 'invite_invalid'
-          ? t('join.invalid')
-          : describeError(caught, t),
-      )
+      const invalid = caught instanceof ApiError && caught.code === 'invite_invalid'
+      if (invalid && rememberedInvite() === parsed.display) forgetInvite()
+      setError(invalid ? t('join.invalid') : describeError(caught, t))
     } finally {
       setWorking(false)
     }
@@ -56,16 +56,20 @@ export function InviteForm({ initialCode = '', autoSubmit = false, onJoined }: P
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  if (usesLeft !== null) {
+  if (joined !== null) {
     return (
       <div>
-        <p className="type-title text-[clamp(2.5rem,9vw,3.75rem)]">{t('join.welcome')}</p>
-        <p className="mt-4 text-lg text-body">{t('join.allowance', { count: usesLeft })}</p>
+        <p className="type-title text-[clamp(2.5rem,9vw,3.75rem)]">{joined.can_create ? t('join.welcome') : t('join.welcomeBack')}</p>
+        <p className="mt-4 text-lg text-body">
+          {joined.can_create ? t('join.allowance', { count: joined.uses_left }) : t('join.manageOnly')}
+        </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/new" className="btn-primary min-h-13 flex-1 text-base sm:flex-none">
-            {t('join.create')}
-          </Link>
-          <Link to="/my" className="btn-ghost min-h-13 flex-1 text-base sm:flex-none">
+          {joined.can_create && (
+            <Link to="/new" className="btn-primary min-h-13 flex-1 text-base sm:flex-none">
+              {t('join.create')}
+            </Link>
+          )}
+          <Link to="/my" className={`${joined.can_create ? 'btn-ghost' : 'btn-primary'} min-h-13 flex-1 text-base sm:flex-none`}>
             {t('join.myCalendars')}
           </Link>
         </div>

@@ -83,6 +83,13 @@ to a shareable link in minutes.
   ties a gift bow in the middle, redrawn as vector from the user's own generated reference. It
   replaced the gold star, then the Drop note, everywhere (favicon, header, Apple icon, link
   preview). The browser tab names the current view (Calendar, My Drops, the open day, Studio).
+- An invite belongs to one person (user, 2026-12-02): every device signed in with the same code sees
+  and edits the calendars made with it, drafts included, so a calendar can be started anywhere and
+  finished later anywhere. The code is kept in the browser to sign its owner back in, a QR in My
+  calendars moves it to a phone, "Forget this browser" (red, confirmed in a dialog) erases it, and
+  revoking a code cuts the access it gave. A spent code still signs its owner in to manage.
+- Days the creator has not filled read TBD ("A definir" in French), apart from TBA, which means a
+  song is waiting behind the date.
 - Song ratings, asked for by the user (2026-12-02): friends rate each song from 1 to 5 with animated
   SVG faces (never yellow emoji faces), 5 being a moving flame. Ratings are saved, anonymous, and
   only the creator sees them, as averages and counts per song and for the whole calendar.

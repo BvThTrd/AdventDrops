@@ -29,6 +29,7 @@ const NAME_STYLES: Record<TileStatus, string> = {
   today: 'text-ink',
   missed: 'type-outline underline decoration-pine decoration-[3px] underline-offset-[0.14em]',
   locked: 'type-outline',
+  unbooked: 'type-outline opacity-45',
   empty: 'type-outline opacity-45',
 }
 
@@ -37,6 +38,7 @@ const HEADLINER_STYLES: Record<TileStatus, string> = {
   today: 'text-gold',
   missed: 'type-outline-gold underline decoration-pine decoration-[3px] underline-offset-[0.1em]',
   locked: 'type-outline-gold',
+  unbooked: 'type-outline-gold opacity-45',
   empty: 'type-outline-gold opacity-45',
 }
 
@@ -49,7 +51,7 @@ function nameFor(tile: Tile, status: TileStatus, t: (key: string) => string): st
   if (status === 'opened' && tile.state === 'unlocked' && tile.track) return tile.track.artist
   if (status === 'today') return t('friend.openNow')
   if (status === 'missed') return t('friend.catchUp')
-  if (status === 'empty') return t('friend.comingSoon')
+  if (status === 'empty' || status === 'unbooked') return t('friend.tbd')
   return t('friend.tba')
 }
 
@@ -106,13 +108,14 @@ function Slot({ tile, status, size, isNext, now, onOpen, nameRef, label }: { til
   const styles = size === 'big' ? HEADLINER_STYLES : NAME_STYLES
   const { t } = useTranslation()
   const controls = useAnimationControls()
-  const [peeking, setPeeking] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
 
   const press = () => {
-    if (status === 'locked') {
+    const message = status === 'locked' ? t('friend.noPeeking') : status === 'unbooked' || status === 'empty' ? t('friend.noSongYet') : null
+    if (message) {
       void controls.start({ x: [0, -8, 8, -5, 5, 0], transition: { duration: 0.4 } })
-      setPeeking(true)
-      window.setTimeout(() => setPeeking(false), 1300)
+      setToast(message)
+      window.setTimeout(() => setToast(null), 1300)
       return
     }
     onOpen(tile)
@@ -124,7 +127,7 @@ function Slot({ tile, status, size, isNext, now, onOpen, nameRef, label }: { til
       animate={controls}
       onClick={press}
       aria-label={t(`friend.tile.${status}`, { day: tile.day })}
-      className={`group relative flex min-h-11 max-w-full items-start gap-1.5 py-1 text-left ${status === 'empty' ? 'cursor-default' : ''}`}
+      className={`group relative flex min-h-11 max-w-full items-start gap-1.5 py-1 text-left ${status === 'empty' || status === 'unbooked' ? 'cursor-default' : ''}`}
     >
       <span className="mt-[0.15em] text-[0.7rem] font-semibold tracking-[0.02em] text-mute tabular-nums">
         {String(tile.day).padStart(2, '0')}
@@ -144,7 +147,7 @@ function Slot({ tile, status, size, isNext, now, onOpen, nameRef, label }: { til
         </span>
       )}
       <AnimatePresence>
-        {peeking && (
+        {toast && (
           <motion.span
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -152,7 +155,7 @@ function Slot({ tile, status, size, isNext, now, onOpen, nameRef, label }: { til
             className="pointer-events-none absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-black"
             role="status"
           >
-            {t('friend.noPeeking')}
+            {toast}
           </motion.span>
         )}
       </AnimatePresence>
@@ -162,7 +165,7 @@ function Slot({ tile, status, size, isNext, now, onOpen, nameRef, label }: { til
 
 function Headliner({ tile, status, isNext, now, startDate, onOpen }: { tile: Tile; status: TileStatus; isNext: boolean; now: number; startDate: string; onOpen: (tile: Tile) => void }) {
   const { t, i18n } = useTranslation()
-  const label = status === 'locked' || status === 'empty' ? t('friend.bigDrop') : nameFor(tile, status, t)
+  const label = status === 'locked' || status === 'unbooked' || status === 'empty' ? t('friend.bigDrop') : nameFor(tile, status, t)
   const { row, name } = useFitToRow(label, true)
   return (
     <li ref={row} className="mb-3 w-full border-b border-rule pb-5">

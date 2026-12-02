@@ -157,7 +157,7 @@ Density is poster density: few elements, very large, set tight. Body copy stays 
 **Key Characteristics:**
 - Pure black stock (#000000), no tinted backgrounds, one near-black panel for dialogs only.
 - One variable family, Mona Sans, stretched from 76% condensed capitals to 96% tight titles.
-- Outlined capitals mean "not yet": TBA, coming soon, catch up, the 404 numerals.
+- Outlined capitals mean "not yet": TBA, TBD, catch up, the 404 numerals.
 - 1px white hairlines at 14% and 30% are the only structure.
 - Holly, gold and pine are semantic, never decorative.
 - Stage light and snow are ambient and always behind the lettering.
@@ -280,7 +280,7 @@ Confident pills, sentence case, semibold 15.2px with -0.01em tracking, minimum 4
 - **Footer:** a hairline, then faint 0.75rem text.
 
 ### Lineup slot (signature)
-A button per day: zero-padded day number in mute, then the poster name in the slot's billing tier. States read as opened (artist in white, gold for the headliner), today (white "Out now" under a warm pin spot that strikes once, flickering on like a lamp), missed (outlined with a pine underline), locked (outlined TBA) and coming soon (outlined at 45% opacity). Pressing a locked slot shakes it and shows a white "No peeking" pill. The accessible names "Day N, locked / ready to open / waiting for you / opened / coming soon" are a contract with the browser tests and must not change.
+A button per day: zero-padded day number in mute, then the poster name in the slot's billing tier. States read as opened (artist in white, gold for the headliner), today (white "Out now" under a warm pin spot that strikes once, flickering on like a lamp), missed (outlined with a pine underline), locked (outlined TBA: a song is waiting) and no song yet (outlined TBD, "A definir" in French, at 45% opacity, for a day the creator has not filled, open or not). Pressing a locked slot shakes it and shows a white "No peeking" pill; pressing a TBD slot shakes it and says "No song yet". The headliner keeps its "The Big Drop" label when it is still TBD, at 45% opacity. The accessible names "Day N, locked / ready to open / waiting for you / opened / no song yet" are a contract with the browser tests and must not change.
 
 ### Link marks (studio board)
 Each song shows one 12px line per platform whose weight encodes match quality: 2px solid white for exact, 1px 70% white for matched, 1px dashed 40% white for search, 1px 12% white for none.

@@ -19,6 +19,7 @@ function tiles(count: number): Tile[] {
     day: index + 1,
     state: 'locked' as const,
     unlock_at: new Date(Date.UTC(2026, 11, index + 1, 5)).toISOString(),
+    booked: true,
   }))
 }
 
@@ -48,7 +49,8 @@ describe('friend tiles', () => {
     expect(tileStatus({ day: 3, state: 'unlocked', unlock_at: unlockAt, track: TRACK }, opened, now + 2 * 86_400_000)).toBe('missed')
     expect(tileStatus({ day: 1, state: 'unlocked', unlock_at: unlockAt, track: TRACK }, opened, now)).toBe('opened')
     expect(tileStatus({ day: 2, state: 'unlocked', unlock_at: unlockAt, track: null }, opened, now)).toBe('empty')
-    expect(tileStatus({ day: 9, state: 'locked', unlock_at: unlockAt }, opened, now)).toBe('locked')
+    expect(tileStatus({ day: 9, state: 'locked', unlock_at: unlockAt, booked: true }, opened, now)).toBe('locked')
+    expect(tileStatus({ day: 9, state: 'locked', unlock_at: unlockAt, booked: false }, opened, now)).toBe('unbooked')
   })
 
   it('counts down and finds the next unlock', () => {

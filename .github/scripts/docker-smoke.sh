@@ -110,7 +110,7 @@ with httpx.Client(
     }
     response = http.post("/api/join", json={"code": os.environ["CODE"], "pow": pow_solution})
     assert response.status_code == 200, response.text
-    assert response.json() == {"active": True, "can_create": True, "uses_left": 1}
+    assert response.json() == {"active": True, "can_create": True, "uses_left": 1, "has_invite": True}
     print("ok join with the new invite")
 PY
 

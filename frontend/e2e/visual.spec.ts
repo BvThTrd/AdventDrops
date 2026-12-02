@@ -70,7 +70,7 @@ test('creator screens', async ({ page }, testInfo) => {
   await shot(page, '04-studio', project, true)
 
   await page.goto('/my')
-  await expect(page.getByText('Noel chez Kiki')).toBeVisible()
+  await expect(page.getByText('Noel chez Kiki').first()).toBeVisible()
   await shot(page, '07-my-calendars', project)
 
   await page.goto('/privacy')

@@ -62,6 +62,12 @@ class SessionOut(BaseModel):
     active: bool
     can_create: bool = False
     uses_left: int = 0
+    has_invite: bool = False
+
+
+class MyInviteOut(BaseModel):
+    code: str
+    link: str
 
 
 class EditExchangeIn(RequestModel):
@@ -214,11 +220,13 @@ class PublicTrack(BaseModel):
 
 
 class LockedTile(BaseModel):
-    """Carries no song field at all: a locked day cannot leak its title, artist or cover."""
+    """Carries no song field at all: a locked day cannot leak its title, artist or cover.
+    `booked` only says whether the creator has picked a song for that day yet."""
 
     day: int
     state: Literal["locked"] = "locked"
     unlock_at: datetime
+    booked: bool
 
 
 class UnlockedTile(BaseModel):
