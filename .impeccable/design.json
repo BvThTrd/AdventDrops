@@ -427,11 +427,19 @@
       "description": "Five line faces over radio inputs; the chosen one turns solid white with black features, only the flame carries color.",
       "html": "<div class=\"ds-rating\"><svg class=\"ds-face\" viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14.5\"/><path d=\"M12.8 15.6 15.8 17.2 12.8 18.8M27.2 15.6 24.2 17.2 27.2 18.8M14 25 16 23.4 18 25 20 23.4 22 25 24 23.4 26 25\"/></svg><svg class=\"ds-face\" viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14.5\"/><path d=\"M12.5 15.4h4.6M22.9 15.4h4.6M14.6 25.7 25.4 24.3\"/><circle class=\"ds-dot\" cx=\"15.7\" cy=\"17.8\" r=\"1.35\"/><circle class=\"ds-dot\" cx=\"26.1\" cy=\"17.8\" r=\"1.35\"/></svg><svg class=\"ds-face\" viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14.5\"/><circle class=\"ds-dot\" cx=\"15\" cy=\"16.8\" r=\"1.7\"/><circle class=\"ds-dot\" cx=\"25\" cy=\"16.8\" r=\"1.7\"/><path d=\"M14 23.4q6 5.2 12 0\"/></svg><svg class=\"ds-face ds-face-on\" viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14.5\"/><path d=\"M12.6 17.6q2.4-3.4 4.8 0M22.6 17.6q2.4-3.4 4.8 0M13.2 22.2h13.6q-.4 7.4-6.8 7.4t-6.8-7.4z\"/></svg><svg class=\"ds-face\" viewBox=\"0 0 40 40\"><path d=\"M20 3.6c1.6 5.6 8.6 9 8.6 18.6 0 7.4-3.9 12.8-8.6 12.8s-8.6-5.4-8.6-12.4c0-5 3-8 4.6-11.6.8 3 2 4.9 3.5 5.6-.6-4.5-.6-8.9.5-13z\"/><path d=\"M20 19.2c2 3.4 4.6 5.4 4.6 9.3 0 3-2.1 5-4.6 5s-4.6-2-4.6-5c0-3 2.6-5.5 4.6-9.3z\"/></svg></div>",
       "css": ".ds-rating{display:flex;gap:6px}.ds-face{width:40px;height:40px;padding:6px;box-sizing:content-box;border-radius:9999px;fill:none;stroke:#9b9eac;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ds-face .ds-dot{fill:#9b9eac;stroke:none}.ds-face:hover{stroke:#fff;background:rgb(255 255 255 / .06)}.ds-face-on circle:first-child{fill:#fff;stroke:#fff}.ds-face-on path{stroke:#000}"
+    },
+    {
+      "name": "Platform Picker",
+      "kind": "input",
+      "refersTo": "platform-picker",
+      "description": "Two columns of 48px pills over radio inputs; the chosen platform is a white pill with black text and a check, its fill gliding between choices.",
+      "html": "<div class=\"ds-platforms\"><label class=\"ds-platform\">Spotify</label><label class=\"ds-platform\">Apple Music</label><label class=\"ds-platform ds-platform-on\">Deezer<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\"><path d=\"M20 6 9 17l-5-5\"/></svg></label><label class=\"ds-platform\">SoundCloud</label></div>",
+      "css": ".ds-platforms{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px}.ds-platform{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border:1px solid rgb(255 255 255 / .3);border-radius:9999px;color:#d6d8e1;font:500 .95rem/1 \"Mona Sans Variable\",system-ui,sans-serif;cursor:pointer;transition:color .2s,background-color .2s,border-color .2s}.ds-platform:hover{border-color:rgb(255 255 255 / .6);background:rgb(255 255 255 / .06);color:#fff}.ds-platform-on{background:#fff;border-color:transparent;color:#000}.ds-platform svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}"
     }
   ],
   "narrative": {
     "northStar": "The Midnight Lineup Poster",
-    "overview": "Every surface is a festival poster printed on pure black stock. The calendar is a running order of acts: one is announced each midnight, the last day is the headliner, and everything not yet announced stands as an outlined TBA. Type carries the whole identity. Huge tight white titles name the calendar, heavy condensed capitals name the artists, and 1px hairlines rule the page the way a printed bill separates its tiers. There are no cards, no doors, no gift boxes and no grid of tiles.\n\nAtmosphere comes from a lighting rig, not from surfaces. Three follow spots hang just above the page: a red and a green beam cross over the title while a warm key light falls between them, all of them panning slowly through drifting haze, with dust that shows only where the light passes. White snow drifts over everything on a canvas, and a pin spot strikes today's slot. These lights are light only: they never become fills, borders or text. Color as surface is rationed to three inks: holly red for today's action, gold for the headliner and for publishing it, pine for catch-up.\n\nDensity is poster density: few elements, very large, set tight. Body copy stays quiet in silver and gray so the lettering can shout. The same world dresses the creator's studio, where the board is a plain ruled running order and the preview shows the poster friends will see.",
+    "overview": "Every surface is a festival poster printed on pure black stock. The calendar is a running order of acts: one is announced each midnight, the last day is the headliner, and everything not yet announced stands as an outlined TBA. Type carries the whole identity. Huge tight white titles name the calendar, heavy condensed capitals name the artists, and 1px hairlines rule the page the way a printed bill separates its tiers. There are no cards, no doors, no gift boxes and no grid of tiles.\n\nAtmosphere comes from a lighting rig, not from surfaces. Three follow spots hang just above the page: a red and a green beam cross over the title while a warm key light falls between them, all of them panning slowly, each one a clean cone the browser draws smooth at any resolution. White snow drifts over everything on a canvas, and a pin spot strikes today's slot. These lights are light only: they never become fills, borders or text. Color as surface is rationed to three inks: holly red for today's action, gold for the headliner and for publishing it, pine for catch-up.\n\nDensity is poster density: few elements, very large, set tight. Body copy stays quiet in silver and gray so the lettering can shout. The same world dresses the creator's studio, where the board is a plain ruled running order and the preview shows the poster friends will see.",
     "keyCharacteristics": [
       "Pure black stock (#000000), no tinted backgrounds, one near-black panel for dialogs only.",
       "One variable family, Mona Sans, stretched from 76% condensed capitals to 96% tight titles.",
@@ -478,7 +486,7 @@
       },
       {
         "name": "The Still Stage Rule",
-        "body": "Under prefers-reduced-motion the announcement sequence is skipped, the rig is painted as one lit frame with its dust in place, the pin spot is simply on, and the snow is painted as one still frame.",
+        "body": "Under prefers-reduced-motion the announcement sequence is skipped, the beams light up and hold their aim, the pin spot is simply on, and the snow is painted as one still frame.",
         "section": "elevation"
       }
     ],
@@ -491,7 +499,8 @@
       "Do keep every tap target at least 44px and form fields at 16px on phones.",
       "Do give text over stage light the black halo.",
       "Do honor prefers-reduced-motion: skip the announcement, hold the light, paint one still frame of snow.",
-      "Do compose the rig: fixed stations, crossed beams, slow pans. Never scatter random rays."
+      "Do compose the rig: fixed stations, crossed beams, slow pans. Never scatter random rays.",
+      "Do keep the light smooth: no grain, texture or sparkles inside a beam."
     ],
     "donts": [
       "Don't use the stage light colors (#ff5a64, #4fd68c, #ffd479) as fills, borders or text.",

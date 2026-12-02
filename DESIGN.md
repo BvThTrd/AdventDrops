@@ -150,7 +150,7 @@ components:
 
 Every surface is a festival poster printed on pure black stock. The calendar is a running order of acts: one is announced each midnight, the last day is the headliner, and everything not yet announced stands as an outlined TBA. Type carries the whole identity. Huge tight white titles name the calendar, heavy condensed capitals name the artists, and 1px hairlines rule the page the way a printed bill separates its tiers. There are no cards, no doors, no gift boxes and no grid of tiles.
 
-Atmosphere comes from a lighting rig, not from surfaces. Three follow spots hang just above the page: a red and a green beam cross over the title while a warm key light falls between them, all of them panning slowly through drifting haze, with dust that shows only where the light passes. White snow drifts over everything on a canvas, and a pin spot strikes today's slot. These lights are light only: they never become fills, borders or text. Color as surface is rationed to three inks: holly red for today's action, gold for the headliner and for publishing it, pine for catch-up.
+Atmosphere comes from a lighting rig, not from surfaces. Three follow spots hang just above the page: a red and a green beam cross over the title while a warm key light falls between them, all of them panning slowly, each one a clean cone the browser draws smooth at any resolution. White snow drifts over everything on a canvas, and a pin spot strikes today's slot. These lights are light only: they never become fills, borders or text. Color as surface is rationed to three inks: holly red for today's action, gold for the headliner and for publishing it, pine for catch-up.
 
 Density is poster density: few elements, very large, set tight. Body copy stays quiet in silver and gray so the lettering can shout. The same world dresses the creator's studio, where the board is a plain ruled running order and the preview shows the poster friends will see.
 
@@ -176,7 +176,7 @@ A black-and-white poster with three rationed Christmas inks and a separate set o
 - **Pine Green** (pine-green): catch-up. A 3px underline under missed days and the published dot in the creator's status mark. 6.19:1 on black, used as decoration only.
 
 ### Lights (never surfaces)
-- **Light Red, Light Green, Light Gold** (light-red, light-green, light-gold): the gels of the stage rig. A red and a green follow spot cross over the title and a warm white key (rgb 255 228 180) falls between them; the finale reveal turns all three gold. Each beam is a soft-edged cone with a near-white core, thinned by drifting haze and fading with distance, masked out past 58% of its height. Today's pin spot uses the warm key.
+- **Light Red, Light Green, Light Gold** (light-red, light-green, light-gold): the gels of the stage rig. A red and a green follow spot cross over the title and a warm white key (rgb 255 228 180) falls between them; the finale reveal turns all three gold. Each beam is a conic gradient around its lens (a soft-edged body and a near-white core, peak alpha 0.46) on a screen-blended element, faded with distance by a radial mask and masked out past 58% of the rig's height; the browser rasterizes it, so there is no grain, dust or banding in the light. Today's pin spot uses the warm key.
 
 ### Neutral
 - **Stage Black** (stage-black): the page, the fill inside every outlined letter, and the text on white pills.
@@ -238,11 +238,11 @@ Flat. Depth comes from light and from type weight, not from shadows: the rig's b
 ### Named Rules
 **The Flat Stock Rule.** Surfaces are flat at rest. A shadow appears only while an item is physically held.
 
-**The Still Stage Rule.** Under prefers-reduced-motion the announcement sequence is skipped, the rig is painted as one lit frame with its dust in place, the pin spot is simply on, and the snow is painted as one still frame.
+**The Still Stage Rule.** Under prefers-reduced-motion the announcement sequence is skipped, the beams light up and hold their aim, the pin spot is simply on, and the snow is painted as one still frame.
 
 ## Shapes
 
-Two languages that never mix. Actions are pills (9999px): every button, the segmented controls, the "No peeking" toast, the live dot. Containers are softly squared: fields and board rows at 8px, the drop tray and warning boxes at 12px, dialog sheets at 16px (top corners only on phones). Album artwork is a near-square sleeve at 3px. Lines are 1px hairlines; dashed hairlines mark empty drop targets. Icons are line icons with a 1.6 stroke and round caps.
+Two languages that never mix. Actions are pills (9999px): every button, the segmented controls, the platform choices, the "No peeking" toast, the live dot. Containers are softly squared: fields and board rows at 8px, the drop tray and warning boxes at 12px, dialog sheets at 16px (top corners only on phones). Album artwork is a near-square sleeve at 3px. Lines are 1px hairlines; dashed hairlines mark empty drop targets. Icons are line icons with a 1.6 stroke and round caps.
 
 ## Components
 
@@ -260,6 +260,10 @@ Confident pills, sentence case, semibold 15.2px with -0.01em tracking, minimum 4
 
 ### Segmented control
 - **Style:** a pill track with a 30% white border and 4px inset; options are 40px pills. The selected option is white with black text, others are mute and brighten on hover. Real radio inputs underneath; focus draws the white outline on the option.
+
+### Platform picker
+- **Style:** a two-column grid of 48px pills with a 30% white hairline and silver text; hover brightens the border and adds a 6% white wash. The chosen platform is a white pill with black text and a check.
+- **Motion:** the white fill glides from the old choice to the new one on a spring (stiffness 480, damping 38) and the check scales in after it. In the change-platform dialog the dialog waits 380ms before closing so the glide is seen. Real radio inputs underneath; focus draws the white outline around the pill.
 
 ### Inputs / Fields
 - **Style:** 3% white wash, 30% white border, 8px radius, 12px by 14px padding, white text, faint placeholder. Labels above in small mute text, hints below in extra-small faint text.
@@ -295,6 +299,7 @@ A disclosure under the studio header, open by default once the calendar is publi
 - **Do** set every page on pure black (#000000) and keep the stage rig and snow behind the lettering.
 - **Do** use holly only for today's open action, gold only for the headliner and the Publish pill, pine only for catch-up.
 - **Do** compose the rig: fixed stations, crossed beams, slow pans. Never scatter random rays.
+- **Do** keep the light smooth: no grain, texture or sparkles inside a beam.
 - **Do** outline unannounced names with the stroke-under-black-fill technique, 2.5px white at 62% or 3px gold.
 - **Do** size the headliner to its row and bill other acts in the wide and normal tiers.
 - **Do** separate tiers and sections with 1px hairlines (14% white, 30% for control borders).
