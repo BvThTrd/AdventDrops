@@ -21,7 +21,7 @@ from app.models import Calendar
 from app.resolver.safe_http import SafeHttp, Throttle
 from app.resolver.service import Resolver
 from app.resolver.sources.ytmusic import YouTubeMusic
-from app.routes import access, creator, public
+from app.routes import access, admin, creator, public
 from app.web import Frontend, install_admin_frontend, install_public_frontend
 
 logger = logging.getLogger("app.main")
@@ -101,6 +101,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(access.router)
     app.include_router(creator.router)
     app.include_router(public.router)
+    app.include_router(admin.router)
     install_admin_frontend(app, settings, frontend)
     install_public_frontend(app, settings, frontend, calendar_preview)
     return app

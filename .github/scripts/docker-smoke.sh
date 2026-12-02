@@ -54,7 +54,6 @@ PY
 [ "$(stat -c '%u' .env)" = "$(id -u)" ] || fail ".env is not owned by the project folder owner"
 grep -qx 'PORT=8080' .env || fail "the chosen port is not in .env"
 grep -qx 'PUBLIC_BASE_URL=http://127.0.0.1:8080' .env || fail "the address does not follow the port"
-ADMIN_PATH=$(grep '^ADMIN_PATH=' .env | cut -d= -f2)
 
 docker compose up -d
 for _ in $(seq 1 60); do
@@ -73,16 +72,12 @@ check 200 /
 check 200 /join
 check 404 /docs
 check 404 /openapi.json
-check 404 /admin
-check 200 "/$ADMIN_PATH/"
+check 308 /admin
+check 200 /admin/
 
 headers=$(curl -sI "$BASE/")
 echo "$headers" | grep -qi '^content-security-policy:' || fail "no Content-Security-Policy header"
 if echo "$headers" | grep -qi '^server:'; then fail "Server header present"; fi
-
-for asset in / $(curl -s "$BASE/" | grep -oE '/assets/[^"]+\.(js|css)'); do
-  if curl -s "$BASE$asset" | grep -qF -- "$ADMIN_PATH"; then fail "admin path found in $asset"; fi
-done
 
 CODE=$(docker compose exec -T app python -m app.cli invite create --label CI --uses 1 | sed -n 's/^Code: //p')
 [ -n "$CODE" ] || fail "invite create printed no code"
@@ -114,7 +109,22 @@ with httpx.Client(
     print("ok join with the new invite")
 PY
 
-if docker compose logs app 2>&1 | grep -qF -- "$ADMIN_PATH"; then fail "admin path written to the logs"; fi
+docker compose exec -T app python - <<'PY'
+import os
+
+import httpx
+from pyotp.totp import TOTP
+
+with httpx.Client(
+    base_url="http://127.0.0.1:8000", headers={"origin": os.environ["PUBLIC_BASE_URL"]}
+) as http:
+    code = TOTP(os.environ["ADMIN_TOTP_SECRET"]).now()
+    response = http.post("/api/admin/login", json={"password": "ci password 1234", "code": code})
+    assert response.status_code == 200, response.text
+    assert response.json() == {"active": True}
+    print("ok admin sign-in at /admin with password and code")
+PY
+
 for _ in $(seq 1 30); do
   if docker compose logs backup 2>&1 | grep -q "Backup written"; then break; fi
   sleep 1

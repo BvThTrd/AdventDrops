@@ -6,6 +6,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validat
 
 from app.auth.pow import MAX_DIFFICULTY
 from app.core.unlock import zone_or_none
+from app.invites.service import MAX_USES_PER_INVITE, InviteStatus
 from app.resolver.types import Badge, Platform
 
 HEX64 = r"^[0-9a-f]{64}$"
@@ -65,7 +66,42 @@ class SessionOut(BaseModel):
     has_invite: bool = False
 
 
-class MyInviteOut(BaseModel):
+class InviteCodeOut(BaseModel):
+    code: str
+    link: str
+
+
+class AdminLoginIn(RequestModel):
+    password: str = Field(min_length=1, max_length=200)
+    code: str = Field(pattern=r"^[0-9]{6}$")
+
+
+class AdminSessionOut(BaseModel):
+    active: bool
+
+
+class AdminInviteIn(RequestModel):
+    label: SingleLine = Field(min_length=1, max_length=80)
+    uses: int = Field(ge=1, le=MAX_USES_PER_INVITE)
+    prefix: str = Field(default="NOEL", pattern=r"^[A-Za-z]{2,10}$")
+    expires: date | None = None
+
+
+class AdminInviteOut(BaseModel):
+    id: int
+    label: str
+    prefix: str
+    max_uses: int
+    uses_left: int
+    status: InviteStatus
+    expires_at: datetime | None
+    created_at: datetime
+    last_used_at: datetime | None
+    calendars: int
+
+
+class AdminInviteCreatedOut(BaseModel):
+    invite: AdminInviteOut
     code: str
     link: str
 

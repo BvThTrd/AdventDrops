@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, state, test } from './fixtures'
+import { signInToConsole } from './console'
 
 // Screenshot tour of every screen, for design reviews. Skipped unless SCREENSHOTS_DIR is set.
 // TOUR_SONGS (one link per line) swaps the fake songs for real ones; it needs E2E_LIVE_RESOLVER=1.
@@ -178,4 +179,39 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
   await expect(page.getByRole('heading', { name: 'Les 24 jours de Camille' })).toBeVisible()
   await shot(page, '14-studio-preview', project)
   await context.close()
+})
+
+test('console screens', async ({ page }, testInfo) => {
+  test.setTimeout(120_000)
+  const project = testInfo.project.name
+  await page.goto('/admin/')
+  await expect(page.getByLabel('Password')).toBeVisible()
+  await shot(page, 'console-sign-in', project)
+  await signInToConsole(page, project)
+
+  const invites: [string, string][] = [
+    ['Family', '3'],
+    ['Work team', '5'],
+    ['Alix', '1'],
+  ]
+  for (const [index, [label, uses]] of invites.entries()) {
+    if (index > 0) await page.getByRole('button', { name: 'Create another invite' }).click()
+    await page.getByLabel('Who is it for?').fill(label)
+    await page.getByLabel('Calendars it can create').fill(uses)
+    await page.getByRole('button', { name: 'Create the invite' }).click()
+    await expect(page.getByText(`Invite for ${label} created`)).toBeVisible()
+  }
+  await shot(page, 'console-created', project, true)
+
+  const row = (label: string) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: label, exact: true }) }).first()
+  await row('Work team').getByRole('button', { name: 'Show the code' }).click()
+  await expect(row('Work team').getByRole('img', { name: 'QR code of the invite link' })).toBeVisible()
+  await shot(page, 'console-code', project, true)
+
+  await row('Alix').getByRole('button', { name: 'Revoke' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await shot(page, 'console-revoke', project)
+  await page.getByRole('dialog').getByRole('button', { name: 'Revoke the invite' }).click()
+  await expect(row('Alix').getByText('Revoked')).toBeVisible()
+  await shot(page, 'console-list', project, true)
 })

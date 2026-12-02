@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { sharedBuild } from './vite.config'
 
-// The admin lives under a secret path known only at runtime, so every asset URL is relative.
+// Served at /admin/; relative asset URLs keep the bundle free of that prefix.
 export default defineConfig({
   root: fileURLToPath(new URL('./admin', import.meta.url)),
   base: './',

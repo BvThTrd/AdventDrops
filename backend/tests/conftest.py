@@ -17,7 +17,6 @@ from app.db import sqlite_url
 from app.main import create_app
 from app.models import Base
 
-ADMIN_PATH = "test-admin-path-0123456789abcdef"
 ADMIN_PASSWORD = "correct horse battery staple"
 TOTP_SECRET = pyotp.random_base32()
 BASE_URL = "https://testserver"
@@ -29,7 +28,6 @@ def make_settings(tmp_path: Path, **overrides: object) -> Settings:
         "app_env": "test",
         "app_secret": secrets.token_urlsafe(48),
         "public_base_url": BASE_URL,
-        "admin_path": ADMIN_PATH,
         "admin_password_hash": FAST_HASHER.hash(ADMIN_PASSWORD),
         "admin_totp_secret": TOTP_SECRET,
         "database_path": tmp_path / "test.db",

@@ -31,7 +31,6 @@ def render_env(
     itunes_country: str,
     password_hash: str,
     totp_secret: str,
-    admin_path: str,
     app_secret: str,
 ) -> str:
     lines = [
@@ -41,7 +40,6 @@ def render_env(
         f"PORT={port}",
         f"PUBLIC_BASE_URL={public_base_url}",
         f"APP_SECRET={app_secret}",
-        f"ADMIN_PATH={admin_path}",
         f"ADMIN_PASSWORD_HASH={password_hash}",
         f"ADMIN_TOTP_SECRET={totp_secret}",
         f"TRUSTED_PROXY_IPS={DOCKER_GATEWAY}",
@@ -141,7 +139,6 @@ def run_setup(
     while not totp.verify(read("Type the 6-digit code it shows now: ").strip(), valid_window=1):
         show("  That code does not match. Check the app and try again.")
 
-    admin_path = secrets.token_urlsafe(24)
     hashed = base64.b64encode(PasswordHasher().hash(password).encode()).decode()
     write_private(
         env_file,
@@ -151,11 +148,9 @@ def run_setup(
             itunes_country=itunes_country,
             password_hash=hashed,
             totp_secret=totp.secret,
-            admin_path=admin_path,
             app_secret=secrets.token_urlsafe(48),
         ),
     )
-    admin_url = f"{public_base_url}/{admin_path}/"
     show(f"\nSaved to {env_file}.")
-    show(f"Admin page (save it in your password manager): {admin_url}")
+    show(f"Admin page: {public_base_url}/admin/ (your password, then a code from your app)")
     show("Next: docker compose up -d")

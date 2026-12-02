@@ -34,7 +34,7 @@ from app.schemas import (
     CalendarRatingsOut,
     EditLinkOut,
     FriendCalendarOut,
-    MyInviteOut,
+    InviteCodeOut,
     OrderIn,
     PublishOut,
     TrackAddIn,
@@ -136,10 +136,12 @@ async def own_invite(db: AsyncSession, session: CreatorSession) -> InviteCode:
 
 
 @router.get("/my/invite")
-async def my_invite(db: Db, settings: SettingsDep, keys: KeysDep, session: Creator) -> MyInviteOut:
+async def my_invite(
+    db: Db, settings: SettingsDep, keys: KeysDep, session: Creator
+) -> InviteCodeOut:
     """The signed-in person's own code, to sign in on another device."""
     code = invites.reveal_code(keys, await own_invite(db, session))
-    return MyInviteOut(code=code, link=invites.invite_link(settings, code))
+    return InviteCodeOut(code=code, link=invites.invite_link(settings, code))
 
 
 @router.get("/my/invite/qr.svg")

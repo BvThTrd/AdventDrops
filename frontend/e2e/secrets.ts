@@ -30,13 +30,11 @@ export function randomInviteCode(prefix = 'NOEL'): string {
 export function ensureE2ESecrets(port: number): Record<string, string> {
   const env = process.env
   env.E2E_PORT ??= String(port)
-  env.E2E_ADMIN_PATH ??= randomBytes(24).toString('base64url')
   env.E2E_ADMIN_PASSWORD ??= randomBytes(12).toString('base64url')
   env.E2E_TOTP_SECRET ??= base32(randomBytes(20))
   env.E2E_INVITE_CODE ??= randomInviteCode()
   return {
     E2E_PORT: env.E2E_PORT,
-    E2E_ADMIN_PATH: env.E2E_ADMIN_PATH,
     E2E_ADMIN_PASSWORD: env.E2E_ADMIN_PASSWORD,
     E2E_TOTP_SECRET: env.E2E_TOTP_SECRET,
     E2E_INVITE_CODE: env.E2E_INVITE_CODE,

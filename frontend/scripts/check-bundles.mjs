@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const ADMIN_MARKER = 'advent-drops-admin-bundle'
+// Utilities only the console's components use: missing means Tailwind scanned the wrong folders.
+const ADMIN_STYLES = ['.btn-danger', '.field', '.size-36']
 
 function filesIn(dir) {
   return readdirSync(dir, { withFileTypes: true, recursive: true })
@@ -21,6 +23,11 @@ for (const file of publicFiles) {
 }
 if (!adminFiles.some((file) => readFileSync(file, 'latin1').includes(ADMIN_MARKER))) {
   problems.push('admin marker missing from the admin bundle, the check above proves nothing')
+}
+
+const adminCss = adminFiles.filter((file) => file.endsWith('.css')).map((file) => readFileSync(file, 'utf8')).join('')
+for (const rule of ADMIN_STYLES) {
+  if (!adminCss.includes(rule)) problems.push(`admin stylesheet lacks ${rule}: the console would render unstyled`)
 }
 
 if (problems.length > 0) {

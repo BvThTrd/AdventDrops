@@ -1,0 +1,119 @@
+import time_machine
+from fastapi import FastAPI
+from httpx import AsyncClient, Response
+from pyotp.totp import TOTP
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.auth.admin_sessions import COOKIE_NAME
+from app.models import AuthEvent, utcnow
+from tests.conftest import ADMIN_PASSWORD, TOTP_SECRET
+from tests.helpers import client_from, join
+
+
+async def sign_in(
+    http: AsyncClient, password: str = ADMIN_PASSWORD, code: str | None = None
+) -> Response:
+    return await http.post(
+        "/api/admin/login", json={"password": password, "code": code or TOTP(TOTP_SECRET).now()}
+    )
+
+
+async def test_the_console_needs_a_signed_in_admin(app: FastAPI, client: AsyncClient) -> None:
+    stranger = client_from(app, "203.0.113.50")
+    assert (await stranger.get("/api/admin/session")).json() == {"active": False}
+    refused = await stranger.get("/api/admin/invites")
+    assert (refused.status_code, refused.json()["error"]) == (401, "admin_signed_out")
+    assert (
+        await stranger.post("/api/admin/invites", json={"label": "X", "uses": 1})
+    ).status_code == 401
+
+
+async def test_password_and_code_open_a_session_until_sign_out(
+    app: FastAPI, client: AsyncClient
+) -> None:
+    admin = client_from(app, "203.0.113.51")
+    with time_machine.travel(utcnow(), tick=False):
+        signed = await sign_in(admin)
+    assert signed.json() == {"active": True}
+    cookie = signed.headers["set-cookie"]
+    assert cookie.startswith(f"{COOKIE_NAME}=")
+    for attribute in ("HttpOnly", "Path=/", "SameSite=strict", "Secure"):
+        assert attribute in cookie
+    assert (await admin.get("/api/admin/session")).json() == {"active": True}
+    assert (await admin.post("/api/admin/logout")).status_code == 204
+    assert (await admin.get("/api/admin/session")).json() == {"active": False}
+
+
+async def test_wrong_password_or_code_is_refused_counted_and_locked(
+    app: FastAPI, client: AsyncClient, db: AsyncSession
+) -> None:
+    guesser = client_from(app, "203.0.113.52")
+    wrong_password = await sign_in(guesser, password="hunter2")
+    assert (wrong_password.status_code, wrong_password.json()["error"]) == (401, "admin_invalid")
+    wrong_code = await sign_in(guesser, code="000000")
+    assert wrong_code.json()["message"] == wrong_password.json()["message"]
+    for _ in range(3):
+        await sign_in(guesser, password="hunter2")
+    locked = await sign_in(guesser)
+    assert (locked.status_code, locked.json()["error"]) == (429, "locked")
+    kinds = (await db.scalars(select(AuthEvent.kind))).all()
+    assert kinds.count("admin_failed") == 5
+    assert (await sign_in(guesser, code="12345")).status_code == 422
+
+
+async def test_each_code_signs_in_once(app: FastAPI, client: AsyncClient) -> None:
+    with time_machine.travel(utcnow(), tick=False):
+        code = TOTP(TOTP_SECRET).now()
+        assert (await sign_in(client_from(app, "203.0.113.53"), code=code)).status_code == 200
+        replay = await sign_in(client_from(app, "198.51.100.53"), code=code)
+        assert (replay.status_code, replay.json()["error"]) == (401, "admin_invalid")
+
+
+async def test_the_admin_creates_reveals_and_revokes_invites(
+    app: FastAPI, client: AsyncClient
+) -> None:
+    admin = client_from(app, "203.0.113.54")
+    with time_machine.travel(utcnow(), tick=False):
+        assert (await sign_in(admin)).status_code == 200
+
+    created = await admin.post(
+        "/api/admin/invites", json={"label": "Alix", "uses": 3, "expires": "2099-12-31"}
+    )
+    assert created.status_code == 201, created.text
+    body = created.json()
+    code = body["code"]
+    assert body["link"] == f"https://testserver/join#{code}"
+    assert body["invite"]["status"] == "active"
+    assert (body["invite"]["uses_left"], body["invite"]["calendars"]) == (3, 0)
+    invite_id = body["invite"]["id"]
+
+    listed = (await admin.get("/api/admin/invites")).json()
+    assert [invite["label"] for invite in listed] == ["Alix"]
+    assert (await admin.get(f"/api/admin/invites/{invite_id}/code")).json()["code"] == code
+    qr = await admin.get(f"/api/admin/invites/{invite_id}/qr.svg")
+    assert qr.headers["content-type"] == "image/svg+xml"
+
+    revoked = await admin.post(f"/api/admin/invites/{invite_id}/revoke")
+    assert revoked.json()["status"] == "revoked"
+    refused = await join(client_from(app, "198.51.100.54"), code)
+    assert (refused.status_code, refused.json()["error"]) == (400, "invite_invalid")
+    assert (await admin.post("/api/admin/invites/999/revoke")).status_code == 404
+
+
+async def test_the_invite_form_is_validated_and_same_origin_only(
+    app: FastAPI, client: AsyncClient
+) -> None:
+    admin = client_from(app, "203.0.113.55")
+    with time_machine.travel(utcnow(), tick=False):
+        assert (await sign_in(admin)).status_code == 200
+    for bad in (
+        {"label": "X", "uses": 0},
+        {"label": "X", "uses": 1, "prefix": "N1"},
+        {"label": "", "uses": 1},
+    ):
+        assert (await admin.post("/api/admin/invites", json=bad)).status_code == 422
+    admin.headers["origin"] = "https://evil.example"
+    assert (
+        await admin.post("/api/admin/invites", json={"label": "X", "uses": 1})
+    ).status_code == 403

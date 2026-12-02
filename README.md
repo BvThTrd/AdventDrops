@@ -70,8 +70,9 @@ When one fails, only that platform falls back to a search link; calendars keep w
 - Invite codes carry 80 random bits plus a check letter that catches typos in the browser
 - Guessing is slowed per IP, per network (/24 and /64) and site-wide: escalating lockouts (15 min,
   1 h, 6 h, 24 h) and a proof-of-work challenge that gets harder after each failure
-- The admin area lives under a secret path; its sign-in (password plus a TOTP code) comes with the
-  admin panel
+- The admin console lives at `/admin/`. Its address is no secret: only the admin password plus a
+  code from an authenticator app opens it. Each code works once, and failed sign-ins count toward
+  the same lockouts as invite codes.
 - Every secret is an environment variable; the repository never contains one
 - No accounts and no email. The only personal data is IP addresses in security logs, deleted
   after 30 days. Friends' progress stays in their own browser.
@@ -100,12 +101,13 @@ docker compose exec app python -m app.cli invite create --label "Family" --uses 
 `setup` asks for four things: the port on your computer (8000 if you just press Enter), the public
 address of the site, your Apple Music country and an admin password. Then it shows a QR code for
 your authenticator app and checks one code from it.
-It generates everything else (the master key, the secret admin path, the password hash, the TOTP
-secret) and writes it all to `.env` next to `docker-compose.yml`, readable by you only. Keep that
-file private and back it up: every invite code depends on it. Running `setup` again never
-overwrites it.
+It generates everything else (the master key, the password hash, the TOTP secret) and writes it
+all to `.env` next to `docker-compose.yml`, readable by you only. Keep that file private and back
+it up: every invite code depends on it. Running `setup` again never overwrites it.
 
-The last command prints your first invite link. Open it and create a calendar.
+The last command prints your first invite link. Open it and create a calendar. For the next
+invites, open the admin console at `<your address>/admin/` and sign in with your password, then a
+code from your authenticator app.
 
 The site listens on `127.0.0.1` only, at the port you chose, so nothing is exposed until you
 decide:
@@ -127,7 +129,7 @@ Everyday commands:
 |---|---|
 | Update to the latest code | `git pull`, then `docker compose up -d --build` |
 | Follow the logs | `docker compose logs -f app` |
-| Create, list or revoke invites | `docker compose exec app python -m app.cli invite create --label "Work" --uses 5`, `... invite list`, `... invite revoke <id>` |
+| Create, list or revoke invites | the admin console at `/admin/`, or `docker compose exec app python -m app.cli invite create --label "Work" --uses 5`, `... invite list`, `... invite revoke <id>` |
 | Copy the daily backups out | `docker compose cp backup:/backups ./backups` |
 | Change the port later | edit `PORT` in `.env` (and `PUBLIC_BASE_URL` too if you browse `http://127.0.0.1` directly), then `docker compose up -d` |
 | Stop everything | `docker compose down` (your data stays in the `data` volume) |
@@ -170,10 +172,10 @@ uv run python -m app.cli hash-password
 uv run python -m app.cli totp-setup
 ```
 
-`new-secrets` prints `ADMIN_PATH` and `APP_SECRET`. `hash-password` asks for your admin password and
-prints `ADMIN_PASSWORD_HASH`. `totp-setup` shows a QR code to scan with your authenticator app and
-prints `ADMIN_TOTP_SECRET` (if the QR code does not render, add `--svg totp.svg` and delete the file
-after scanning).
+`new-secrets` prints `APP_SECRET`. `hash-password` asks for your admin password and prints
+`ADMIN_PASSWORD_HASH`. `totp-setup` shows a QR code to scan with your authenticator app and prints
+`ADMIN_TOTP_SECRET` (if the QR code does not render, add `--svg totp.svg` and delete the file after
+scanning).
 
 **3. Create `backend/.env`** with those values (git ignores this file):
 
@@ -181,7 +183,6 @@ after scanning).
 APP_ENV=development
 PUBLIC_BASE_URL=http://127.0.0.1:8000
 APP_SECRET=<from new-secrets>
-ADMIN_PATH=<from new-secrets>
 ADMIN_PASSWORD_HASH=<from hash-password>
 ADMIN_TOTP_SECRET=<from totp-setup>
 STATIC_DIR=../frontend/dist
@@ -203,7 +204,8 @@ The second command prints the code and the invite link, for example
 uv run uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Open the invite link, create your first calendar, paste a few songs and publish it.
+Open the invite link, create your first calendar, paste a few songs and publish it. The admin
+console is at `http://127.0.0.1:8000/admin/`.
 
 Good to know:
 
@@ -223,6 +225,11 @@ uv run python -m app.cli invite list
 uv run python -m app.cli invite revoke 3
 ```
 
+Or from the browser: the admin console at `https://<your-site>/admin/` lists every invite with its
+uses left and calendars, creates one (its link and QR code show at once), shows a code again and
+revokes it. Sign in with your admin password, then a code from your authenticator app: each code
+works once, a session lasts 12 hours, and "Sign out" ends it at once.
+
 Codes look like `NOEL-7K3Q-9TFD-M2RW-4HJP-A`: a readable prefix you choose, 16 random characters
 and a check letter. Share the invite link (`https://<your-site>/join#<code>`) rather than the bare
 code. The code sits after the `#`, which browsers never send to servers, so it stays out of logs
@@ -237,7 +244,6 @@ Every setting is an environment variable (or a line in `backend/.env`).
 |---|---|---|---|
 | `PUBLIC_BASE_URL` | yes | | Address of the site, `https://...` in production |
 | `APP_SECRET` | yes | | Master secret (32+ characters). Invite codes depend on it: never change it lightly |
-| `ADMIN_PATH` | yes | | Secret path of the admin area (24+ URL-safe characters) |
 | `ADMIN_PASSWORD_HASH` | yes | | Output of `hash-password` |
 | `ADMIN_TOTP_SECRET` | yes | | Output of `totp-setup` |
 | `APP_ENV` | no | `production` | `production` turns on HSTS |
@@ -249,11 +255,14 @@ Every setting is an environment variable (or a line in `backend/.env`).
 | `SONGLINK_PAGE_ENABLED` | no | `false` | Also read song.link pages (unofficial) to fill TIDAL and Amazon Music links |
 | `LOG_LEVEL` | no | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
 
+An `ADMIN_PATH` line left in an older `.env` is ignored: the console is always at `/admin/`, and the
+line can go.
+
 ## Running it for real
 
 The container runs `python -m app.cli serve`: it applies the database migrations, then serves on
-port 8000 with the admin path removed from every log line. It runs as an unprivileged user on a
-read-only file system; only the `data` volume is writable.
+port 8000. It runs as an unprivileged user on a read-only file system; only the `data` volume is
+writable.
 
 Before going live:
 
@@ -265,8 +274,9 @@ Before going live:
 - never publish port 8000 on a public interface while that gateway is trusted
 - if `172.31.250.0/24` clashes with a network you already use, change the subnet in
   `docker-compose.yml` and `TRUSTED_PROXY_IPS` together
-- keep your proxy logs private: they contain the admin path
-- store the admin path, password and TOTP secret in your password manager
+- choose a long admin password: the console address is public, so the password and the
+  authenticator code are its only locks
+- store the admin password and the TOTP secret in your password manager
 
 ## Development
 
