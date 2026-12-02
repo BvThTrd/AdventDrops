@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T04:38:06+00:00",
+  "generatedAt": "2026-12-02T12:00:00+00:00",
   "title": "Design System: Advent Drops",
   "extensions": {
     "colorMeta": {
@@ -357,11 +357,19 @@
       "css": ".ds-btn-holly{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 20px;border:0;border-radius:9999px;background:#c8102e;color:#fff;font:600 1rem/1 \"Mona Sans Variable\",system-ui,sans-serif;letter-spacing:-0.01em;cursor:pointer;transition:background .15s ease-out,transform .15s ease-out}.ds-btn-holly:hover{background:#d4213d}.ds-btn-holly:active{transform:scale(.98)}.ds-btn-holly:focus-visible{outline:2px solid #fff;outline-offset:3px}.ds-live-dot{position:relative;width:8px;height:8px;border-radius:9999px;background:currentColor}.ds-live-dot::after{content:\"\";position:absolute;inset:0;border-radius:inherit;background:inherit;animation:ds-ping 1.8s cubic-bezier(.16,1,.3,1) infinite}@keyframes ds-ping{from{transform:scale(1);opacity:.6}to{transform:scale(2.6);opacity:0}}"
     },
     {
+      "name": "Gold Button",
+      "kind": "button",
+      "refersTo": "button-gold",
+      "description": "Struck-gold pill reserved for Publish: black text, a glint on hover.",
+      "html": "<button class=\"ds-btn-gold\">Publish</button>",
+      "css": ".ds-btn-gold{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:linear-gradient(180deg,#ffe29b 0%,#f2c14e 46%,#d9a03a 100%);box-shadow:inset 0 1px 0 rgb(255 255 255 / .6),inset 0 -1px 0 rgb(122 72 0 / .4);color:#000;font:600 .95rem/1 \"Mona Sans Variable\",system-ui,sans-serif;letter-spacing:-0.01em;cursor:pointer;transition:box-shadow .15s ease-out,transform .15s ease-out}.ds-btn-gold::after{content:\"\";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 38%,rgb(255 255 255 / .6) 50%,transparent 62%);translate:-110% 0;pointer-events:none}.ds-btn-gold:hover{box-shadow:inset 0 1px 0 rgb(255 255 255 / .6),inset 0 -1px 0 rgb(122 72 0 / .4),0 8px 28px -10px rgb(242 193 78 / .7)}.ds-btn-gold:hover::after{translate:110% 0;transition:translate .8s cubic-bezier(.16,1,.3,1)}.ds-btn-gold:active{transform:scale(.98)}.ds-btn-gold:focus-visible{outline:2px solid #fff;outline-offset:3px}"
+    },
+    {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "White pill for the main creator action.",
-      "html": "<button class=\"ds-btn-primary\">Publish</button>",
+      "description": "White pill for the main creator action, except Publish.",
+      "html": "<button class=\"ds-btn-primary\">Create the calendar</button>",
       "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:#fff;color:#000;font:600 .95rem/1 \"Mona Sans Variable\",system-ui,sans-serif;letter-spacing:-0.01em;cursor:pointer;transition:background .15s ease-out,transform .15s ease-out}.ds-btn-primary:hover{background:rgb(255 255 255 / .85)}.ds-btn-primary:active{transform:scale(.98)}.ds-btn-primary:focus-visible{outline:2px solid #fff;outline-offset:3px}"
     },
     {
@@ -415,7 +423,7 @@
   ],
   "narrative": {
     "northStar": "The Midnight Lineup Poster",
-    "overview": "Every surface is a festival poster printed on pure black stock. The calendar is a running order of acts: one is announced each midnight, the last day is the headliner, and everything not yet announced stands as an outlined TBA. Type carries the whole identity. Huge tight white titles name the calendar, heavy condensed capitals name the artists, and 1px hairlines rule the page the way a printed bill separates its tiers. There are no cards, no doors, no gift boxes and no grid of tiles.\n\nAtmosphere comes from the stage, not from surfaces. Soft beams of Christmas red, green and gold fall from the top of the page, white snow drifts over everything on a canvas, and a short gold-to-red beam lands on today's slot. These lights are light only: they never become fills, borders or text. Color as surface is rationed to three jobs, each with one meaning: holly red for today's action, gold for the headliner, pine for catch-up.\n\nDensity is poster density: few elements, very large, set tight. Body copy stays quiet in silver and gray so the lettering can shout. The same world dresses the creator's studio, where the board is a plain ruled running order and the preview shows the poster friends will see.",
+    "overview": "Every surface is a festival poster printed on pure black stock. The calendar is a running order of acts: one is announced each midnight, the last day is the headliner, and everything not yet announced stands as an outlined TBA. Type carries the whole identity. Huge tight white titles name the calendar, heavy condensed capitals name the artists, and 1px hairlines rule the page the way a printed bill separates its tiers. There are no cards, no doors, no gift boxes and no grid of tiles.\n\nAtmosphere comes from a lighting rig, not from surfaces. Three follow spots hang just above the page: a red and a green beam cross over the title while a warm key light falls between them, all of them panning slowly through drifting haze, with dust that shows only where the light passes. White snow drifts over everything on a canvas, and a pin spot strikes today's slot. These lights are light only: they never become fills, borders or text. Color as surface is rationed to three inks: holly red for today's action, gold for the headliner and for publishing it, pine for catch-up.\n\nDensity is poster density: few elements, very large, set tight. Body copy stays quiet in silver and gray so the lettering can shout. The same world dresses the creator's studio, where the board is a plain ruled running order and the preview shows the poster friends will see.",
     "keyCharacteristics": [
       "Pure black stock (#000000), no tinted backgrounds, one near-black panel for dialogs only.",
       "One variable family, Mona Sans, stretched from 76% condensed capitals to 96% tight titles.",
@@ -427,7 +435,7 @@
     "rules": [
       {
         "name": "The Three Inks Rule",
-        "body": "Holly means today, gold means the headliner, pine means catch-up. No ink takes a second meaning and none is used for decoration.",
+        "body": "Holly means today, gold means the headliner and the act of publishing it, pine means catch-up. No ink takes another meaning and none is used for decoration.",
         "section": "colors"
       },
       {
@@ -437,7 +445,7 @@
       },
       {
         "name": "The White Under Holly Rule",
-        "body": "White text sits on holly only. Pine is never a fill under white text; gold is never a fill.",
+        "body": "White text sits on holly only. Pine is never a fill under white text; gold fills only the Publish pill, always under black text.",
         "section": "colors"
       },
       {
@@ -462,19 +470,20 @@
       },
       {
         "name": "The Still Stage Rule",
-        "body": "Under prefers-reduced-motion the announcement sequence is skipped, the light rays hold still and the snow is painted as one still frame.",
+        "body": "Under prefers-reduced-motion the announcement sequence is skipped, the rig is painted as one lit frame with its dust in place, the pin spot is simply on, and the snow is painted as one still frame.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do set every page on pure black (#000000) and keep the light rays and snow behind the lettering.",
-      "Do use holly only for today's open action, gold only for the headliner, pine only for catch-up.",
+      "Do set every page on pure black (#000000) and keep the stage rig and snow behind the lettering.",
+      "Do use holly only for today's open action, gold only for the headliner and the Publish pill, pine only for catch-up.",
       "Do outline unannounced names with the stroke-under-black-fill technique, 2.5px white at 62% or 3px gold.",
       "Do size the headliner to its row and bill other acts in the wide and normal tiers.",
       "Do separate tiers and sections with 1px hairlines (14% white, 30% for control borders).",
       "Do keep every tap target at least 44px and form fields at 16px on phones.",
       "Do give text over stage light the black halo.",
-      "Do honor prefers-reduced-motion: skip the announcement, hold the light, paint one still frame of snow."
+      "Do honor prefers-reduced-motion: skip the announcement, hold the light, paint one still frame of snow.",
+      "Do compose the rig: fixed stations, crossed beams, slow pans. Never scatter random rays."
     ],
     "donts": [
       "Don't use the stage light colors (#ff5a64, #4fd68c, #ffd479) as fills, borders or text.",

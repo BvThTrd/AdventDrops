@@ -2,8 +2,8 @@ import confetti from 'canvas-confetti'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { StageLights } from '../../shared/fx/StageLights'
 import { HyperText } from '../../shared/magic/HyperText'
-import { LightRays } from '../../shared/magic/LightRays'
 import { PixelImage } from '../../shared/magic/PixelImage'
 import type { PlatformKey, PublicTrack } from '../../shared/types'
 import { SongCard } from './SongCard'
@@ -71,7 +71,7 @@ export function RevealOverlay({ track, day, date, finale, fromName, platform, an
       aria-modal="true"
       aria-label={t('friend.dayLabel', { day })}
     >
-      <LightRays seed={`drop-${day}`} count={finale ? 8 : 6} speed={9} className="h-[90vh]" />
+      <StageLights seed={`drop-${day}`} focus="center" tone={finale ? 'finale' : 'stage'} className="h-[90vh]" />
       <div className="relative flex min-h-full items-center justify-center px-4 py-8 sm:px-8">
         <AnimatePresence mode="wait">
           {phase === 'announce' ? (

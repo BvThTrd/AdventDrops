@@ -51,6 +51,7 @@ test('creator screens', async ({ page }, testInfo) => {
   await expect(page.getByRole('dialog')).toBeVisible()
   await shot(page, '05-track-editor', project)
   await page.keyboard.press('Escape')
+  await shot(page, '04-studio-draft', project)
 
   await page.getByRole('button', { name: 'Publish' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()

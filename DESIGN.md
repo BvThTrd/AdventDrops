@@ -80,6 +80,12 @@ components:
     height: "48px"
   button-holly-hover:
     backgroundColor: "{colors.holly-bright}"
+  button-gold:
+    backgroundColor: "{colors.headliner-gold}"
+    textColor: "{colors.stage-black}"
+    rounded: "{rounded.pill}"
+    padding: "0 20px"
+    height: "44px"
   button-primary:
     backgroundColor: "{colors.ink-white}"
     textColor: "{colors.stage-black}"
@@ -133,7 +139,7 @@ components:
 
 Every surface is a festival poster printed on pure black stock. The calendar is a running order of acts: one is announced each midnight, the last day is the headliner, and everything not yet announced stands as an outlined TBA. Type carries the whole identity. Huge tight white titles name the calendar, heavy condensed capitals name the artists, and 1px hairlines rule the page the way a printed bill separates its tiers. There are no cards, no doors, no gift boxes and no grid of tiles.
 
-Atmosphere comes from the stage, not from surfaces. Soft beams of Christmas red, green and gold fall from the top of the page, white snow drifts over everything on a canvas, and a short gold-to-red beam lands on today's slot. These lights are light only: they never become fills, borders or text. Color as surface is rationed to three jobs, each with one meaning: holly red for today's action, gold for the headliner, pine for catch-up.
+Atmosphere comes from a lighting rig, not from surfaces. Three follow spots hang just above the page: a red and a green beam cross over the title while a warm key light falls between them, all of them panning slowly through drifting haze, with dust that shows only where the light passes. White snow drifts over everything on a canvas, and a pin spot strikes today's slot. These lights are light only: they never become fills, borders or text. Color as surface is rationed to three inks: holly red for today's action, gold for the headliner and for publishing it, pine for catch-up.
 
 Density is poster density: few elements, very large, set tight. Body copy stays quiet in silver and gray so the lettering can shout. The same world dresses the creator's studio, where the board is a plain ruled running order and the preview shows the poster friends will see.
 
@@ -153,13 +159,13 @@ A black-and-white poster with three rationed Christmas inks and a separate set o
 - **Holly Red** (holly-red): the color of today's action. It fills the "Open day N" pill in the live status line and nothing else of importance. White on holly measures 5.88:1; the pill against black is 3.57:1, which passes the 3:1 non-text bar. Hover lifts it to **Holly Bright** (holly-bright).
 
 ### Secondary
-- **Headliner Gold** (headliner-gold): the last day of the calendar. The headliner name is set in gold when opened and in a 3px gold outline before; the reveal's "Big drop" caption turns gold on the finale. 12.51:1 on black.
+- **Headliner Gold** (headliner-gold): the last day of the calendar, and the one creator action that releases the lineup. The headliner name is set in gold when opened and in a 3px gold outline before; the reveal's "Big drop" caption turns gold on the finale; the Publish pill is struck gold with black text. 12.51:1 on black, and black on the gold pill measures 9.9:1 at its darkest stop.
 
 ### Tertiary
 - **Pine Green** (pine-green): catch-up. A 3px underline under missed days and the published dot in the creator's status mark. 6.19:1 on black, used as decoration only.
 
 ### Lights (never surfaces)
-- **Light Red, Light Green, Light Gold** (light-red, light-green, light-gold): the three stage beam colors in the top-of-page light rays (screen blend, blurred, masked to fade by the fold) and the gold-to-red gradient of today's spotlight beam.
+- **Light Red, Light Green, Light Gold** (light-red, light-green, light-gold): the gels of the stage rig. A red and a green follow spot cross over the title and a warm white key (rgb 255 228 180) falls between them; the finale reveal turns all three gold. Each beam is a soft-edged cone with a near-white core, thinned by drifting haze and fading with distance, masked out past 58% of its height. Today's pin spot uses the warm key.
 
 ### Neutral
 - **Stage Black** (stage-black): the page, the fill inside every outlined letter, and the text on white pills.
@@ -175,11 +181,11 @@ A black-and-white poster with three rationed Christmas inks and a separate set o
 - **Caution Amber** (caution-amber): warnings such as an unsaved edit link, open days on the board, a typo hint. Open decision: its hue sits close to Headliner Gold; a reviewer flagged this as optional, and it is not yet resolved whether caution should move away from gold.
 
 ### Named Rules
-**The Three Inks Rule.** Holly means today, gold means the headliner, pine means catch-up. No ink takes a second meaning and none is used for decoration.
+**The Three Inks Rule.** Holly means today, gold means the headliner and the act of publishing it, pine means catch-up. No ink takes another meaning and none is used for decoration.
 
 **The Light Is Not Paint Rule.** light-red, light-green and light-gold appear only as emitted light (beams, glow, spotlight). They are never a fill, border or text color.
 
-**The White Under Holly Rule.** White text sits on holly only. Pine is never a fill under white text; gold is never a fill.
+**The White Under Holly Rule.** White text sits on holly only. Pine is never a fill under white text; gold fills only the Publish pill, always under black text.
 
 ## Typography
 
@@ -213,7 +219,7 @@ Every interactive target is at least 44px tall. Form fields are 16px on phones s
 
 ## Elevation & Depth
 
-Flat. Depth comes from light and from type weight, not from shadows: the stage beams behind the title, the spotlight behind today's slot, the snow canvas in front of the stock, and the 80% black scrim behind dialogs. The dialog sheet is the only raised plane and it is distinguished by panel-black plus a hairline border, not a shadow.
+Flat. Depth comes from light and from type weight, not from shadows: the rig's beams behind the title, the pin spot behind today's slot, the snow canvas in front of the stock, and the 80% black scrim behind dialogs. The dialog sheet is the only raised plane and it is distinguished by panel-black plus a hairline border, not a shadow.
 
 ### Shadow Vocabulary
 - **Lifted while dragging** (`box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.9)`): only on a song being dragged in the studio board, with a 70% white outline. It is a state cue, never a resting style.
@@ -221,7 +227,7 @@ Flat. Depth comes from light and from type weight, not from shadows: the stage b
 ### Named Rules
 **The Flat Stock Rule.** Surfaces are flat at rest. A shadow appears only while an item is physically held.
 
-**The Still Stage Rule.** Under prefers-reduced-motion the announcement sequence is skipped, the light rays hold still and the snow is painted as one still frame.
+**The Still Stage Rule.** Under prefers-reduced-motion the announcement sequence is skipped, the rig is painted as one lit frame with its dust in place, the pin spot is simply on, and the snow is painted as one still frame.
 
 ## Shapes
 
@@ -233,7 +239,8 @@ Two languages that never mix. Actions are pills (9999px): every button, the segm
 Confident pills, sentence case, semibold 15.2px with -0.01em tracking, minimum 44px tall.
 - **Shape:** full pill (9999px), 20px side padding.
 - **Holly:** holly fill, white text, a pulsing live dot. Reserved for opening today's act (48px tall). Hover holly-bright, press scales to 0.98.
-- **Primary (white):** white fill, black text. The main creator action (submit, publish, full-width 52px on forms). Hover 85% white.
+- **Gold:** a struck-gold pill (a vertical gradient from #ffe29b through gold to #d9a03a, a 1px light top edge and a darker bottom edge) with black text. A glint crosses it on hover and a soft gold glow settles under it. Reserved for Publish.
+- **Primary (white):** white fill, black text. The main creator action everywhere else (submit, create, save, full-width 52px on forms). Hover 85% white.
 - **Ghost:** transparent with a 30% white border, white text; hover 70% border and 6% white wash. Secondary actions such as "Remind me".
 - **Danger:** coral text with a 50% coral border; hover full border and 10% coral wash.
 - **Quiet:** an underlined gray text link at 44px tall for tertiary actions; hover turns white with a 70% underline.
@@ -257,7 +264,7 @@ Confident pills, sentence case, semibold 15.2px with -0.01em tracking, minimum 4
 - **Footer:** a hairline, then faint 0.75rem text.
 
 ### Lineup slot (signature)
-A button per day: zero-padded day number in mute, then the poster name in the slot's billing tier. States read as opened (artist in white, gold for the headliner), today (white "Out now" with the spotlight beam behind it), missed (outlined with a pine underline), locked (outlined TBA) and coming soon (outlined at 45% opacity). Pressing a locked slot shakes it and shows a white "No peeking" pill. The accessible names "Day N, locked / ready to open / waiting for you / opened / coming soon" are a contract with the browser tests and must not change.
+A button per day: zero-padded day number in mute, then the poster name in the slot's billing tier. States read as opened (artist in white, gold for the headliner), today (white "Out now" under a warm pin spot that strikes once, flickering on like a lamp), missed (outlined with a pine underline), locked (outlined TBA) and coming soon (outlined at 45% opacity). Pressing a locked slot shakes it and shows a white "No peeking" pill. The accessible names "Day N, locked / ready to open / waiting for you / opened / coming soon" are a contract with the browser tests and must not change.
 
 ### Link marks (studio board)
 Each song shows one 12px line per platform whose weight encodes match quality: 2px solid white for exact, 1px 70% white for matched, 1px dashed 40% white for search, 1px 12% white for none.
@@ -268,8 +275,9 @@ Artwork resolves from pixels, the artist name scrambles into place in poster typ
 ## Do's and Don'ts
 
 ### Do:
-- **Do** set every page on pure black (#000000) and keep the light rays and snow behind the lettering.
-- **Do** use holly only for today's open action, gold only for the headliner, pine only for catch-up.
+- **Do** set every page on pure black (#000000) and keep the stage rig and snow behind the lettering.
+- **Do** use holly only for today's open action, gold only for the headliner and the Publish pill, pine only for catch-up.
+- **Do** compose the rig: fixed stations, crossed beams, slow pans. Never scatter random rays.
 - **Do** outline unannounced names with the stroke-under-black-fill technique, 2.5px white at 62% or 3px gold.
 - **Do** size the headliner to its row and bill other acts in the wide and normal tiers.
 - **Do** separate tiers and sections with 1px hairlines (14% white, 30% for control borders).

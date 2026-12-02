@@ -89,7 +89,7 @@ export function Studio() {
                 </button>
               </>
             ) : (
-              <button type="button" className="btn-primary min-w-32" onClick={() => void publish()}>
+              <button type="button" className="btn-gold min-w-32" onClick={() => void publish()}>
                 {t('studio.publish')}
               </button>
             )}

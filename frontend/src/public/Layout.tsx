@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { StageLights } from '../shared/fx/StageLights'
 import { LANGUAGES } from '../shared/i18n'
-import { LightRays } from '../shared/magic/LightRays'
 
 type Props = { children: ReactNode; wide?: boolean; stage?: string }
 
@@ -12,7 +12,7 @@ export function Layout({ children, wide = false, stage }: Props) {
 
   return (
     <div className="relative isolate flex min-h-dvh flex-col">
-      {stage && <LightRays seed={stage} className="-z-10 h-[85vh]" />}
+      {stage && <StageLights seed={stage} className="-z-10 h-[85vh]" />}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:px-8">
         <Link
           to="/"
