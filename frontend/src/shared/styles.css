@@ -126,6 +126,37 @@
   @apply btn bg-holly text-white hover:bg-holly-bright active:scale-[0.98];
 }
 
+/* Struck gold for the one action that releases the lineup: black on gold, a glint that crosses on hover. */
+@utility btn-gold {
+  @apply btn relative isolate overflow-hidden text-black active:scale-[0.98];
+  background: linear-gradient(180deg, #ffe29b 0%, var(--color-gold) 46%, #d9a03a 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    inset 0 -1px 0 rgb(122 72 0 / 0.4);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.6) 50%, transparent 62%);
+    translate: -110% 0;
+    pointer-events: none;
+  }
+
+  &:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      inset 0 -1px 0 rgb(122 72 0 / 0.4),
+      0 8px 28px -10px rgb(242 193 78 / 0.7);
+  }
+
+  &:hover::after {
+    translate: 110% 0;
+    transition: translate 0.8s var(--ease-out-expo);
+  }
+}
+
 @utility btn-ghost {
   @apply btn border border-rule-strong text-ink hover:border-white/70 hover:bg-white/[0.06];
 }
@@ -143,22 +174,28 @@
 }
 
 @layer components {
-  /* A short stage beam that lands on today's slot, behind the lettering. */
+  /* A pin spot from the rig above: an angular cone that strikes once and pools on today's name. */
   .spotlight {
     position: absolute;
     z-index: -1;
     left: 50%;
-    bottom: 70%;
-    width: 22px;
-    height: var(--beam-length, 6.5rem);
+    bottom: 8%;
+    width: 10rem;
+    height: var(--beam-length, 9rem);
     translate: -50% 0;
-    transform-origin: bottom center;
     pointer-events: none;
     background:
-      linear-gradient(to top, var(--color-light-gold), var(--color-light-red) 65%, transparent) center / 2px 100% no-repeat,
-      linear-gradient(to right, transparent, rgb(255 212 121 / 0.3), transparent);
-    mask-image: linear-gradient(to top, black 30%, transparent);
-    animation: beam-sway 7s ease-in-out infinite alternate;
+      radial-gradient(closest-side, rgb(255 236 200 / 0.3), rgb(255 228 180 / 0.1) 60%, transparent) 50% 100% / 100% 30% no-repeat,
+      conic-gradient(
+        from 165deg at 50% -4%,
+        transparent,
+        rgb(255 228 180 / 0.1) 8deg,
+        rgb(255 244 224 / 0.22) 15deg,
+        rgb(255 228 180 / 0.1) 22deg,
+        transparent 30deg
+      );
+    mask-image: linear-gradient(to bottom, transparent, black 45%);
+    animation: spot-strike 1.2s linear both;
   }
 
   .live-dot {
@@ -180,12 +217,20 @@
   }
 }
 
-@keyframes beam-sway {
-  from {
-    rotate: -5deg;
+@keyframes spot-strike {
+  0%,
+  30% {
+    opacity: 0;
   }
-  to {
-    rotate: 5deg;
+  34% {
+    opacity: 0.9;
+  }
+  40% {
+    opacity: 0.25;
+  }
+  46%,
+  100% {
+    opacity: 1;
   }
 }
 

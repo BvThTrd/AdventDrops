@@ -73,6 +73,9 @@ to a shareable link in minutes.
 - Christmas color, asked for by the user (2026-12-01): present but restrained and WCAG AA. Holly red
   marks today's action, gold the last day (the headliner), pine green the days still to catch up, and
   the stage light uses the same three hues. Everything else stays black and white.
+- Gold also marks the creator's Publish button, asked for by the user (2026-12-02).
+- Stage light, revised at the user's request (2026-12-02) because the first rays read as generic AI
+  glow: a composed rig of crossed follow spots in haze with lit dust, never randomly scattered rays.
 
 ## Evidence on Hand
 
