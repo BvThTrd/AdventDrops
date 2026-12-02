@@ -111,7 +111,7 @@ function Tray({ children, empty }: { children: ReactNode; empty: boolean }) {
     >
       <h3 className="font-semibold text-ink">{t('studio.board.tray')}</h3>
       <p className="mt-0.5 text-sm text-mute">{t('studio.board.trayHint')}</p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">{empty ? <p className="text-sm text-faint">{t('studio.board.trayEmpty')}</p> : children}</div>
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">{empty ? <p className="text-sm text-faint">{t('studio.board.trayEmpty')}</p> : children}</div>
     </section>
   )
 }

@@ -264,7 +264,7 @@ export function RatingsPanel({ calendar }: { calendar: CalendarDetail }) {
       {open && !error && !voted && <p className="mt-2 max-w-xl text-sm leading-relaxed text-mute">{t('studio.ratings.empty')}</p>}
       {open && !error && voted && ratings && overall.average !== null && (
         <div className="pb-4">
-          <div className="mt-6 grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="mt-6 grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <div>
               <p className="flex items-center gap-4">
                 <RatingFace score={faceFor(overall.average)} on live className="size-16 shrink-0 text-ink" />

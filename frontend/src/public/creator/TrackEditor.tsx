@@ -62,7 +62,7 @@ export function TrackEditor({ calendarId, track, dayCount, onClose, onSaved, onD
             <p className="mt-1 truncate text-body">{track.title}</p>
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block text-sm text-mute">
             {t('studio.track.song')}
             <input className="field mt-1.5" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
