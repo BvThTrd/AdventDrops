@@ -19,6 +19,9 @@ async function shot(page: Page, name: string, project: string, fullPage = false)
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(700)
   await page.screenshot({ path: `${directory}/${name}-${project}.png`, fullPage })
+  const viewport = page.viewportSize()
+  // A full-page capture under mobile emulation leaves the visual viewport shifted; reapply it.
+  if (fullPage && viewport) await page.setViewportSize(viewport)
 }
 
 test('creator screens', async ({ page }, testInfo) => {

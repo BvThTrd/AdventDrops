@@ -21,9 +21,10 @@ export function tileOrder(tiles: Tile[], slug: string, scrambled: boolean): Tile
   return order
 }
 
-export function tileSize(day: number, dayCount: number, slug: string): 'big' | 'wide' | 'normal' {
+/** Billing, as on a lineup poster: the last day headlines and the three days before it come next. */
+export function tileSize(day: number, dayCount: number): 'big' | 'wide' | 'normal' {
   if (day === dayCount) return 'big'
-  return seededRandom(`${slug}:${day}`)() < 0.18 ? 'wide' : 'normal'
+  return dayCount >= 8 && day >= dayCount - 3 ? 'wide' : 'normal'
 }
 
 export function tileStatus(tile: Tile, opened: Set<number>, now: number): TileStatus {

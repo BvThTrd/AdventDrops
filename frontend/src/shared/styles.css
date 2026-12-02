@@ -30,7 +30,7 @@
   }
 
   body {
-    @apply min-h-dvh bg-black font-sans text-body antialiased;
+    @apply min-h-dvh font-sans text-body antialiased;
     caret-color: var(--color-white);
   }
 
@@ -81,9 +81,11 @@
   text-transform: uppercase;
 }
 
+/* Stroke under a black fill: hides the variable font's overlapping contours. */
 @utility type-outline {
-  color: transparent;
-  -webkit-text-stroke: 1.25px rgb(255 255 255 / 0.62);
+  color: var(--color-black);
+  -webkit-text-stroke: 2.5px rgb(255 255 255 / 0.62);
+  paint-order: stroke fill;
 }
 
 @utility type-meta {
@@ -120,32 +122,34 @@
 }
 
 @layer components {
-  .streak {
+  /* A narrow stage beam that comes down onto today's slot. */
+  .spotlight {
     position: absolute;
-    inset-inline: -6%;
-    bottom: -0.12em;
-    height: 2px;
-    border-radius: 9999px;
+    left: 50%;
+    bottom: 82%;
+    width: 2px;
+    height: var(--beam-length, min(42vh, 22rem));
+    translate: -50% 0;
+    transform-origin: bottom center;
+    pointer-events: none;
+    mix-blend-mode: screen;
     background: linear-gradient(
-      90deg,
-      transparent,
-      var(--color-beam-blue) 22%,
-      var(--color-beam-violet) 50%,
-      var(--color-beam-amber) 78%,
+      to top,
+      var(--color-beam-amber),
+      var(--color-beam-violet) 40%,
+      var(--color-beam-blue) 72%,
       transparent
     );
-    background-size: 200% 100%;
-    animation: streak-run 3.6s ease-in-out infinite alternate;
+    animation: beam-sway 7s ease-in-out infinite alternate;
   }
 
-  .streak::after {
+  .spotlight::before {
     content: "";
     position: absolute;
-    inset: -7px -4%;
-    border-radius: inherit;
+    inset: 0 -10px;
     background: inherit;
-    filter: blur(9px);
-    opacity: 0.85;
+    filter: blur(11px);
+    opacity: 0.6;
   }
 
   .live-dot {
@@ -167,12 +171,12 @@
   }
 }
 
-@keyframes streak-run {
+@keyframes beam-sway {
   from {
-    background-position: 0% 0;
+    rotate: -7deg;
   }
   to {
-    background-position: 100% 0;
+    rotate: 7deg;
   }
 }
 

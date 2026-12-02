@@ -10,25 +10,25 @@ type Props = {
   seed?: string
   count?: number
   speed?: number
-  blur?: number
   length?: string
   className?: string
 }
 
-export function LightRays({ seed = 'stage', count = 5, speed = 14, blur = 44, length = '72vh', className = '' }: Props) {
+export function LightRays({ seed = 'stage', count = 7, speed = 14, length = '78vh', className = '' }: Props) {
   const reduced = useReducedMotion()
   const rays = useMemo(() => {
     const random = seededRandom(seed)
     return Array.from({ length: count }, (_, index) => {
       const duration = speed * (0.75 + random() * 0.5)
       return {
-        left: 8 + random() * 84,
-        rotate: -26 + random() * 52,
-        width: 110 + random() * 150,
+        left: 6 + random() * 88,
+        rotate: -24 + random() * 48,
+        width: 10 + random() * 30,
+        blur: 6 + random() * 10,
         swing: 0.8 + random() * 1.8,
         delay: random() * speed,
         duration,
-        intensity: 0.55 + random() * 0.4,
+        intensity: 0.5 + random() * 0.4,
         color: BEAMS[index % BEAMS.length] ?? BEAMS[0],
       }
     })
@@ -37,29 +37,39 @@ export function LightRays({ seed = 'stage', count = 5, speed = 14, blur = 44, le
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-0 top-0 isolate overflow-hidden [mask-image:linear-gradient(to_bottom,black_45%,transparent)] ${className}`}
-      style={{ '--rays-blur': `${blur}px`, '--rays-length': length } as CSSProperties}
+      className={`pointer-events-none absolute inset-x-0 top-0 isolate overflow-hidden [mask-image:linear-gradient(to_bottom,black_40%,transparent)] ${className}`}
+      style={{ '--rays-length': length } as CSSProperties}
     >
       {rays.map((ray, index) => (
         <motion.div
           key={index}
-          className="absolute -top-[12%] h-(--rays-length) origin-top -translate-x-1/2 rounded-full mix-blend-screen blur-(--rays-blur)"
-          style={{
-            left: `${ray.left}%`,
-            width: ray.width,
-            backgroundImage: `linear-gradient(to bottom, color-mix(in srgb, ${ray.color} 82%, transparent), transparent)`,
-          }}
-          initial={{ rotate: ray.rotate, opacity: ray.intensity * (reduced ? 0.5 : 0.3) }}
+          className="absolute -top-[8%] h-(--rays-length) origin-top -translate-x-1/2 mix-blend-screen"
+          style={{ left: `${ray.left}%`, width: ray.width }}
+          initial={{ rotate: ray.rotate, opacity: ray.intensity * (reduced ? 0.6 : 0.35) }}
           animate={
             reduced
               ? undefined
               : {
-                  opacity: [ray.intensity * 0.3, ray.intensity, ray.intensity * 0.3],
+                  opacity: [ray.intensity * 0.35, ray.intensity, ray.intensity * 0.35],
                   rotate: [ray.rotate - ray.swing, ray.rotate + ray.swing, ray.rotate - ray.swing],
                 }
           }
           transition={{ duration: ray.duration, repeat: Infinity, ease: 'easeInOut', delay: ray.delay, repeatDelay: ray.duration * 0.1 }}
-        />
+        >
+          <span
+            className="absolute inset-0 rounded-full blur-(--ray-blur)"
+            style={
+              {
+                '--ray-blur': `${ray.blur}px`,
+                backgroundImage: `linear-gradient(to bottom, color-mix(in srgb, ${ray.color} 78%, transparent), transparent 92%)`,
+              } as CSSProperties
+            }
+          />
+          <span
+            className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2"
+            style={{ backgroundImage: `linear-gradient(to bottom, color-mix(in srgb, ${ray.color} 45%, white), transparent 80%)` }}
+          />
+        </motion.div>
       ))}
     </div>
   )

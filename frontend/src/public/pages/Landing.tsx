@@ -33,7 +33,7 @@ export function Landing() {
                 <span className="mt-[0.2em] text-[0.65rem] font-semibold text-mute tabular-nums">{String(index + 1).padStart(2, '0')}</span>
                 <span className={`type-poster relative text-[clamp(1.5rem,5.8vw,2.4rem)] ${kind === 'tba' ? 'type-outline' : 'text-ink'}`}>
                   {kind === 'tba' ? t('friend.tba') : t('friend.openNow')}
-                  {kind === 'out' && <span className="streak" />}
+                  {kind === 'out' && <span className="spotlight [--beam-length:7rem]" aria-hidden="true" />}
                 </span>
               </li>
             ))}

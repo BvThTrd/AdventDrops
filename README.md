@@ -22,10 +22,13 @@ manage the calendar from another device.
 **Friends** open the share link, choose where they listen (Spotify, Apple Music, YouTube Music,
 YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
 
-- locked tiles show a countdown, and tapping one only says "No peeking!"
-- today's tile glows; missed days can be opened any time
-- opening a tile plays a short reveal, then a song card with a big "Open in <your platform>"
-  button, the other platforms, an optional inline player and the creator's note
+- the calendar reads like a festival lineup: opened days show the artist, locked days say TBA,
+  the last day is the headliner, and the next drop counts down
+- tapping a locked day only says "No peeking!"; today's day is lit and has its own "Open" button;
+  missed days can be opened any time
+- opening a day plays a short announcement (the cover assembles, the artist name decodes), then a
+  song card with a big "Open in <your platform>" button, the other platforms, an optional inline
+  player and the creator's note
 - opened songs are collected in "My Drops", and "Remind me" adds one daily reminder to their
   calendar app
 

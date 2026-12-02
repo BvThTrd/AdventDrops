@@ -196,7 +196,7 @@ export function FriendView({ slug, preview }: Props) {
           <StatusLine tiles={calendar.tiles} opened={opened} now={now} onOpen={openTile} />
         </div>
       </header>
-      <div className="relative mt-10 flex gap-8 border-b border-rule" role="tablist">
+      <div className="relative z-10 mt-10 flex gap-8 border-b border-rule" role="tablist">
         {(['grid', 'drops'] as const).map((value) => (
           <button
             key={value}
@@ -212,13 +212,12 @@ export function FriendView({ slug, preview }: Props) {
           </button>
         ))}
       </div>
-      <div className="relative mt-8">
+      <div className="relative mt-12">
         {tab === 'grid' ? (
           <Lineup
             tiles={ordered}
             dayCount={calendar.day_count}
             startDate={calendar.start_date}
-            slug={calendar.slug}
             opened={opened}
             now={now}
             nextDay={nextDay}

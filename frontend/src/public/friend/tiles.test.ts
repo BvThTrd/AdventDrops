@@ -33,9 +33,11 @@ describe('friend tiles', () => {
     expect(tileOrder(tiles(3), 'x', false).map((tile) => tile.day)).toEqual([1, 2, 3])
   })
 
-  it('makes the last tile the big one', () => {
-    expect(tileSize(24, 24, 'slug')).toBe('big')
-    expect(['wide', 'normal']).toContain(tileSize(3, 24, 'slug'))
+  it('bills the last day as headliner and the three days before it next', () => {
+    expect(tileSize(24, 24)).toBe('big')
+    expect([21, 22, 23].map((day) => tileSize(day, 24))).toEqual(['wide', 'wide', 'wide'])
+    expect(tileSize(20, 24)).toBe('normal')
+    expect(tileSize(4, 5)).toBe('normal')
   })
 
   it('tells today from missed, opened and empty days', () => {
