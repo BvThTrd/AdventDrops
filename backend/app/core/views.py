@@ -104,7 +104,7 @@ def friend_view(
     for day in range(1, calendar.day_count + 1):
         opens_at = unlock_at(calendar.start_date, day, zone)
         if now < opens_at:
-            tiles.append(LockedTile(day=day, unlock_at=opens_at))
+            tiles.append(LockedTile(day=day, unlock_at=opens_at, booked=day in by_day))
             continue
         track = by_day.get(day)
         tiles.append(

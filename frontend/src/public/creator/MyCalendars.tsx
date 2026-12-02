@@ -4,17 +4,20 @@ import { Link, useNavigate } from 'react-router'
 import { api } from '../../shared/api'
 import type { CalendarSummary } from '../../shared/types'
 import { useDocumentTitle } from '../../shared/useDocumentTitle'
+import { InviteForm } from '../components/InviteForm'
 import { errorText } from '../errorText'
+import { forgetInvite, rememberedInvite } from '../inviteMemory'
 import { Layout } from '../Layout'
 import { useSession } from '../session'
 import { creatorApi, formatRange } from './api'
+import { OtherDevice } from './OtherDevice'
 import { StatusMark } from './StatusMark'
 
 export function MyCalendars() {
   const { t, i18n } = useTranslation()
   useDocumentTitle(t('my.title'))
   const navigate = useNavigate()
-  const { session } = useSession()
+  const { session, refresh } = useSession()
   const [calendars, setCalendars] = useState<CalendarSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -31,19 +34,32 @@ export function MyCalendars() {
   }, [session?.active, t])
 
   const forget = async () => {
+    forgetInvite()
     await api('/session/logout', { method: 'POST' })
     navigate('/')
   }
 
   if (session && !session.active) {
+    const remembered = rememberedInvite()
     return (
       <Layout>
         <section className="pt-16 sm:pt-24">
           <h1 className="type-title text-[clamp(2.5rem,9vw,4.5rem)]">{t('my.title')}</h1>
-          <p className="mt-6 max-w-xl text-lg text-body">{t('my.noSession')}</p>
-          <Link to="/" className="btn-primary mt-10">
-            {t('notFound.back')}
-          </Link>
+          {remembered ? (
+            <div className="mt-6 max-w-xl">
+              <p className="text-lg text-body">{t('my.signingBack')}</p>
+              <div className="mt-10">
+                <InviteForm initialCode={remembered} autoSubmit onJoined={refresh} />
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className="mt-6 max-w-xl text-lg text-body">{t('my.noSession')}</p>
+              <Link to="/" className="btn-primary mt-10">
+                {t('notFound.back')}
+              </Link>
+            </>
+          )}
         </section>
       </Layout>
     )
@@ -98,6 +114,7 @@ export function MyCalendars() {
           </li>
         ))}
       </ul>
+      {session?.has_invite && <OtherDevice />}
       <button type="button" onClick={() => void forget()} className="btn-quiet mt-8">
         {t('my.forget')}
       </button>

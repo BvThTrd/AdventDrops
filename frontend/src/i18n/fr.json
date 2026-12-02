@@ -23,7 +23,9 @@
     "allowance_other": "Cette invitation te permet de cr\u00e9er {{count}} calendriers.",
     "create": "Cr\u00e9er un calendrier",
     "myCalendars": "Mes calendriers",
-    "cookieBlocked": "Ton navigateur a refus\u00e9 le cookie de connexion : impossible de continuer depuis cette adresse. Ouvre le site en https://, ou \u00e0 l'adresse http://127.0.0.1 avec un tunnel SSH."
+    "cookieBlocked": "Ton navigateur a refus\u00e9 le cookie de connexion : impossible de continuer depuis cette adresse. Ouvre le site en https://, ou \u00e0 l'adresse http://127.0.0.1 avec un tunnel SSH.",
+    "welcomeBack": "Te revoil\u00e0 !",
+    "manageOnly": "Cette invitation ne permet plus d'en cr\u00e9er, mais tous tes calendriers sont l\u00e0."
   },
   "edit": {
     "title": "Ouverture de ton calendrier",
@@ -97,7 +99,16 @@
     "songs": "{{placed}}/{{total}} chansons",
     "view": "Voir",
     "edit": "Modifier",
-    "forget": "Oublier ce navigateur"
+    "forget": "Oublier ce navigateur",
+    "signingBack": "Ce navigateur a gard\u00e9 ton invitation : on te reconnecte.",
+    "device": {
+      "title": "Ouvrir sur un autre appareil",
+      "qr": "Code QR de ton lien d'invitation",
+      "hint": "Scanne ce code avec ton t\u00e9l\u00e9phone, ou ouvre le lien dans un autre navigateur. Tes calendriers suivent ton invitation, brouillons compris.",
+      "link": "Ton lien d'invitation",
+      "code": "Code :",
+      "private": "Cette invitation n'est qu'\u00e0 toi : qui l'a peut modifier tes calendriers. Garde-la pour toi."
+    }
   },
   "new": {
     "title": "Nouveau calendrier",

@@ -66,8 +66,8 @@ async def seed_invite(settings: Settings, raw_code: str) -> None:
                     prefix=parsed.prefix,
                     code_hmac=codes.lookup_hmac(keys.invite_lookup, parsed.body),
                     code_enc=keys.invite_fernet.encrypt(parsed.display.encode()).decode(),
-                    max_uses=10,
-                    uses_left=10,
+                    max_uses=100,
+                    uses_left=100,
                 )
             )
             await db.commit()

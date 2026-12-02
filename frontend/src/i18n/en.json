@@ -23,7 +23,9 @@
     "allowance_other": "This invite lets you create {{count}} calendars.",
     "create": "Create a calendar",
     "myCalendars": "My calendars",
-    "cookieBlocked": "Your browser refused the sign-in cookie, so you cannot continue from this address. Open the site over https://, or at http://127.0.0.1 through an SSH tunnel."
+    "cookieBlocked": "Your browser refused the sign-in cookie, so you cannot continue from this address. Open the site over https://, or at http://127.0.0.1 through an SSH tunnel.",
+    "welcomeBack": "Welcome back!",
+    "manageOnly": "This invite has no calendar left to create, but all your calendars are here."
   },
   "edit": {
     "title": "Opening your calendar",
@@ -97,7 +99,16 @@
     "songs": "{{placed}}/{{total}} songs",
     "view": "View",
     "edit": "Edit",
-    "forget": "Forget this browser"
+    "forget": "Forget this browser",
+    "signingBack": "This browser kept your invite: signing you back in.",
+    "device": {
+      "title": "Open on another device",
+      "qr": "QR code of your invite link",
+      "hint": "Scan this code with your phone, or open the link in another browser. Your calendars follow your invite, drafts included.",
+      "link": "Your invite link",
+      "code": "Code:",
+      "private": "This invite is yours alone: anyone who has it can edit your calendars. Keep it private."
+    }
   },
   "new": {
     "title": "New calendar",

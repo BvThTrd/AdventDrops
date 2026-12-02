@@ -6,10 +6,10 @@ from typing import Annotated, Any
 
 import segno
 from fastapi import APIRouter, Depends, Query, Response
-from sqlalchemy import delete, select, update
+from sqlalchemy import ColumnElement, delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.creator_sessions import grant_access, has_access, require_creator
+from app.auth.creator_sessions import can_manage, grant_access, require_creator
 from app.auth.edit_links import edit_link, new_edit_token, rotate
 from app.auth.origin import require_same_origin
 from app.config import Settings
@@ -17,10 +17,10 @@ from app.core.shuffle import shuffled_days
 from app.core.slugs import new_slug
 from app.core.unlock import calendar_zone, zone_or_none
 from app.core.views import calendar_out, editor_out, friend_view, share_url, track_out
-from app.deps import Db, ResolverDep, SettingsDep
+from app.deps import Db, KeysDep, ResolverDep, SettingsDep
 from app.errors import AppError
 from app.invites import service as invites
-from app.models import Calendar, CalendarAccess, CreatorSession, Track, utcnow
+from app.models import Calendar, CalendarAccess, CreatorSession, InviteCode, Track, utcnow
 from app.ratings import service as ratings
 from app.resolver.links import search_link
 from app.resolver.parse import UnsupportedUrl, is_amazon_music_url, parse_music_url
@@ -34,6 +34,7 @@ from app.schemas import (
     CalendarRatingsOut,
     EditLinkOut,
     FriendCalendarOut,
+    MyInviteOut,
     OrderIn,
     PublishOut,
     TrackAddIn,
@@ -65,7 +66,7 @@ _calendar_locks: defaultdict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
 
 async def owned_calendar(db: AsyncSession, session: CreatorSession, calendar_id: int) -> Calendar:
     calendar = await db.get(Calendar, calendar_id)
-    if calendar is None or not await has_access(db, session.id, calendar_id):
+    if calendar is None or not await can_manage(db, session, calendar):
         raise AppError(404, "not_found", "Calendar not found.")
     if calendar.status == "disabled":
         raise AppError(403, "disabled", "This calendar was disabled by the site admin.")
@@ -110,13 +111,12 @@ def manual_link(platform: Platform, url: str, country: str) -> dict[str, str]:
 
 @router.get("/my/calendars")
 async def my_calendars(db: Db, settings: SettingsDep, session: Creator) -> list[CalendarOut]:
+    granted = select(CalendarAccess.calendar_id).where(CalendarAccess.session_id == session.id)
+    mine: list[ColumnElement[bool]] = [Calendar.id.in_(granted)]
+    if session.invite_id is not None:
+        mine.append(Calendar.invite_id == session.invite_id)
     calendars = (
-        await db.scalars(
-            select(Calendar)
-            .join(CalendarAccess, CalendarAccess.calendar_id == Calendar.id)
-            .where(CalendarAccess.session_id == session.id)
-            .order_by(Calendar.created_at.desc())
-        )
+        await db.scalars(select(Calendar).where(or_(*mine)).order_by(Calendar.created_at.desc()))
     ).all()
     tracks = (
         await db.scalars(select(Track).where(Track.calendar_id.in_([c.id for c in calendars])))
@@ -125,6 +125,30 @@ async def my_calendars(db: Db, settings: SettingsDep, session: Creator) -> list[
     for track in tracks:
         by_calendar[track.calendar_id].append(track)
     return [calendar_out(settings, c, by_calendar[c.id]) for c in calendars]
+
+
+async def own_invite(db: AsyncSession, session: CreatorSession) -> InviteCode:
+    invite = await db.get(InviteCode, session.invite_id) if session.invite_id else None
+    if invite is None or invite.revoked_at is not None:
+        raise AppError(404, "no_invite", "This browser is not signed in with an invite.")
+    return invite
+
+
+@router.get("/my/invite")
+async def my_invite(db: Db, settings: SettingsDep, keys: KeysDep, session: Creator) -> MyInviteOut:
+    """The signed-in person's own code, to sign in on another device."""
+    code = invites.reveal_code(keys, await own_invite(db, session))
+    return MyInviteOut(code=code, link=invites.invite_link(settings, code))
+
+
+@router.get("/my/invite/qr.svg")
+async def my_invite_qr(db: Db, settings: SettingsDep, keys: KeysDep, session: Creator) -> Response:
+    code = invites.reveal_code(keys, await own_invite(db, session))
+    buffer = io.BytesIO()
+    segno.make(invites.invite_link(settings, code), error="m").save(
+        buffer, kind="svg", scale=8, border=2, dark="#000000", light="#FFFFFF", xmldecl=False
+    )
+    return Response(buffer.getvalue(), media_type="image/svg+xml")
 
 
 @router.post("/calendars", status_code=201)

@@ -31,14 +31,15 @@ async def test_join_with_a_valid_code_opens_a_session(
     _, code = await create_invite(db, keys, uses=3)
     response = await join(client, code.lower().replace("-", " "))
     assert response.status_code == 200
-    assert response.json() == {"active": True, "can_create": True, "uses_left": 3}
+    joined = {"active": True, "can_create": True, "uses_left": 3, "has_invite": True}
+    assert response.json() == joined
     cookie = response.headers["set-cookie"]
     assert cookie.startswith(f"{COOKIE_NAME}=")
     for attribute in ("Secure", "HttpOnly", "SameSite=lax", "Path=/"):
         assert attribute.lower() in cookie.lower()
     assert "domain" not in cookie.lower()
     session = await client.get("/api/session")
-    assert session.json() == {"active": True, "can_create": True, "uses_left": 3}
+    assert session.json() == joined
 
 
 async def test_bad_codes_all_get_the_same_answer(
@@ -216,6 +217,7 @@ async def test_logout_forgets_the_browser(
         "active": False,
         "can_create": False,
         "uses_left": 0,
+        "has_invite": False,
     }
 
 
@@ -249,6 +251,7 @@ async def test_edit_link_exchange_grants_access(
     session = await client.get("/api/session")
     assert session.json()["active"] is True
     assert session.json()["can_create"] is False
+    assert session.json()["has_invite"] is False
     grants = (await db.scalars(select(CalendarAccess))).all()
     assert [grant.calendar_id for grant in grants] == [calendar.id]
 

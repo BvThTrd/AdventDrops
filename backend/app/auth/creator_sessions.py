@@ -11,10 +11,11 @@ from app.auth.audit import user_agent
 from app.auth.client_ip import client_ip
 from app.deps import Db
 from app.errors import AppError
-from app.models import CalendarAccess, CreatorSession, utcnow
+from app.models import Calendar, CalendarAccess, CreatorSession, utcnow
 
 COOKIE_NAME = "__Host-ad_session"
 SESSION_LIFETIME = timedelta(days=60)
+RENEW_WITHIN = timedelta(days=30)
 
 
 def hash_token(token: str) -> str:
@@ -52,6 +53,16 @@ async def create_session(
     return session, token
 
 
+def renew(request: Request, response: Response, session: CreatorSession) -> None:
+    """A session in use never runs out: once it is past its first month it gets 60 more days."""
+    now = utcnow()
+    token = request.cookies.get(COOKIE_NAME)
+    if token and session.expires_at - now < RENEW_WITHIN:
+        session.expires_at = now + SESSION_LIFETIME
+        session.last_seen_at = now
+        set_session_cookie(response, token)
+
+
 def set_session_cookie(response: Response, token: str) -> None:
     response.set_cookie(
         COOKIE_NAME,
@@ -81,6 +92,13 @@ async def grant_access(db: AsyncSession, session_id: int, calendar_id: int) -> N
         .values(session_id=session_id, calendar_id=calendar_id, created_at=utcnow())
         .on_conflict_do_nothing()
     )
+
+
+async def can_manage(db: AsyncSession, session: CreatorSession, calendar: Calendar) -> bool:
+    """An invite belongs to one person: every device signed in with it manages its calendars."""
+    if session.invite_id is not None and calendar.invite_id == session.invite_id:
+        return True
+    return await has_access(db, session.id, calendar.id)
 
 
 async def has_access(db: AsyncSession, session_id: int, calendar_id: int) -> bool:

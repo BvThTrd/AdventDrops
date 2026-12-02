@@ -32,7 +32,7 @@ async def join(
     body: JoinIn, request: Request, response: Response, db: Db, keys: KeysDep
 ) -> SessionOut:
     ip = await guard.check_attempt(db, request, keys, body.pow, "join")
-    invite, reason = await service.find_usable_invite(db, keys, body.code)
+    invite, reason = await service.find_invite_for_join(db, keys, body.code)
     if invite is None:
         await guard.fail_attempt(db, request, ip, "invite_failed", reason)
         raise AppError(400, "invite_invalid", "This code does not work.")
@@ -42,20 +42,26 @@ async def join(
         creator_sessions.set_session_cookie(response, token)
     else:
         session.invite_id = invite.id
-    audit.record(db, request, "invite_ok", f"invite={invite.id}")
+    audit.record(db, request, "invite_ok", f"invite={invite.id} {reason}")
     await db.commit()
-    return SessionOut(active=True, can_create=True, uses_left=invite.uses_left)
+    if reason == "manage_only":
+        return SessionOut(active=True, has_invite=True)
+    return SessionOut(active=True, can_create=True, uses_left=invite.uses_left, has_invite=True)
 
 
 @router.get("/session")
-async def session_info(request: Request, db: Db) -> SessionOut:
+async def session_info(request: Request, response: Response, db: Db) -> SessionOut:
     session = await creator_sessions.load_session(db, request)
     if session is None:
         return SessionOut(active=False)
+    creator_sessions.renew(request, response, session)
+    await db.commit()
     invite = await db.get(InviteCode, session.invite_id) if session.invite_id else None
-    if invite is None or service.status_of(invite, utcnow()) != "active":
+    if invite is None or invite.revoked_at is not None:
         return SessionOut(active=True)
-    return SessionOut(active=True, can_create=True, uses_left=invite.uses_left)
+    if service.status_of(invite, utcnow()) != "active":
+        return SessionOut(active=True, has_invite=True)
+    return SessionOut(active=True, can_create=True, uses_left=invite.uses_left, has_invite=True)
 
 
 @router.post("/session/logout", status_code=204)
