@@ -70,6 +70,9 @@ to a shareable link in minutes.
 - Component library: Magic UI (https://magicui.design) is used only where a component carries the
   product's meaning (opening a day, counting down, revealing); decorative glow components are out.
 - The user wants nothing that reads as generic AI-generated design.
+- Christmas color, asked for by the user (2026-12-01): present but restrained and WCAG AA. Holly red
+  marks today's action, gold the last day (the headliner), pine green the days still to catch up, and
+  the stage light uses the same three hues. Everything else stays black and white.
 
 ## Evidence on Hand
 

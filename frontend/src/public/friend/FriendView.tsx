@@ -35,24 +35,24 @@ function StatusLine({ tiles, opened, now, onOpen }: { tiles: Tile[]; opened: Set
   return (
     <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[0.95rem] font-medium">
       {today && today.state === 'unlocked' && today.track && !opened.has(today.day) ? (
-        <button type="button" className="btn-primary min-h-12 gap-3 pl-5 text-base" onClick={() => onOpen(today)}>
+        <button type="button" className="btn-holly min-h-12 gap-3 pl-5 text-base" onClick={() => onOpen(today)}>
           <span className="live-dot" aria-hidden="true" />
           {t('friend.status.open', { day: today.day })}
         </button>
       ) : (
         today && (
-          <span className="flex items-center gap-2.5 text-ink">
+          <span className="text-halo flex items-center gap-2.5 text-ink">
             <span className="live-dot" aria-hidden="true" />
             {t('friend.status.today', { day: today.day })}
           </span>
         )
       )}
       {next ? (
-        <span className="text-mute">
+        <span className="text-halo text-mute">
           {t('friend.status.nextDrop')} <TickingCountdown unlockAt={next.unlock_at} now={now} />
         </span>
       ) : (
-        <span className="text-mute">{t('friend.status.allOut')}</span>
+        <span className="text-halo text-mute">{t('friend.status.allOut')}</span>
       )}
     </div>
   )

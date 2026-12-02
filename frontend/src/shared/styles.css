@@ -11,9 +11,13 @@
   --color-rule: rgb(255 255 255 / 0.14);
   --color-rule-strong: rgb(255 255 255 / 0.3);
   --color-panel: #0c0d10;
-  --color-beam-blue: #8d99ff;
-  --color-beam-violet: #c38dff;
-  --color-beam-amber: #ffb36b;
+  --color-holly: #c8102e;
+  --color-holly-bright: #d4213d;
+  --color-gold: #f2c14e;
+  --color-pine: #2f9e63;
+  --color-light-red: #ff5a64;
+  --color-light-green: #4fd68c;
+  --color-light-gold: #ffd479;
   --color-alert: #ff8170;
   --color-caution: #ffd27f;
   --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
@@ -88,6 +92,19 @@
   paint-order: stroke fill;
 }
 
+@utility type-outline-gold {
+  color: var(--color-black);
+  -webkit-text-stroke: 3px var(--color-gold);
+  paint-order: stroke fill;
+}
+
+/* Keeps text contrast where a stage light passes behind it. */
+@utility text-halo {
+  text-shadow:
+    0 0 2px rgb(0 0 0 / 0.9),
+    0 0 14px rgb(0 0 0 / 0.85);
+}
+
 @utility type-meta {
   font-size: 0.75rem;
   font-weight: 560;
@@ -103,6 +120,10 @@
 
 @utility btn-primary {
   @apply btn bg-white text-black hover:bg-white/85 active:scale-[0.98];
+}
+
+@utility btn-holly {
+  @apply btn bg-holly text-white hover:bg-holly-bright active:scale-[0.98];
 }
 
 @utility btn-ghost {
@@ -122,34 +143,22 @@
 }
 
 @layer components {
-  /* A narrow stage beam that comes down onto today's slot. */
+  /* A short stage beam that lands on today's slot, behind the lettering. */
   .spotlight {
     position: absolute;
+    z-index: -1;
     left: 50%;
-    bottom: 82%;
-    width: 2px;
-    height: var(--beam-length, min(42vh, 22rem));
+    bottom: 70%;
+    width: 22px;
+    height: var(--beam-length, 6.5rem);
     translate: -50% 0;
     transform-origin: bottom center;
     pointer-events: none;
-    mix-blend-mode: screen;
-    background: linear-gradient(
-      to top,
-      var(--color-beam-amber),
-      var(--color-beam-violet) 40%,
-      var(--color-beam-blue) 72%,
-      transparent
-    );
+    background:
+      linear-gradient(to top, var(--color-light-gold), var(--color-light-red) 65%, transparent) center / 2px 100% no-repeat,
+      linear-gradient(to right, transparent, rgb(255 212 121 / 0.3), transparent);
+    mask-image: linear-gradient(to top, black 30%, transparent);
     animation: beam-sway 7s ease-in-out infinite alternate;
-  }
-
-  .spotlight::before {
-    content: "";
-    position: absolute;
-    inset: 0 -10px;
-    background: inherit;
-    filter: blur(11px);
-    opacity: 0.6;
   }
 
   .live-dot {
@@ -173,10 +182,10 @@
 
 @keyframes beam-sway {
   from {
-    rotate: -7deg;
+    rotate: -5deg;
   }
   to {
-    rotate: 7deg;
+    rotate: 5deg;
   }
 }
 

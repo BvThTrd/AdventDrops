@@ -24,7 +24,7 @@ export function IntroCard({ calendar, platform, onPlatform, onStart }: Props) {
         >
           <PosterTitle calendar={calendar} />
           {calendar.message && (
-            <p className="mt-8 max-w-[36rem] text-lg leading-relaxed whitespace-pre-line text-body">{calendar.message}</p>
+            <p className="text-halo mt-8 max-w-[36rem] text-lg leading-relaxed whitespace-pre-line text-body">{calendar.message}</p>
           )}
         </motion.div>
         <motion.div

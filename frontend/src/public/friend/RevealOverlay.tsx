@@ -19,7 +19,7 @@ type Props = {
   onClose: () => void
 }
 
-const SNOWFALL = ['#ffffff', '#e9ecff', '#c9d0ff']
+const SNOWFALL = ['#ffffff', '#ffffff', '#f2c14e']
 
 function snowBurst() {
   for (const x of [0.2, 0.5, 0.8]) {
@@ -87,7 +87,7 @@ export function RevealOverlay({ track, day, date, finale, fromName, platform, an
                 duration={1100}
                 delay={250}
               />
-              <p className="type-meta mt-5">{finale ? t('friend.bigDrop') : t('friend.dayLabel', { day })}</p>
+              <p className={`type-meta mt-5 ${finale ? 'text-gold' : ''}`}>{finale ? t('friend.bigDrop') : t('friend.dayLabel', { day })}</p>
             </motion.div>
           ) : (
             <motion.div

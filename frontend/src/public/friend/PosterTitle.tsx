@@ -7,7 +7,7 @@ export function PosterTitle({ calendar }: { calendar: Pick<FriendCalendar, 'titl
   return (
     <>
       <h1 className="type-title text-[clamp(2.75rem,11.5vw,6rem)] break-words">{calendar.title}</h1>
-      <p className="mt-5 flex flex-wrap gap-x-3 gap-y-1 text-lg text-body">
+      <p className="text-halo mt-5 flex flex-wrap gap-x-3 gap-y-1 text-lg text-body">
         <span>{t('friend.presentedBy', { name: calendar.from_name })}</span>
         <span className="text-faint" aria-hidden="true">
           /

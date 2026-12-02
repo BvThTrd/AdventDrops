@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useMemo, type CSSProperties } from 'react'
 import { seededRandom } from '../random'
 
-const BEAMS = ['var(--color-beam-blue)', 'var(--color-beam-violet)', 'var(--color-beam-amber)'] as const
+const BEAMS = ['var(--color-light-red)', 'var(--color-light-green)', 'var(--color-light-gold)'] as const
 
 type Props = {
   seed?: string
@@ -28,7 +28,7 @@ export function LightRays({ seed = 'stage', count = 7, speed = 14, length = '78v
         swing: 0.8 + random() * 1.8,
         delay: random() * speed,
         duration,
-        intensity: 0.5 + random() * 0.4,
+        intensity: 0.4 + random() * 0.35,
         color: BEAMS[index % BEAMS.length] ?? BEAMS[0],
       }
     })

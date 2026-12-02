@@ -27,12 +27,23 @@ const NAME_SIZES: Record<Size, string> = {
 const NAME_STYLES: Record<TileStatus, string> = {
   opened: 'text-ink',
   today: 'text-ink',
-  missed: 'type-outline underline decoration-white decoration-2 underline-offset-[0.14em]',
+  missed: 'type-outline underline decoration-pine decoration-[3px] underline-offset-[0.14em]',
   locked: 'type-outline',
   empty: 'type-outline opacity-45',
 }
 
+const HEADLINER_STYLES: Record<TileStatus, string> = {
+  opened: 'text-gold',
+  today: 'text-gold',
+  missed: 'type-outline-gold underline decoration-pine decoration-[3px] underline-offset-[0.1em]',
+  locked: 'type-outline-gold',
+  empty: 'type-outline-gold opacity-45',
+}
+
 const HEADLINER_MAX_PX = 224
+const NARROWEST = 76
+const WIDEST = 125
+const MAX_TRACKING_EM = 0.35
 
 function nameFor(tile: Tile, status: TileStatus, t: (key: string) => string): string {
   if (status === 'opened' && tile.state === 'unlocked' && tile.track) return tile.track.artist
@@ -56,9 +67,27 @@ function useFitToRow(text: string, enabled: boolean) {
       const available = rowNode.clientWidth - 32
       if (available <= 0 || available === lastWidth) return
       lastWidth = available
+      nameNode.style.fontStretch = `${NARROWEST}%`
+      nameNode.style.letterSpacing = ''
       nameNode.style.fontSize = '100px'
       const natural = nameNode.scrollWidth
-      if (natural > 0) nameNode.style.fontSize = `${Math.min(HEADLINER_MAX_PX, (100 * available) / natural)}px`
+      if (natural <= 0) return
+      const size = Math.min(HEADLINER_MAX_PX, (100 * available) / natural)
+      nameNode.style.fontSize = `${size}px`
+      if (size < HEADLINER_MAX_PX) return
+      // Capped in height, a short name still fills its row: wider letters first, then tracking.
+      let low = NARROWEST
+      let high = WIDEST
+      for (let step = 0; step < 7; step++) {
+        const middle = (low + high) / 2
+        nameNode.style.fontStretch = `${middle}%`
+        if (nameNode.scrollWidth <= available) low = middle
+        else high = middle
+      }
+      nameNode.style.fontStretch = `${low}%`
+      const gaps = Math.max(1, text.length)
+      const tracking = Math.min(MAX_TRACKING_EM * size, Math.max(0, (available - nameNode.scrollWidth) / gaps))
+      nameNode.style.letterSpacing = `${tracking}px`
     }
     fit()
     const observer = new ResizeObserver(fit)
@@ -73,7 +102,8 @@ function useFitToRow(text: string, enabled: boolean) {
   return { row, name }
 }
 
-function Slot({ tile, status, size, isNext, now, onOpen, nameRef }: { tile: Tile; status: TileStatus; size: Size; isNext: boolean; now: number; onOpen: (tile: Tile) => void; nameRef?: Ref<HTMLSpanElement> }) {
+function Slot({ tile, status, size, isNext, now, onOpen, nameRef, label }: { tile: Tile; status: TileStatus; size: Size; isNext: boolean; now: number; onOpen: (tile: Tile) => void; nameRef?: Ref<HTMLSpanElement>; label?: string }) {
+  const styles = size === 'big' ? HEADLINER_STYLES : NAME_STYLES
   const { t } = useTranslation()
   const controls = useAnimationControls()
   const [peeking, setPeeking] = useState(false)
@@ -101,11 +131,11 @@ function Slot({ tile, status, size, isNext, now, onOpen, nameRef }: { tile: Tile
       </span>
       <span
         ref={nameRef}
-        className={`type-poster relative min-w-0 transition-opacity duration-200 group-hover:opacity-75 ${NAME_SIZES[size]} ${NAME_STYLES[status]} ${
+        className={`type-poster relative min-w-0 transition-opacity duration-200 group-hover:opacity-75 ${NAME_SIZES[size]} ${styles[status]} ${
           size === 'big' ? 'whitespace-nowrap' : 'break-words'
         }`}
       >
-        {nameFor(tile, status, t)}
+        {label ?? nameFor(tile, status, t)}
         {status === 'today' && <span className="spotlight" aria-hidden="true" />}
       </span>
       {isNext && size !== 'big' && (
@@ -132,10 +162,11 @@ function Slot({ tile, status, size, isNext, now, onOpen, nameRef }: { tile: Tile
 
 function Headliner({ tile, status, isNext, now, startDate, onOpen }: { tile: Tile; status: TileStatus; isNext: boolean; now: number; startDate: string; onOpen: (tile: Tile) => void }) {
   const { t, i18n } = useTranslation()
-  const { row, name } = useFitToRow(nameFor(tile, status, t), true)
+  const label = status === 'locked' || status === 'empty' ? t('friend.bigDrop') : nameFor(tile, status, t)
+  const { row, name } = useFitToRow(label, true)
   return (
     <li ref={row} className="mb-3 w-full border-b border-rule pb-5">
-      <Slot tile={tile} status={status} size="big" isNext={isNext} now={now} onOpen={onOpen} nameRef={name} />
+      <Slot tile={tile} status={status} size="big" isNext={isNext} now={now} onOpen={onOpen} nameRef={name} label={label} />
       <p className="mt-2 flex flex-wrap gap-x-3 pl-6 text-base font-medium text-mute tabular-nums sm:text-lg">
         <span>{formatDay(addDays(startDate, tile.day - 1), i18n.language)}</span>
         {isNext && (

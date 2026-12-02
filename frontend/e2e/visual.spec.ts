@@ -16,6 +16,7 @@ function montrealDate(daysAgo: number): string {
 }
 
 async function shot(page: Page, name: string, project: string, fullPage = false) {
+  await page.mouse.move(1, 1)
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(700)
   await page.screenshot({ path: `${directory}/${name}-${project}.png`, fullPage })
@@ -36,7 +37,7 @@ test('creator screens', async ({ page }, testInfo) => {
   await shot(page, '02-joined', project)
 
   await page.getByRole('link', { name: 'Create a calendar' }).click()
-  await shot(page, '03-new-calendar', project, true)
+  await shot(page, '03-new-calendar', project)
   await page.getByLabel('Title').fill('Noel chez Kiki')
   await page.getByLabel('From').fill('Kiki')
   await page.getByLabel('Number of days').fill('12')
@@ -44,6 +45,8 @@ test('creator screens', async ({ page }, testInfo) => {
   await page.getByLabel('Add songs').fill(links.slice(0, 7).join('\n'))
   await page.getByRole('button', { name: 'Add songs' }).click()
   await expect(page.getByText('7/12 songs')).toBeVisible({ timeout: 120_000 })
+  await page.reload()
+  await expect(page.getByText('7/12 songs')).toBeVisible()
   await page.getByRole('button', { name: /Test Artist|Mariah Carey/ }).first().click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await shot(page, '05-track-editor', project)

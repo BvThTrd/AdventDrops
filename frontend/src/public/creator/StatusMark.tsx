@@ -3,7 +3,7 @@ import type { CalendarSummary } from '../../shared/types'
 
 const DOTS: Record<CalendarSummary['status'], string> = {
   draft: 'border border-white/50',
-  published: 'bg-white',
+  published: 'bg-pine',
   disabled: 'bg-alert',
 }
 

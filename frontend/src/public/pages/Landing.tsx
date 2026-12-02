@@ -24,7 +24,7 @@ export function Landing() {
           >
             {t('app.name')}
           </motion.h1>
-          <p className="mt-6 max-w-[26rem] text-[clamp(1.3rem,4.6vw,1.75rem)] leading-tight font-medium tracking-[-0.02em] text-ink">
+          <p className="text-halo mt-6 max-w-[26rem] text-[clamp(1.3rem,4.6vw,1.75rem)] leading-tight font-medium tracking-[-0.02em] text-ink">
             {t('app.tagline')}
           </p>
           <ol className="mt-12 flex flex-wrap items-start gap-x-5 gap-y-1 border-t border-rule pt-5" aria-hidden="true">
