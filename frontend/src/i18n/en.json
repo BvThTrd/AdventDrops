@@ -193,7 +193,6 @@
     "newEditLink": "Lost your edit link? Create a new one (the old one stops working)."
   },
   "friend": {
-    "from": "From {{name}}",
     "start": "Open the calendar",
     "whereListen": "Where do you listen to music?",
     "dayLabel": "Day {{day}}",
@@ -205,8 +204,8 @@
     "inDays": "in {{days}}d {{hours}}h",
     "inHours": "in {{hours}}h {{minutes}}m",
     "inMinutes": "in {{minutes}} min",
-    "openNow": "Open me!",
-    "catchUp": "Open now",
+    "openNow": "Out now",
+    "catchUp": "Catch up",
     "comingSoon": "Coming soon",
     "noPeeking": "No peeking!",
     "tile": {
@@ -241,6 +240,36 @@
       "details": "Details (optional)",
       "send": "Send the report",
       "thanks": "Thank you. The site admin will look at it."
+    },
+    "tba": "TBA",
+    "presentedBy": "Presented by {{name}}",
+    "listenOn": "You listen on {{platform}}.",
+    "status": {
+      "today": "Day {{day}} is out",
+      "nextDrop": "Next drop in",
+      "allOut": "Every day is out.",
+      "open": "Open day {{day}}"
+    },
+    "units": {
+      "d": "d",
+      "h": "h",
+      "m": "m"
+    }
+  },
+  "landing": {
+    "steps": {
+      "paste": {
+        "title": "Paste songs from anywhere",
+        "body": "Links from Spotify, Apple Music, YouTube, Deezer, SoundCloud or TIDAL. Each song is found on the other platforms too."
+      },
+      "share": {
+        "title": "Share one link",
+        "body": "Friends choose where they listen. Every day stays sealed until midnight where they live."
+      },
+      "drop": {
+        "title": "One drop a day",
+        "body": "They open today's song, catch up on the days they missed and keep every song in My Drops."
+      }
     }
   }
 }

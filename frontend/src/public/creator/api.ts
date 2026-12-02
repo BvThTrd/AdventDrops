@@ -63,3 +63,14 @@ export function formatDay(isoDate: string, language: string): string {
     new Date(Date.UTC(year ?? 2000, (month ?? 1) - 1, day ?? 1)),
   )
 }
+
+export function formatRange(startDate: string, dayCount: number, language: string): string {
+  const toDate = (isoDate: string) => {
+    const [year, month, day] = isoDate.split('-').map(Number)
+    return new Date(Date.UTC(year ?? 2000, (month ?? 1) - 1, day ?? 1))
+  }
+  const format = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  const first = toDate(startDate)
+  if (dayCount <= 1) return format.format(first)
+  return format.formatRange(first, toDate(addDays(startDate, dayCount - 1)))
+}

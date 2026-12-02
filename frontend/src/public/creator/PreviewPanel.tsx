@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { CalendarDetail, FriendCalendar } from '../../shared/types'
-import { LockIcon, MusicIcon } from '../../shared/ui/icons'
 import { errorText } from '../errorText'
 import { addDays, browserTimezone, creatorApi, formatDay } from './api'
 
@@ -30,42 +29,40 @@ export function PreviewPanel({ calendar }: { calendar: CalendarDetail }) {
   }, [asOf, calendar.id, calendar.tracks, t])
 
   return (
-    <section className="glass rounded-3xl p-5">
-      <h2 className="font-display font-semibold">{t('studio.preview.title')}</h2>
+    <section>
+      <h2 className="text-xl font-semibold tracking-[-0.02em]">{t('studio.preview.title')}</h2>
       <label className="mt-3 block text-sm text-mute">
         {t('studio.preview.pretend', { date: formatDay(asOf, i18n.language) })}
         <input
           type="range"
-          className="mt-2 w-full accent-gold"
+          className="mt-3 w-full"
           min={0}
           max={calendar.day_count}
           value={step}
           onChange={(event) => setStep(Number(event.target.value))}
         />
       </label>
-      {error && <p className="mt-2 text-sm text-neon">{error}</p>}
-      <ol className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6">
-        {view?.tiles.map((tile) => (
-          <li
-            key={tile.day}
-            className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-xl border text-xs ${
-              tile.state === 'locked' ? 'border-white/10 bg-white/[0.04] text-mute' : 'border-gold/40 bg-night-700'
-            }`}
-            title={tile.state === 'unlocked' && tile.track ? `${tile.track.artist} - ${tile.track.title}` : undefined}
-          >
-            {tile.state === 'unlocked' && tile.track?.artwork_url ? (
-              <img src={tile.track.artwork_url} alt="" className="absolute inset-0 size-full object-cover opacity-80" />
-            ) : tile.state === 'locked' ? (
-              <LockIcon size={14} />
-            ) : (
-              <MusicIcon size={14} className="text-gold" />
-            )}
-            <span className="absolute left-1 top-1 rounded bg-night-950/70 px-1 font-display text-[10px] text-ink">{tile.day}</span>
-          </li>
-        ))}
+      {error && <p className="mt-2 text-sm text-alert">{error}</p>}
+      <ol className="mt-5 flex flex-wrap items-start gap-x-3.5 gap-y-2 border-t border-rule pt-4">
+        {view?.tiles.map((tile) => {
+          const track = tile.state === 'unlocked' ? tile.track : null
+          return (
+            <li key={tile.day} className="flex max-w-full items-start gap-0.5">
+              <span className="mt-0.5 text-[0.6rem] font-semibold text-mute tabular-nums">{String(tile.day).padStart(2, '0')}</span>
+              <span
+                className={`type-poster min-w-0 truncate ${tile.day === calendar.day_count ? 'text-3xl' : 'text-lg'} ${
+                  tile.state === 'locked' ? 'text-faint' : track ? 'text-ink' : 'text-faint opacity-60'
+                }`}
+                title={track ? `${track.artist} - ${track.title}` : undefined}
+              >
+                {tile.state === 'locked' ? t('friend.tba') : track ? track.artist : t('friend.comingSoon')}
+              </span>
+            </li>
+          )
+        })}
       </ol>
-      <p className="mt-3 text-xs text-mute">{t('studio.preview.hint')}</p>
-      <Link to={`/studio/${calendar.id}/preview?as_of=${asOf}`} className="btn-ghost mt-3 w-full">
+      <p className="mt-4 text-xs text-faint">{t('studio.preview.hint')}</p>
+      <Link to={`/studio/${calendar.id}/preview?as_of=${asOf}`} className="btn-ghost mt-4 w-full">
         {t('studio.preview.full')}
       </Link>
     </section>

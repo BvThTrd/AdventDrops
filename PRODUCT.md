@@ -1,0 +1,94 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+- **Friends (recipients).** They receive a share link in a message, almost always on a phone. They
+  come back once a day for up to 31 days (usually December 1 to 24) to open that day's song, often
+  late at night when the tile unlocks or in the morning. They pick the platform they listen on
+  (Spotify, Apple Music, YouTube Music, YouTube, Deezer, SoundCloud, TIDAL, Amazon Music) and leave
+  for that app. Many never had an account anywhere on the site and never will.
+- **Creators.** People who received an invite code from the site admin. They build a calendar for a
+  partner, a friend, a family or a group: paste song links, order the days, write a note per song,
+  preview what friends will see, publish, then share one link. Desktop or phone, a few sessions per
+  season, plus later edits through a private edit link.
+- **The admin.** Runs the self-hosted instance and hands out invite codes. The admin panel is in
+  progress and is not part of the current design scope.
+
+Both friends and creators are first-class: the redesign gives the daily ritual and the building
+craft the same level of care (confirmed by the user, 2026-12-01).
+
+## Product Purpose
+
+Musical advent calendars. One song a day, unlocked at midnight where the friend lives, with the
+creator's personal note. Success: friends come back every day, the reveal feels like a small event,
+and the song opens on their own platform in one tap. For creators: a calendar goes from pasted links
+to a shareable link in minutes.
+
+## Positioning
+
+- Invite only and self-hosted: one Python process and one SQLite file, no third-party account.
+- No API keys: a pasted link from any big platform is matched to the same song everywhere else.
+- Locked means locked: the server never sends a locked song to the browser, so nobody can peek.
+- One link, every platform: each friend listens where they already listen.
+
+## Operating Context
+
+- A December ritual (or any dates the creator picks, 1 to 31 days), opened from chat apps on phones.
+- Unlock at local midnight per friend time zone, or at a fixed time zone chosen by the creator.
+- English and French, picked from the browser language, switchable in the header.
+- Friends can catch up on missed days; opened songs collect in "My Drops"; "Remind me" adds a daily
+  reminder through an .ics file.
+- Creators paste links one per line, drag songs between days (pointer and keyboard), shuffle with
+  pinned songs kept in place, preview any date with a slider, publish, share with a QR code.
+
+## Capabilities and Constraints
+
+- Stack: React 19, React Router 8, Tailwind CSS 4, Motion 14, dnd-kit, i18next, Vite 8. Served by the
+  FastAPI backend as static files.
+- Strict Content-Security-Policy: no inline scripts, no inline style attributes in HTML, styles and
+  fonts from the site itself only, images only from the site and the music platforms' cover hosts,
+  iframes only from the platforms' embed players. No external fonts, scripts or trackers.
+- The public bundle and the admin bundle must stay separate (a build check enforces it).
+- Every file in the repository is ASCII only; translations store accents as JSON escapes.
+- Browser tests find elements by role and accessible name (for example "Day 3, ready to open"),
+  so those names are part of the contract.
+- Undecided: the admin console design (feature not built yet).
+
+## Brand Commitments
+
+- Name: Advent Drops.
+- Voice: short, warm, a little playful ("You're in!", "No peeking!", "Open me!"), never salesy.
+- Visual references pinned by the user (2026-12-01), taken from https://ovo-snowie.webflow.io/features:
+  pure black ground with large, tight white headlines; falling snow and chromatic light streaks;
+  a hairline grid layout (1px dividers, generous air). Not taken: mockups composited over photos.
+- Component library: Magic UI (https://magicui.design) is used only where a component carries the
+  product's meaning (opening a day, counting down, revealing); decorative glow components are out.
+- The user wants nothing that reads as generic AI-generated design.
+
+## Evidence on Hand
+
+- Real song covers, titles and artists come from the music platforms at runtime.
+- No testimonials, user counts, logos, press or pricing exist. None may be invented.
+
+## Product Principles
+
+1. The day is the unit: one tile, one song, one moment. Everything else supports that moment.
+2. Never spoil: a locked day looks and behaves locked, and the reveal is earned.
+3. Meet people where they listen: the platform the friend chose is always the first action.
+4. Building is a craft: creators see exactly what friends will see before they share.
+5. Private by default: no accounts, no tracking, links that can be rotated.
+
+## Accessibility & Inclusion
+
+- WCAG 2.2 AA contrast and focus visibility; every action works with a keyboard, including moving
+  songs between days.
+- prefers-reduced-motion turns off snow, streaks and the reveal sequence; content never depends on
+  animation.
+- Touch targets of at least 44px on phones; screen-reader labels on every tile state.
+- English and French text must both fit; French runs about 20 percent longer.

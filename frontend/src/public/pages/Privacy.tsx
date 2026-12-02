@@ -8,13 +8,15 @@ export function Privacy() {
 
   return (
     <Layout>
-      <article className="glass mt-6 rounded-3xl p-6 sm:p-8">
-        <h1 className="font-display text-2xl font-bold">{t('privacy.title')}</h1>
-        {PARAGRAPHS.map((key) => (
-          <p key={key} className="mt-4 leading-relaxed text-ink/85">
-            {t(`privacy.${key}`)}
-          </p>
-        ))}
+      <article className="pt-12 sm:pt-20">
+        <h1 className="type-title text-[clamp(2.75rem,10vw,5rem)]">{t('privacy.title')}</h1>
+        <div className="mt-10 max-w-[38rem] border-t border-rule">
+          {PARAGRAPHS.map((key) => (
+            <p key={key} className="border-b border-rule py-5 text-[1.05rem] leading-relaxed text-body">
+              {t(`privacy.${key}`)}
+            </p>
+          ))}
+        </div>
       </article>
     </Layout>
   )

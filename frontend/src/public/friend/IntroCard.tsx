@@ -1,8 +1,8 @@
 import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
-import { EqualizerTree } from '../../shared/fx/EqualizerTree'
 import type { FriendCalendar, PlatformKey } from '../../shared/types'
 import { PlatformPicker } from './PlatformPicker'
+import { PosterTitle } from './PosterTitle'
 
 type Props = {
   calendar: FriendCalendar
@@ -14,23 +14,31 @@ type Props = {
 export function IntroCard({ calendar, platform, onPlatform, onStart }: Props) {
   const { t } = useTranslation()
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="glass mx-auto mt-4 max-w-md rounded-3xl p-6 text-center sm:p-8"
-    >
-      <div className="scale-75">
-        <EqualizerTree />
+    <section className="relative pt-6 sm:pt-12">
+      <div className="relative grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-0">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="lg:pr-12"
+        >
+          <PosterTitle calendar={calendar} />
+          {calendar.message && (
+            <p className="mt-8 max-w-[36rem] text-lg leading-relaxed whitespace-pre-line text-body">{calendar.message}</p>
+          )}
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+          className="border-t border-rule pt-8 lg:border-t-0 lg:border-l lg:pt-2 lg:pl-12"
+        >
+          <PlatformPicker value={platform} onChange={onPlatform} />
+          <button type="button" className="btn-primary mt-8 min-h-13 w-full text-base" onClick={onStart}>
+            {t('friend.start')}
+          </button>
+        </motion.div>
       </div>
-      <p className="text-sm uppercase tracking-widest text-mute">{t('friend.from', { name: calendar.from_name })}</p>
-      <h1 className="mt-2 font-display text-3xl font-bold">{calendar.title}</h1>
-      {calendar.message && <p className="mt-4 whitespace-pre-line text-ink/85">{calendar.message}</p>}
-      <div className="mt-6 text-left">
-        <PlatformPicker value={platform} onChange={onPlatform} />
-      </div>
-      <button type="button" className="btn-primary mt-6 w-full" onClick={onStart}>
-        {t('friend.start')}
-      </button>
-    </motion.section>
+    </section>
   )
 }

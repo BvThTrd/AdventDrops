@@ -1,5 +1,4 @@
-import '@fontsource-variable/inter'
-import '@fontsource-variable/unbounded'
+import '@fontsource-variable/mona-sans/wdth.css'
 import '../shared/styles.css'
 import '../shared/i18n'
 import { StrictMode } from 'react'

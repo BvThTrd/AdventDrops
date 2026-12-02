@@ -8,6 +8,13 @@ import { splitLinks } from './board'
 type Item = { url: string; status: 'waiting' | 'working' | 'done' | 'failed'; detail?: string }
 const PARALLEL_LOOKUPS = 2
 
+const STATUS_COLOR: Record<Item['status'], string> = {
+  waiting: 'text-faint',
+  working: 'text-mute',
+  done: 'text-ink',
+  failed: 'text-alert',
+}
+
 export function PasteBox({ calendarId, onAdded }: { calendarId: number; onAdded: (track: Track) => void }) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
@@ -42,14 +49,14 @@ export function PasteBox({ calendarId, onAdded }: { calendarId: number; onAdded:
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="glass rounded-3xl p-5">
-      <label htmlFor="paste-links" className="font-display font-semibold">
+    <form onSubmit={(event) => void submit(event)}>
+      <label htmlFor="paste-links" className="text-xl font-semibold tracking-[-0.02em] text-ink">
         {t('studio.paste.title')}
       </label>
-      <p className="mt-1 text-sm text-mute">{t('studio.paste.hint')}</p>
+      <p className="mt-1.5 text-sm text-mute">{t('studio.paste.hint')}</p>
       <textarea
         id="paste-links"
-        className="field mt-3 min-h-24 font-mono text-xs"
+        className="field mt-4 min-h-28 leading-relaxed sm:text-[0.85rem]"
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder="https://open.spotify.com/track/..."
@@ -59,17 +66,11 @@ export function PasteBox({ calendarId, onAdded }: { calendarId: number; onAdded:
         {busy ? t('studio.paste.working') : t('studio.paste.submit')}
       </button>
       {items.length > 0 && (
-        <ul className="mt-4 space-y-1 text-sm" aria-live="polite">
+        <ul className="mt-5 border-t border-rule text-sm" aria-live="polite">
           {items.map((item) => (
-            <li key={item.url} className="flex gap-2">
-              <span
-                className={
-                  item.status === 'done' ? 'text-mint' : item.status === 'failed' ? 'text-neon' : 'text-mute'
-                }
-              >
-                {t(`studio.paste.status.${item.status}`)}
-              </span>
-              <span className="min-w-0 truncate text-ink/80">{item.detail ?? item.url}</span>
+            <li key={item.url} className="flex gap-3 border-b border-rule py-2">
+              <span className={`w-16 shrink-0 font-semibold ${STATUS_COLOR[item.status]}`}>{t(`studio.paste.status.${item.status}`)}</span>
+              <span className="min-w-0 truncate text-body">{item.detail ?? item.url}</span>
             </li>
           ))}
         </ul>

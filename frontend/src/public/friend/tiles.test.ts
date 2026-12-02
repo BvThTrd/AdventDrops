@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { PublicTrack, Tile } from '../../shared/types'
-import { bestEmbed, countdown, nextUnlock, seededRandom, tileOrder, tileSize, tileStatus } from './tiles'
+import { seededRandom } from '../../shared/random'
+import { bestEmbed, countdown, nextUnlock, tileOrder, tileSize, tileStatus } from './tiles'
 
 const TRACK: PublicTrack = {
   title: 'Song',

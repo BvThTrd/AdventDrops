@@ -18,9 +18,9 @@ export function platformLabel(key: string): string {
 }
 
 export const BADGE_STYLES: Record<Badge, string> = {
-  exact: 'bg-mint/15 text-mint border-mint/30',
-  matched: 'bg-gold/15 text-gold border-gold/30',
-  search: 'bg-white/5 text-mute border-white/10',
+  exact: 'border-white/60 text-ink',
+  matched: 'border-white/30 text-body',
+  search: 'border-dashed border-white/30 text-mute',
 }
 
 export const DOT = String.fromCharCode(0xb7)
