@@ -12,9 +12,11 @@ export function Join() {
   }, [])
 
   return (
-    <Layout>
-      <div className="pt-8">
-        <InviteForm initialCode={initialCode} autoSubmit={initialCode.length > 0} />
+    <Layout stage="join">
+      <div className="relative pt-12 sm:pt-20">
+        <div className="relative max-w-xl">
+          <InviteForm initialCode={initialCode} autoSubmit={initialCode.length > 0} />
+        </div>
       </div>
     </Layout>
   )

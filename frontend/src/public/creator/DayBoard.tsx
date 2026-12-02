@@ -10,9 +10,9 @@ import {
 } from '@dnd-kit/core'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DOT, PLATFORMS } from '../../shared/platforms'
+import { PLATFORMS } from '../../shared/platforms'
 import type { Track } from '../../shared/types'
-import { GripIcon, MusicIcon, PinIcon } from '../../shared/ui/icons'
+import { GripIcon, PinIcon } from '../../shared/ui/icons'
 import { addDays, formatDay } from './api'
 import { TRAY } from './board'
 
@@ -25,48 +25,56 @@ type Props = {
   onOpen: (track: Track) => void
 }
 
+const LINK_MARKS = {
+  exact: 'h-0.5 bg-white',
+  matched: 'h-px bg-white/70',
+  search: 'h-px border-t border-dashed border-white/40',
+  none: 'h-px bg-white/12',
+} as const
+
 function Cover({ track }: { track: Track }) {
   return track.artwork_url ? (
-    <img src={track.artwork_url} alt="" className="size-11 shrink-0 rounded-lg object-cover" loading="lazy" />
+    <img src={track.artwork_url} alt="" className="size-12 shrink-0 rounded-[3px] object-cover" loading="lazy" />
   ) : (
-    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-white/5 text-mute">
-      <MusicIcon />
-    </span>
+    <span className="size-12 shrink-0 rounded-[3px] border border-rule" aria-hidden="true" />
   )
 }
 
 function TrackChip({ track, onOpen }: { track: Track; onOpen: (track: Track) => void }) {
   const { t } = useTranslation()
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: `track-${track.id}` })
-  const found = PLATFORMS.filter((platform) => track.links[platform.key]?.badge !== 'search' && track.links[platform.key])
+  const found = PLATFORMS.filter((platform) => track.links[platform.key] && track.links[platform.key]?.badge !== 'search')
   return (
     <div
       ref={setNodeRef}
       style={transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined}
-      className={`relative flex items-center gap-2 rounded-xl bg-night-700/80 p-2 ${isDragging ? 'z-20 shadow-2xl ring-2 ring-gold' : ''}`}
+      className={`relative flex items-center gap-1 rounded-lg ${isDragging ? 'z-20 bg-panel shadow-[0_18px_40px_-12px_rgb(0_0_0/0.9)] outline outline-white/70' : ''}`}
     >
       <button
         type="button"
-        className="cursor-grab touch-none rounded p-1 text-mute hover:text-ink"
+        className="flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-faint transition hover:text-ink"
         aria-label={t('studio.board.drag', { title: track.title })}
         {...listeners}
         {...attributes}
       >
         <GripIcon size={16} />
       </button>
-      <button type="button" onClick={() => onOpen(track)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+      <button type="button" onClick={() => onOpen(track)} className="group flex min-w-0 flex-1 items-center gap-3 py-1 pr-2 text-left">
         <Cover track={track} />
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold">{track.title}</span>
-          <span className="block truncate text-xs text-mute">{track.artist}</span>
-          <span className="mt-1 flex gap-1" aria-label={t('studio.board.found', { count: found.length })}>
-            {found.map((platform) => (
-              <span key={platform.key} className="size-1.5 rounded-full" style={{ backgroundColor: platform.color }} title={platform.label} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-semibold tracking-[-0.01em] text-ink group-hover:underline group-hover:decoration-white/40 group-hover:underline-offset-4">
+            {track.title}
+          </span>
+          <span className="block truncate text-sm text-mute">{track.artist}</span>
+          <span className="sr-only">{t('studio.board.found', { count: found.length })}</span>
+          <span className="mt-1.5 flex items-center gap-1" aria-hidden="true" title={t('studio.board.found', { count: found.length })}>
+            {PLATFORMS.map((platform) => (
+              <span key={platform.key} className={`w-3 ${LINK_MARKS[track.links[platform.key]?.badge ?? 'none']}`} />
             ))}
           </span>
         </span>
+        {track.pinned && <PinIcon size={15} className="shrink-0 text-ink" aria-label={t('studio.track.pinned')} />}
       </button>
-      {track.pinned && <PinIcon size={14} className="absolute right-2 top-2 text-gold" aria-label={t('studio.track.pinned')} />}
     </div>
   )
 }
@@ -75,15 +83,20 @@ function DaySlot({ day, label, open, children }: { day: number; label: string; o
   const { t } = useTranslation()
   const { setNodeRef, isOver } = useDroppable({ id: `day-${day}` })
   return (
-    <li ref={setNodeRef} className={`rounded-2xl border p-2 transition ${isOver ? 'border-gold bg-gold/10' : 'border-white/10 bg-white/[0.03]'}`}>
-      <div className="mb-1.5 flex items-center justify-between px-1 text-xs">
-        <span className="font-display font-semibold text-ink/90">{t('studio.board.day', { day })}</span>
-        <span className="text-mute">
-          {label}
-          {open && <span className="ml-1 text-gold">{DOT} {t('studio.board.open')}</span>}
-        </span>
+    <li
+      ref={setNodeRef}
+      className={`grid grid-cols-[4.25rem_minmax(0,1fr)] items-center gap-2 border-b border-rule py-2 transition-colors ${isOver ? 'bg-white/[0.07]' : ''}`}
+    >
+      <div className="pl-1">
+        <span className="block text-sm font-semibold text-ink">{t('studio.board.day', { day })}</span>
+        <span className="block text-xs text-mute tabular-nums">{label}</span>
+        {open && <span className="block text-xs font-semibold text-caution">{t('studio.board.open')}</span>}
       </div>
-      {children ?? <div className="flex h-15 items-center justify-center rounded-xl border border-dashed border-white/10 text-xs text-mute">{t('studio.board.empty')}</div>}
+      {children ?? (
+        <div className="flex min-h-14 items-center rounded-lg border border-dashed border-white/18 px-4 text-sm text-faint">
+          {t('studio.board.empty')}
+        </div>
+      )}
     </li>
   )
 }
@@ -92,10 +105,13 @@ function Tray({ children, empty }: { children: ReactNode; empty: boolean }) {
   const { t } = useTranslation()
   const { setNodeRef, isOver } = useDroppable({ id: TRAY })
   return (
-    <section ref={setNodeRef} className={`mt-6 rounded-3xl border p-4 ${isOver ? 'border-gold bg-gold/10' : 'border-white/10'}`}>
-      <h3 className="font-display text-sm font-semibold">{t('studio.board.tray')}</h3>
-      <p className="text-xs text-mute">{t('studio.board.trayHint')}</p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">{empty ? <p className="text-sm text-mute">{t('studio.board.trayEmpty')}</p> : children}</div>
+    <section
+      ref={setNodeRef}
+      className={`mt-8 rounded-xl border border-dashed p-4 transition-colors ${isOver ? 'border-white/70 bg-white/[0.06]' : 'border-white/22'}`}
+    >
+      <h3 className="font-semibold text-ink">{t('studio.board.tray')}</h3>
+      <p className="mt-0.5 text-sm text-mute">{t('studio.board.trayHint')}</p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">{empty ? <p className="text-sm text-faint">{t('studio.board.trayEmpty')}</p> : children}</div>
     </section>
   )
 }
@@ -116,7 +132,7 @@ export function DayBoard({ tracks, dayCount, startDate, openDays, onMove, onOpen
 
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-      <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <ol className="border-t border-rule">
         {Array.from({ length: dayCount }, (_, index) => index + 1).map((day) => {
           const track = byDay.get(day)
           return (

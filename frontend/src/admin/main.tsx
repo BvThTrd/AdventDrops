@@ -1,5 +1,4 @@
-import '@fontsource-variable/inter'
-import '@fontsource-variable/unbounded'
+import '@fontsource-variable/mona-sans/wdth.css'
 import '../shared/styles.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

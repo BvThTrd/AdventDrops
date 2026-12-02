@@ -43,3 +43,8 @@ Thumbs.db
 # Claude Code local settings
 .claude/settings.local.json
 docker-smoke.log
+
+# Impeccable design-review screenshots and comps
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/

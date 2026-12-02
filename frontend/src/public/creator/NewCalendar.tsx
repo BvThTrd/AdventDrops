@@ -37,10 +37,10 @@ export function NewCalendar() {
 
   return (
     <Layout>
-      <section className="glass mt-6 rounded-3xl p-6 sm:p-8">
-        <h1 className="font-display text-2xl font-bold">{t('new.title')}</h1>
-        <p className="mt-2 text-sm text-mute">{t('new.intro')}</p>
-        <div className="mt-6">
+      <section className="pt-10 sm:pt-16">
+        <h1 className="type-title text-[clamp(2.75rem,10vw,4.75rem)]">{t('new.title')}</h1>
+        <p className="mt-5 max-w-xl text-lg text-mute">{t('new.intro')}</p>
+        <div className="mt-10 max-w-xl border-t border-rule pt-8">
           <CalendarForm initial={initial} submitLabel={t('new.submit')} busy={busy} error={error} onSubmit={(values) => void create(values)} />
         </div>
       </section>

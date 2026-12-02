@@ -58,14 +58,14 @@ export function InviteForm({ initialCode = '', autoSubmit = false, onJoined }: P
 
   if (usesLeft !== null) {
     return (
-      <div className="glass rounded-3xl p-6 text-center sm:p-8">
-        <p className="font-display text-2xl font-bold text-mint">{t('join.welcome')}</p>
-        <p className="mt-3 text-ink/85">{t('join.allowance', { count: usesLeft })}</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link to="/new" className="btn-primary">
+      <div>
+        <p className="type-title text-[clamp(2.5rem,9vw,3.75rem)]">{t('join.welcome')}</p>
+        <p className="mt-4 text-lg text-body">{t('join.allowance', { count: usesLeft })}</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link to="/new" className="btn-primary min-h-13 flex-1 text-base sm:flex-none">
             {t('join.create')}
           </Link>
-          <Link to="/my" className="btn-ghost">
+          <Link to="/my" className="btn-ghost min-h-13 flex-1 text-base sm:flex-none">
             {t('join.myCalendars')}
           </Link>
         </div>
@@ -79,14 +79,14 @@ export function InviteForm({ initialCode = '', autoSubmit = false, onJoined }: P
   }
 
   return (
-    <form onSubmit={onSubmit} className="glass rounded-3xl p-6 text-left sm:p-8" noValidate>
-      <h2 className="font-display text-xl font-bold">{t('join.title')}</h2>
-      <label htmlFor="invite-code" className="mt-4 block text-sm text-mute">
+    <form onSubmit={onSubmit} noValidate>
+      <h2 className="type-title text-[clamp(1.9rem,6vw,2.6rem)]">{t('join.title')}</h2>
+      <label htmlFor="invite-code" className="mt-7 block text-sm text-mute">
         {t('join.label')}
       </label>
       <input
         id="invite-code"
-        className="field mt-2 font-mono tracking-wider uppercase"
+        className="field mt-2 min-h-14 text-[1.05rem] font-semibold tracking-[0.08em] uppercase tabular-nums placeholder:font-normal"
         value={code}
         onChange={(event) => {
           setCode(event.target.value)
@@ -104,12 +104,12 @@ export function InviteForm({ initialCode = '', autoSubmit = false, onJoined }: P
         {working ? (
           <span className="text-mute">{t('join.checking')}</span>
         ) : error ? (
-          <span className="text-neon">{error}</span>
+          <span className="text-alert">{error}</span>
         ) : state === 'typo' ? (
-          <span className="text-gold">{t('join.typo')}</span>
+          <span className="text-caution">{t('join.typo')}</span>
         ) : null}
       </p>
-      <button type="submit" className="btn-primary mt-4 w-full" disabled={working || state !== 'valid'}>
+      <button type="submit" className="btn-primary mt-4 min-h-13 w-full text-base" disabled={working || state !== 'valid'}>
         {working ? t('join.checking') : t('join.submit')}
       </button>
     </form>

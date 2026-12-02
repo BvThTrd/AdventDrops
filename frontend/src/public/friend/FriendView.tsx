@@ -2,22 +2,61 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { api, ApiError } from '../../shared/api'
+import { platformLabel } from '../../shared/platforms'
 import type { FriendCalendar, PlatformKey, Tile, UnlockedTile } from '../../shared/types'
 import { Modal } from '../../shared/ui/Modal'
-import { browserTimezone, creatorApi, formatDay } from '../creator/api'
+import { addDays, browserTimezone, creatorApi, formatDay } from '../creator/api'
 import { errorText } from '../errorText'
 import { Layout } from '../Layout'
+import { TickingCountdown } from './Countdown'
 import { IntroCard } from './IntroCard'
+import { Lineup } from './Lineup'
 import { MyDrops } from './MyDrops'
 import { PlatformPicker } from './PlatformPicker'
+import { PosterTitle } from './PosterTitle'
 import { ReportDialog } from './ReportDialog'
 import { RevealOverlay } from './RevealOverlay'
 import { loadIntroSeen, loadOpened, loadPlatform, saveIntroSeen, saveOpened, savePlatform } from './storage'
-import { TileGrid } from './TileGrid'
 import { nextUnlock, tileOrder } from './tiles'
 
 type Props = { slug?: string; preview?: { calendarId: number; asOf: string } }
 const MAX_TIMER_MS = 2 ** 31 - 1
+const DAY_MS = 86_400_000
+
+function StatusLine({ tiles, opened, now, onOpen }: { tiles: Tile[]; opened: Set<number>; now: number; onOpen: (tile: Tile) => void }) {
+  const { t } = useTranslation()
+  const today = tiles.find((tile) => {
+    const since = now - Date.parse(tile.unlock_at)
+    return tile.state === 'unlocked' && since >= 0 && since < DAY_MS
+  })
+  const nextAt = nextUnlock(tiles)
+  const next = tiles.find((tile) => tile.state === 'locked' && Date.parse(tile.unlock_at) === nextAt)
+
+  return (
+    <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[0.95rem] font-medium">
+      {today && today.state === 'unlocked' && today.track && !opened.has(today.day) ? (
+        <button type="button" className="btn-holly min-h-12 gap-3 pl-5 text-base" onClick={() => onOpen(today)}>
+          <span className="live-dot" aria-hidden="true" />
+          {t('friend.status.open', { day: today.day })}
+        </button>
+      ) : (
+        today && (
+          <span className="text-halo flex items-center gap-2.5 text-ink">
+            <span className="live-dot" aria-hidden="true" />
+            {t('friend.status.today', { day: today.day })}
+          </span>
+        )
+      )}
+      {next ? (
+        <span className="text-halo text-mute">
+          {t('friend.status.nextDrop')} <TickingCountdown unlockAt={next.unlock_at} now={now} />
+        </span>
+      ) : (
+        <span className="text-halo text-mute">{t('friend.status.allOut')}</span>
+      )}
+    </div>
+  )
+}
 
 export function FriendView({ slug, preview }: Props) {
   const { t, i18n } = useTranslation()
@@ -84,9 +123,9 @@ export function FriendView({ slug, preview }: Props) {
   if (unavailable) {
     return (
       <Layout>
-        <section className="glass mt-10 rounded-3xl p-8 text-center">
-          <p className="text-ink/85">{t('friend.unavailable')}</p>
-          <Link to="/" className="btn-ghost mt-6">
+        <section className="pt-16 sm:pt-24">
+          <h1 className="type-title text-[clamp(2.25rem,8vw,4rem)]">{t('friend.unavailable')}</h1>
+          <Link to="/" className="btn-ghost mt-10">
             {t('notFound.back')}
           </Link>
         </section>
@@ -96,10 +135,14 @@ export function FriendView({ slug, preview }: Props) {
   if (!calendar) {
     return (
       <Layout>
-        <p className={`mt-10 text-center ${error ? 'text-neon' : 'text-mute'}`}>{error ?? t('common.loading')}</p>
+        <p className={`pt-24 text-lg ${error ? 'text-alert' : 'text-mute'}`} role={error ? 'alert' : 'status'}>
+          {error ?? t('common.loading')}
+        </p>
       </Layout>
     )
   }
+
+  const now = clock + offset
 
   const choosePlatform = (value: PlatformKey) => {
     setPlatform(value)
@@ -119,7 +162,7 @@ export function FriendView({ slug, preview }: Props) {
 
   if (!introSeen) {
     return (
-      <Layout>
+      <Layout wide stage={calendar.slug}>
         <IntroCard
           calendar={calendar}
           platform={platform}
@@ -134,22 +177,26 @@ export function FriendView({ slug, preview }: Props) {
   }
 
   const icsUrl = `/api/c/${calendar.slug}/reminders.ics?tz=${encodeURIComponent(browserTimezone())}&lang=${i18n.resolvedLanguage === 'fr' ? 'fr' : 'en'}`
+  const nextAt = nextUnlock(calendar.tiles)
+  const nextDay = calendar.tiles.find((tile) => tile.state === 'locked' && Date.parse(tile.unlock_at) === nextAt)?.day ?? null
 
   return (
-    <Layout wide>
+    <Layout wide stage={calendar.slug}>
       {isPreview && previewId !== undefined && previewDate && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/40 bg-gold/10 px-4 py-2 text-sm text-gold">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-caution/40 px-4 py-2 text-sm text-caution">
           <span>{t('friend.preview', { date: formatDay(previewDate, i18n.language) })}</span>
-          <Link to={`/studio/${previewId}`} className="underline">
+          <Link to={`/studio/${previewId}`} className="flex min-h-11 items-center underline underline-offset-4">
             {t('friend.backToStudio')}
           </Link>
         </div>
       )}
-      <header className="mt-2 text-center">
-        <p className="text-xs uppercase tracking-widest text-mute">{t('friend.from', { name: calendar.from_name })}</p>
-        <h1 className="mt-1 font-display text-3xl font-bold sm:text-4xl">{calendar.title}</h1>
+      <header className="relative pt-6 sm:pt-12">
+        <div className="relative">
+          <PosterTitle calendar={calendar} />
+          <StatusLine tiles={calendar.tiles} opened={opened} now={now} onOpen={openTile} />
+        </div>
       </header>
-      <div className="mx-auto mt-6 flex w-fit gap-1 rounded-full border border-white/10 p-1" role="tablist">
+      <div className="relative z-10 mt-10 flex gap-8 border-b border-rule" role="tablist">
         {(['grid', 'drops'] as const).map((value) => (
           <button
             key={value}
@@ -157,38 +204,52 @@ export function FriendView({ slug, preview }: Props) {
             role="tab"
             aria-selected={tab === value}
             onClick={() => setTab(value)}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${tab === value ? 'bg-white/15 text-ink' : 'text-mute hover:text-ink'}`}
+            className={`-mb-px min-h-11 border-b-2 pb-1 text-[0.95rem] font-semibold transition ${
+              tab === value ? 'border-white text-ink' : 'border-transparent text-mute hover:text-ink'
+            }`}
           >
             {value === 'grid' ? t('friend.tabs.calendar') : t('friend.tabs.drops', { count: opened.size })}
           </button>
         ))}
       </div>
-      <div className="mt-6">
+      <div className="relative mt-12">
         {tab === 'grid' ? (
-          <TileGrid tiles={ordered} dayCount={calendar.day_count} slug={calendar.slug} opened={opened} now={clock + offset} onOpen={openTile} />
+          <Lineup
+            tiles={ordered}
+            dayCount={calendar.day_count}
+            startDate={calendar.start_date}
+            opened={opened}
+            now={now}
+            nextDay={nextDay}
+            onOpen={openTile}
+          />
         ) : (
           <MyDrops tiles={calendar.tiles} opened={opened} platform={platform} onShow={(tile) => setReveal({ tile, animate: false })} />
         )}
       </div>
-      <nav className="mt-10 flex flex-wrap justify-center gap-3 text-sm">
+      <footer className="relative mt-16 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-rule pt-5 text-[0.95rem]">
+        <p className="flex flex-1 flex-wrap items-center gap-x-3 text-body">
+          {platform && <span>{t('friend.listenOn', { platform: platformLabel(platform) })}</span>}
+          <button type="button" className="btn-quiet" onClick={() => setPicking(true)}>
+            {t('friend.changePlatform')}
+          </button>
+        </p>
         {!isPreview && (
           <a href={icsUrl} className="btn-ghost" download>
             {t('friend.remind')}
           </a>
         )}
-        <button type="button" className="btn-ghost" onClick={() => setPicking(true)}>
-          {t('friend.changePlatform')}
-        </button>
         {!isPreview && (
-          <button type="button" className="text-mute underline hover:text-ink" onClick={() => setReporting(true)}>
+          <button type="button" className="btn-quiet" onClick={() => setReporting(true)}>
             {t('friend.reportLink')}
           </button>
         )}
-      </nav>
+      </footer>
       {reveal && reveal.tile.track && (
         <RevealOverlay
           track={reveal.tile.track}
           day={reveal.tile.day}
+          date={formatDay(addDays(calendar.start_date, reveal.tile.day - 1), i18n.language)}
           finale={reveal.tile.day === calendar.day_count}
           fromName={calendar.from_name}
           platform={platform}

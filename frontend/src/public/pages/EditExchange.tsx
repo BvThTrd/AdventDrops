@@ -43,9 +43,9 @@ export function EditExchange() {
 
   return (
     <Layout>
-      <section className="glass mt-8 rounded-3xl p-6 text-center sm:p-8">
-        <h1 className="font-display text-xl font-bold">{t('edit.title')}</h1>
-        <p className={`mt-4 ${error ? 'text-neon' : 'text-mute'}`} role="status">
+      <section className="pt-16 sm:pt-24">
+        <h1 className="type-title text-[clamp(2.4rem,8vw,4rem)]">{t('edit.title')}</h1>
+        <p className={`mt-6 max-w-xl text-lg ${error ? 'text-alert' : 'text-mute'}`} role="status">
           {error ?? t('edit.checking')}
         </p>
       </section>

@@ -15,9 +15,27 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return (
     <label className="block">
       <span className="text-sm text-mute">{label}</span>
-      <div className="mt-1">{children}</div>
-      {hint && <span className="mt-1 block text-xs text-mute/80">{hint}</span>}
+      <div className="mt-1.5">{children}</div>
+      {hint && <span className="mt-1.5 block text-xs text-faint">{hint}</span>}
     </label>
+  )
+}
+
+function Segmented<T extends string>({ name, options, value, label, onChange }: { name: string; options: readonly T[]; value: T; label: (option: T) => string; onChange: (option: T) => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-1 rounded-full border border-rule-strong p-1">
+      {options.map((option) => (
+        <label
+          key={option}
+          className={`flex min-h-10 cursor-pointer items-center justify-center rounded-full px-3 text-center text-sm font-semibold transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white ${
+            value === option ? 'bg-white text-black' : 'text-mute hover:text-ink'
+          }`}
+        >
+          <input type="radio" name={name} className="sr-only" checked={value === option} onChange={() => onChange(option)} />
+          {label(option)}
+        </label>
+      ))}
+    </div>
   )
 }
 
@@ -41,24 +59,24 @@ export function CalendarForm({ initial, submitLabel, busy, error, onSubmit }: Pr
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-6">
       <Field label={t('form.title')}>
-        <input className="field" value={values.title} maxLength={80} required onChange={(e) => set('title', e.target.value)} />
+        <input className="field text-lg font-semibold" value={values.title} maxLength={80} required onChange={(e) => set('title', e.target.value)} />
       </Field>
       <Field label={t('form.from')}>
         <input className="field" value={values.from_name} maxLength={60} required onChange={(e) => set('from_name', e.target.value)} />
       </Field>
       <Field label={t('form.message')} hint={t('form.messageHint')}>
-        <textarea className="field min-h-24" value={values.message} maxLength={600} onChange={(e) => set('message', e.target.value)} />
+        <textarea className="field min-h-28 leading-relaxed" value={values.message} maxLength={600} onChange={(e) => set('message', e.target.value)} />
       </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field label={t('form.startDate')}>
-          <input type="date" className="field" value={values.start_date} required onChange={(e) => set('start_date', e.target.value)} />
+          <input type="date" className="field tabular-nums" value={values.start_date} required onChange={(e) => set('start_date', e.target.value)} />
         </Field>
         <Field label={t('form.dayCount')}>
           <input
             type="number"
-            className="field"
+            className="field tabular-nums"
             min={1}
             max={31}
             value={values.day_count}
@@ -69,29 +87,19 @@ export function CalendarForm({ initial, submitLabel, busy, error, onSubmit }: Pr
       </div>
       <fieldset>
         <legend className="text-sm text-mute">{t('form.layout')}</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {(['scrambled', 'ordered'] as const).map((layout) => (
-            <label key={layout} className={`btn-ghost cursor-pointer ${values.layout === layout ? 'border-gold text-gold' : ''}`}>
-              <input type="radio" name="layout" className="sr-only" checked={values.layout === layout} onChange={() => set('layout', layout)} />
-              {t(`form.layouts.${layout}`)}
-            </label>
-          ))}
+        <div className="mt-1.5">
+          <Segmented name="layout" options={['scrambled', 'ordered'] as const} value={values.layout} label={(option) => t(`form.layouts.${option}`)} onChange={(option) => set('layout', option)} />
         </div>
       </fieldset>
       <fieldset>
         <legend className="text-sm text-mute">{t('form.unlock')}</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {(['local', 'fixed'] as const).map((mode) => (
-            <label key={mode} className={`btn-ghost cursor-pointer ${values.unlock_mode === mode ? 'border-gold text-gold' : ''}`}>
-              <input type="radio" name="unlock_mode" className="sr-only" checked={values.unlock_mode === mode} onChange={() => set('unlock_mode', mode)} />
-              {t(`form.unlockModes.${mode}`)}
-            </label>
-          ))}
+        <div className="mt-1.5">
+          <Segmented name="unlock_mode" options={['local', 'fixed'] as const} value={values.unlock_mode} label={(option) => t(`form.unlockModes.${option}`)} onChange={(option) => set('unlock_mode', option)} />
         </div>
-        <p className="mt-2 text-xs text-mute/80">{t(`form.unlockHints.${values.unlock_mode}`)}</p>
+        <p className="mt-2 text-xs text-faint">{t(`form.unlockHints.${values.unlock_mode}`)}</p>
         {values.unlock_mode === 'fixed' && (
           <select
-            className="field mt-2"
+            className="field mt-3"
             value={values.fixed_tz ?? browserTimezone()}
             onChange={(e) => set('fixed_tz', e.target.value)}
             aria-label={t('form.timezone')}
@@ -105,11 +113,11 @@ export function CalendarForm({ initial, submitLabel, busy, error, onSubmit }: Pr
         )}
       </fieldset>
       {error && (
-        <p className="text-sm text-neon" role="alert">
+        <p className="text-sm text-alert" role="alert">
           {error}
         </p>
       )}
-      <button type="submit" className="btn-primary w-full" disabled={busy}>
+      <button type="submit" className="btn-primary min-h-13 w-full text-base" disabled={busy}>
         {submitLabel}
       </button>
     </form>

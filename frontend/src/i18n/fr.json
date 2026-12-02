@@ -193,7 +193,6 @@
     "newEditLink": "Lien de modification perdu ? Cr\u00e9e-en un nouveau (l'ancien cesse de fonctionner)."
   },
   "friend": {
-    "from": "De la part de {{name}}",
     "start": "Ouvrir le calendrier",
     "whereListen": "O\u00f9 \u00e9coutes-tu ta musique ?",
     "dayLabel": "Jour {{day}}",
@@ -205,8 +204,8 @@
     "inDays": "dans {{days}} j {{hours}} h",
     "inHours": "dans {{hours}} h {{minutes}} min",
     "inMinutes": "dans {{minutes}} min",
-    "openNow": "Ouvre-moi !",
-    "catchUp": "\u00c0 ouvrir",
+    "openNow": "Dispo",
+    "catchUp": "\u00c0 rattraper",
     "comingSoon": "Bient\u00f4t",
     "noPeeking": "Pas de triche !",
     "tile": {
@@ -241,6 +240,36 @@
       "details": "D\u00e9tails (facultatif)",
       "send": "Envoyer le signalement",
       "thanks": "Merci. L'admin du site va regarder."
+    },
+    "tba": "\u00c0 venir",
+    "presentedBy": "Pr\u00e9sent\u00e9 par {{name}}",
+    "listenOn": "Tu \u00e9coutes sur {{platform}}.",
+    "status": {
+      "today": "Le jour {{day}} est sorti",
+      "nextDrop": "Prochaine sortie dans",
+      "allOut": "Tous les jours sont sortis.",
+      "open": "Ouvrir le jour {{day}}"
+    },
+    "units": {
+      "d": "j",
+      "h": "h",
+      "m": "min"
+    }
+  },
+  "landing": {
+    "steps": {
+      "paste": {
+        "title": "Colle des chansons d'o\u00f9 tu veux",
+        "body": "Des liens Spotify, Apple Music, YouTube, Deezer, SoundCloud ou TIDAL. Chaque chanson est aussi retrouv\u00e9e sur les autres plateformes."
+      },
+      "share": {
+        "title": "Partage un seul lien",
+        "body": "Tes amis choisissent o\u00f9 ils \u00e9coutent. Chaque jour reste scell\u00e9 jusqu'\u00e0 minuit, chez eux."
+      },
+      "drop": {
+        "title": "Un drop par jour",
+        "body": "Ils ouvrent la chanson du jour, rattrapent les jours manqu\u00e9s et gardent toutes les chansons dans Mes Drops."
+      }
     }
   }
 }

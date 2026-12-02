@@ -9,8 +9,9 @@ import { DayBoard } from './DayBoard'
 import { PasteBox } from './PasteBox'
 import { PreviewPanel } from './PreviewPanel'
 import { PublishDialog } from './PublishDialog'
+import { StatusMark } from './StatusMark'
 import { TrackEditor } from './TrackEditor'
-import { addDays, creatorApi } from './api'
+import { addDays, creatorApi, formatRange } from './api'
 import { useStudio } from './useStudio'
 
 function openDays(calendar: CalendarDetail): Set<number> {
@@ -23,7 +24,7 @@ function openDays(calendar: CalendarDetail): Set<number> {
 export function Studio() {
   const { id } = useParams()
   const calendarId = Number(id)
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const studio = useStudio(calendarId)
   const { calendar, setCalendar, error, run } = studio
@@ -36,7 +37,9 @@ export function Studio() {
   if (!calendar) {
     return (
       <Layout>
-        <p className={`mt-10 text-center ${error ? 'text-neon' : 'text-mute'}`}>{error ?? t('common.loading')}</p>
+        <p className={`pt-24 text-lg ${error ? 'text-alert' : 'text-mute'}`} role={error ? 'alert' : 'status'}>
+          {error ?? t('common.loading')}
+        </p>
       </Layout>
     )
   }
@@ -59,51 +62,60 @@ export function Studio() {
 
   return (
     <Layout wide>
-      <header className="mt-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-xs uppercase tracking-widest text-mute">{t(`status.${calendar.status}`)}</p>
-          <h1 className="truncate font-display text-2xl font-bold sm:text-3xl">{calendar.title}</h1>
-          <p className="text-sm text-mute">
-            {t('my.songs', { placed: calendar.placed_count, total: calendar.day_count })}
+      <header className="pt-8 sm:pt-12">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
+          <div className="min-w-0">
+            <h1 className="type-title text-[clamp(2.5rem,8vw,4.75rem)] break-words">{calendar.title}</h1>
+            <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-body">
+              <StatusMark status={calendar.status} />
+              <span className="text-faint" aria-hidden="true">
+                /
+              </span>
+              <span className="tabular-nums">{t('my.songs', { placed: calendar.placed_count, total: calendar.day_count })}</span>
+              <span className="text-faint" aria-hidden="true">
+                /
+              </span>
+              <span className="tabular-nums">{formatRange(calendar.start_date, calendar.day_count, i18n.language)}</span>
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {calendar.status === 'published' ? (
+              <>
+                <button type="button" className="btn-ghost" onClick={() => void unpublish()}>
+                  {t('studio.unpublish')}
+                </button>
+                <button type="button" className="btn-primary min-w-28" onClick={() => setPublishedEditUrl(null)}>
+                  {t('studio.share')}
+                </button>
+              </>
+            ) : (
+              <button type="button" className="btn-primary min-w-32" onClick={() => void publish()}>
+                {t('studio.publish')}
+              </button>
+            )}
+          </div>
+        </div>
+        {calendar.status === 'published' && open.size > 0 && (
+          <p className="mt-6 max-w-2xl text-sm text-caution">{t('studio.openWarning')}</p>
+        )}
+        {error && (
+          <p className="mt-4 text-sm text-alert" role="alert">
+            {error}
           </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {calendar.status === 'published' ? (
-            <>
-              <button type="button" className="btn-ghost" onClick={() => void unpublish()}>
-                {t('studio.unpublish')}
-              </button>
-              <button type="button" className="btn-primary" onClick={() => setPublishedEditUrl(null)}>
-                {t('studio.share')}
-              </button>
-            </>
-          ) : (
-            <button type="button" className="btn-primary" onClick={() => void publish()}>
-              {t('studio.publish')}
-            </button>
-          )}
-        </div>
+        )}
       </header>
-      {calendar.status === 'published' && open.size > 0 && (
-        <p className="mt-4 rounded-xl border border-gold/30 bg-gold/10 p-3 text-sm text-gold">{t('studio.openWarning')}</p>
-      )}
-      {error && (
-        <p className="mt-4 text-sm text-neon" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
+      <div className="mt-10 grid gap-14 border-t border-rule pt-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-0">
+        <div className="space-y-14 lg:pr-10">
           <PasteBox calendarId={calendar.id} onAdded={studio.trackAdded} />
           <section>
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="font-display font-semibold">{t('studio.board.title')}</h2>
-              <button type="button" className="btn-ghost py-1.5" onClick={() => void studio.shuffle()} disabled={calendar.tracks.length < 2}>
+            <div className="flex items-end justify-between gap-3">
+              <h2 className="text-xl font-semibold tracking-[-0.02em]">{t('studio.board.title')}</h2>
+              <button type="button" className="btn-ghost" onClick={() => void studio.shuffle()} disabled={calendar.tracks.length < 2}>
                 <ShuffleIcon size={16} />
                 {t('studio.board.shuffle')}
               </button>
             </div>
-            <p className="mb-3 text-xs text-mute">{t('studio.board.hint')}</p>
+            <p className="mt-1 mb-4 text-sm text-mute">{t('studio.board.hint')}</p>
             <DayBoard
               tracks={calendar.tracks}
               dayCount={calendar.day_count}
@@ -114,12 +126,19 @@ export function Studio() {
             />
           </section>
         </div>
-        <aside className="space-y-6">
+        <aside className="space-y-10 lg:border-l lg:border-rule lg:pl-10">
           <PreviewPanel calendar={calendar} />
-          <section className="glass rounded-3xl p-5">
-            <button type="button" className="flex w-full items-center justify-between font-display font-semibold" onClick={() => setSettingsOpen((value) => !value)} aria-expanded={settingsOpen}>
+          <section className="border-t border-rule pt-2">
+            <button
+              type="button"
+              className="flex min-h-12 w-full items-center justify-between text-left text-lg font-semibold tracking-[-0.02em] text-ink"
+              onClick={() => setSettingsOpen((value) => !value)}
+              aria-expanded={settingsOpen}
+            >
               {t('studio.settings')}
-              <span className="text-mute">{settingsOpen ? '-' : '+'}</span>
+              <span className="text-2xl font-light text-mute" aria-hidden="true">
+                {settingsOpen ? '-' : '+'}
+              </span>
             </button>
             {settingsOpen && (
               <div className="mt-4">
@@ -138,11 +157,11 @@ export function Studio() {
               </div>
             )}
           </section>
-          <section className="rounded-3xl border border-neon/20 p-5">
-            <h2 className="font-display text-sm font-semibold text-neon">{t('studio.danger')}</h2>
+          <section className="border-t border-rule pt-5">
+            <h2 className="font-semibold text-alert">{t('studio.danger')}</h2>
             <button
               type="button"
-              className={`btn-ghost mt-3 w-full ${confirmDelete ? 'border-neon text-neon' : ''}`}
+              className={`mt-3 w-full ${confirmDelete ? 'btn-danger' : 'btn-ghost'}`}
               onClick={() => (confirmDelete ? void remove() : setConfirmDelete(true))}
             >
               <TrashIcon size={16} />

@@ -2,18 +2,12 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../../shared/api'
-import { DOT } from '../../shared/platforms'
 import type { CalendarSummary } from '../../shared/types'
 import { errorText } from '../errorText'
 import { Layout } from '../Layout'
 import { useSession } from '../session'
-import { addDays, creatorApi, formatDay } from './api'
-
-const STATUS_STYLES: Record<CalendarSummary['status'], string> = {
-  draft: 'border-white/15 text-mute',
-  published: 'border-mint/40 text-mint',
-  disabled: 'border-neon/40 text-neon',
-}
+import { creatorApi, formatRange } from './api'
+import { StatusMark } from './StatusMark'
 
 export function MyCalendars() {
   const { t, i18n } = useTranslation()
@@ -42,9 +36,10 @@ export function MyCalendars() {
   if (session && !session.active) {
     return (
       <Layout>
-        <section className="glass mt-8 rounded-3xl p-6 text-center">
-          <p className="text-ink/85">{t('my.noSession')}</p>
-          <Link to="/" className="btn-primary mt-6">
+        <section className="pt-16 sm:pt-24">
+          <h1 className="type-title text-[clamp(2.5rem,9vw,4.5rem)]">{t('my.title')}</h1>
+          <p className="mt-6 max-w-xl text-lg text-body">{t('my.noSession')}</p>
+          <Link to="/" className="btn-primary mt-10">
             {t('notFound.back')}
           </Link>
         </section>
@@ -53,36 +48,39 @@ export function MyCalendars() {
   }
 
   return (
-    <Layout>
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+    <Layout wide>
+      <div className="flex flex-wrap items-end justify-between gap-6 pt-10 sm:pt-16">
         <div>
-          <h1 className="font-display text-2xl font-bold">{t('my.title')}</h1>
-          {session?.can_create && (
-            <p className="mt-1 text-sm text-mute">{t('join.allowance', { count: session.uses_left })}</p>
-          )}
+          <h1 className="type-title text-[clamp(2.75rem,10vw,5rem)]">{t('my.title')}</h1>
+          {session?.can_create && <p className="mt-4 text-body">{t('join.allowance', { count: session.uses_left })}</p>}
         </div>
         {session?.can_create && (
-          <Link to="/new" className="btn-primary">
+          <Link to="/new" className="btn-primary min-h-13 text-base">
             {t('join.create')}
           </Link>
         )}
       </div>
-      {error && <p className="mt-6 text-neon">{error}</p>}
-      <ul className="mt-6 space-y-3">
-        {calendars?.length === 0 && <li className="glass rounded-2xl p-6 text-mute">{t('my.empty')}</li>}
+      {error && (
+        <p className="mt-6 text-alert" role="alert">
+          {error}
+        </p>
+      )}
+      <ul className="mt-10 border-t border-rule">
+        {calendars?.length === 0 && <li className="border-b border-rule py-10 text-lg text-mute">{t('my.empty')}</li>}
         {calendars?.map((calendar) => (
-          <li key={calendar.id} className="glass flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
+          <li key={calendar.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-rule py-6">
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="truncate font-display font-semibold">{calendar.title}</h2>
-                <span className={`rounded-full border px-2 py-0.5 text-xs ${STATUS_STYLES[calendar.status]}`}>
-                  {t(`status.${calendar.status}`)}
+              <h2 className="truncate text-[clamp(1.5rem,5vw,2.1rem)] font-semibold tracking-[-0.03em]">{calendar.title}</h2>
+              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-body">
+                <StatusMark status={calendar.status} />
+                <span className="text-faint" aria-hidden="true">
+                  /
                 </span>
-              </div>
-              <p className="mt-1 text-sm text-mute">
-                {formatDay(calendar.start_date, i18n.language)} -{' '}
-                {formatDay(addDays(calendar.start_date, calendar.day_count - 1), i18n.language)} {DOT}{' '}
-                {t('my.songs', { placed: calendar.placed_count, total: calendar.day_count })}
+                <span className="tabular-nums">{formatRange(calendar.start_date, calendar.day_count, i18n.language)}</span>
+                <span className="text-faint" aria-hidden="true">
+                  /
+                </span>
+                <span className="tabular-nums">{t('my.songs', { placed: calendar.placed_count, total: calendar.day_count })}</span>
               </p>
             </div>
             <div className="flex gap-2">
@@ -91,14 +89,14 @@ export function MyCalendars() {
                   {t('my.view')}
                 </a>
               )}
-              <Link to={`/studio/${calendar.id}`} className="btn-ghost">
+              <Link to={`/studio/${calendar.id}`} className="btn-primary min-w-24">
                 {t('my.edit')}
               </Link>
             </div>
           </li>
         ))}
       </ul>
-      <button type="button" onClick={() => void forget()} className="mt-10 text-sm text-mute underline hover:text-ink">
+      <button type="button" onClick={() => void forget()} className="btn-quiet mt-8">
         {t('my.forget')}
       </button>
     </Layout>

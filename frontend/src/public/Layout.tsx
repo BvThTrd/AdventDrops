@@ -2,38 +2,54 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { LANGUAGES } from '../shared/i18n'
+import { LightRays } from '../shared/magic/LightRays'
 
-export function Layout({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+type Props = { children: ReactNode; wide?: boolean; stage?: string }
+
+export function Layout({ children, wide = false, stage }: Props) {
   const { t, i18n } = useTranslation()
   const current = i18n.resolvedLanguage ?? 'en'
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-4">
-        <Link to="/" className="font-display text-sm font-semibold tracking-wide text-ink/90">
+    <div className="relative isolate flex min-h-dvh flex-col">
+      {stage && <LightRays seed={stage} className="-z-10 h-[85vh]" />}
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:px-8">
+        <Link
+          to="/"
+          className="flex min-h-11 items-center text-[0.95rem] font-bold tracking-[-0.02em] text-ink [font-stretch:88%]"
+        >
           {t('app.name')}
         </Link>
-        <div className="flex items-center gap-1 rounded-full border border-white/10 p-1" role="group" aria-label={t('nav.language')}>
-          {LANGUAGES.map((lng) => (
-            <button
-              key={lng}
-              type="button"
-              onClick={() => void i18n.changeLanguage(lng)}
-              aria-pressed={current === lng}
-              className={`rounded-full px-2.5 py-1 text-xs font-semibold uppercase transition ${
-                current === lng ? 'bg-white/15 text-ink' : 'text-mute hover:text-ink'
-              }`}
-            >
-              {lng}
-            </button>
+        <div className="flex items-center" role="group" aria-label={t('nav.language')}>
+          {LANGUAGES.map((lng, index) => (
+            <span key={lng} className="flex items-center">
+              {index > 0 && (
+                <span className="text-faint" aria-hidden="true">
+                  /
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => void i18n.changeLanguage(lng)}
+                aria-pressed={current === lng}
+                className={`min-h-11 px-2 text-xs font-semibold tracking-[0.08em] uppercase transition ${
+                  current === lng ? 'text-ink' : 'text-faint hover:text-ink'
+                }`}
+              >
+                {lng}
+              </button>
+            </span>
           ))}
         </div>
       </header>
-      <main className={`mx-auto w-full flex-1 px-5 pb-12 ${wide ? 'max-w-5xl' : 'max-w-2xl'}`}>{children}</main>
-      <footer className="mx-auto flex w-full max-w-5xl justify-center gap-6 px-5 py-6 text-xs text-mute">
-        <Link to="/privacy" className="hover:text-ink">
-          {t('nav.privacy')}
-        </Link>
+      <main className={`mx-auto w-full flex-1 px-5 pb-16 sm:px-8 ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}>{children}</main>
+      <footer className="mx-auto w-full max-w-6xl px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8">
+        <div className="flex items-center justify-between gap-6 border-t border-rule pt-4 text-xs text-faint">
+          <span>{t('app.name')}</span>
+          <Link to="/privacy" className="flex min-h-11 items-center transition hover:text-ink">
+            {t('nav.privacy')}
+          </Link>
+        </div>
       </footer>
     </div>
   )

@@ -8,26 +8,34 @@ export function PlatformPicker({ value, onChange }: Props) {
   const { t } = useTranslation()
   return (
     <fieldset>
-      <legend className="font-display text-sm font-semibold">{t('friend.whereListen')}</legend>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {PLATFORMS.map((platform) => (
-          <label
-            key={platform.key}
-            className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${
-              value === platform.key ? 'border-gold bg-gold/10 text-ink' : 'border-white/10 bg-white/5 text-ink/80 hover:bg-white/10'
-            }`}
-          >
-            <input
-              type="radio"
-              name="platform"
-              className="sr-only"
-              checked={value === platform.key}
-              onChange={() => onChange(platform.key)}
-            />
-            <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: platform.color }} />
-            {platform.label}
-          </label>
-        ))}
+      <legend className="type-title text-2xl">{t('friend.whereListen')}</legend>
+      <div className="mt-5 grid grid-cols-2 border-t border-l border-rule">
+        {PLATFORMS.map((platform) => {
+          const selected = value === platform.key
+          return (
+            <label
+              key={platform.key}
+              className={`flex min-h-13 cursor-pointer items-center gap-3 border-r border-b border-rule px-3.5 text-[0.95rem] font-medium transition has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-white ${
+                selected ? 'bg-white text-black' : 'text-body hover:bg-white/[0.06] hover:text-ink'
+              }`}
+            >
+              <input
+                type="radio"
+                name="platform"
+                className="sr-only"
+                checked={selected}
+                onChange={() => onChange(platform.key)}
+              />
+              <span
+                className={`flex size-4 shrink-0 items-center justify-center rounded-full border ${selected ? 'border-black' : 'border-rule-strong'}`}
+                aria-hidden="true"
+              >
+                {selected && <span className="size-2 rounded-full bg-black" />}
+              </span>
+              {platform.label}
+            </label>
+          )
+        })}
       </div>
     </fieldset>
   )

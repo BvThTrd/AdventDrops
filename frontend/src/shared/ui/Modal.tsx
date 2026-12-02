@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { CloseIcon } from './icons'
 
@@ -26,32 +27,35 @@ export function Modal({ title, closeLabel, onClose, children }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-night-950/70 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 sm:items-center sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) closeRef.current()
       }}
     >
-      <div
+      <motion.div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-night-800 p-6 shadow-2xl sm:rounded-3xl"
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+        className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-rule bg-panel px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-2xl sm:px-7 sm:pt-6"
       >
-        <div className="flex items-start justify-between gap-4">
-          <h2 className="font-display text-lg font-bold">{title}</h2>
+        <div className="flex items-start justify-between gap-4 border-b border-rule pb-4">
+          <h2 className="type-title pt-1.5 text-2xl">{title}</h2>
           <button
             type="button"
             data-close
             onClick={() => closeRef.current()}
-            className="rounded-full p-1 text-mute hover:bg-white/10 hover:text-ink"
+            className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-mute transition hover:bg-white/[0.07] hover:text-ink"
             aria-label={closeLabel}
           >
-            <CloseIcon />
+            <CloseIcon size={20} />
           </button>
         </div>
-        <div className="mt-4">{children}</div>
-      </div>
+        <div className="pt-5">{children}</div>
+      </motion.div>
     </div>
   )
 }

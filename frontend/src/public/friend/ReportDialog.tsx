@@ -26,23 +26,43 @@ export function ReportDialog({ slug, onClose }: { slug: string; onClose: () => v
   return (
     <Modal title={t('friend.report.title')} closeLabel={t('common.close')} onClose={onClose}>
       {sent ? (
-        <p className="text-ink/90">{t('friend.report.thanks')}</p>
+        <p className="text-lg text-ink">{t('friend.report.thanks')}</p>
       ) : (
-        <form onSubmit={(event) => void submit(event)} className="space-y-4">
-          <fieldset className="space-y-2">
+        <form onSubmit={(event) => void submit(event)} className="space-y-6">
+          <fieldset>
             <legend className="text-sm text-mute">{t('friend.report.reason')}</legend>
-            {REASONS.map((item) => (
-              <label key={item} className="flex items-center gap-2 text-sm">
-                <input type="radio" name="reason" checked={reason === item} onChange={() => setReason(item)} className="accent-gold" />
-                {t(`friend.report.reasons.${item}`)}
-              </label>
-            ))}
+            <div className="mt-2 border-t border-rule">
+              {REASONS.map((item) => (
+                <label
+                  key={item}
+                  className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-rule text-[0.95rem] text-body has-[:checked]:text-ink"
+                >
+                  <input
+                    type="radio"
+                    name="reason"
+                    checked={reason === item}
+                    onChange={() => setReason(item)}
+                    className="size-4 accent-white"
+                  />
+                  {t(`friend.report.reasons.${item}`)}
+                </label>
+              ))}
+            </div>
           </fieldset>
           <label className="block text-sm text-mute">
             {t('friend.report.details')}
-            <textarea className="field mt-1 min-h-20" maxLength={500} value={details} onChange={(event) => setDetails(event.target.value)} />
+            <textarea
+              className="field mt-1.5 min-h-24"
+              maxLength={500}
+              value={details}
+              onChange={(event) => setDetails(event.target.value)}
+            />
           </label>
-          {error && <p className="text-sm text-neon">{error}</p>}
+          {error && (
+            <p className="text-sm text-alert" role="alert">
+              {error}
+            </p>
+          )}
           <button type="submit" className="btn-primary w-full">
             {t('friend.report.send')}
           </button>

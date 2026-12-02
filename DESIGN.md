@@ -1,0 +1,287 @@
+---
+name: Advent Drops
+description: Musical advent calendars set as a festival lineup poster, one act announced each midnight.
+colors:
+  stage-black: "#000000"
+  ink-white: "#ffffff"
+  body-silver: "#d6d8e1"
+  mute-gray: "#9b9eac"
+  faint-gray: "#767986"
+  rule-hairline: "rgb(255 255 255 / 0.14)"
+  rule-strong: "rgb(255 255 255 / 0.3)"
+  panel-black: "#0c0d10"
+  holly-red: "#c8102e"
+  holly-bright: "#d4213d"
+  headliner-gold: "#f2c14e"
+  pine-green: "#2f9e63"
+  light-red: "#ff5a64"
+  light-green: "#4fd68c"
+  light-gold: "#ffd479"
+  alert-coral: "#ff8170"
+  caution-amber: "#ffd27f"
+typography:
+  display:
+    fontFamily: "Mona Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.75rem, 11.5vw, 6rem)"
+    fontWeight: 640
+    lineHeight: 0.95
+    letterSpacing: "-0.04em"
+    fontVariation: "'wdth' 96"
+  poster:
+    fontFamily: "Mona Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.6rem, 6.6vw, 2.75rem)"
+    fontWeight: 820
+    lineHeight: 0.9
+    letterSpacing: "-0.005em"
+    fontVariation: "'wdth' 76"
+  headliner:
+    fontFamily: "Mona Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "224px"
+    fontWeight: 820
+    lineHeight: 0.9
+    fontVariation: "'wdth' 76 to 125"
+  title:
+    fontFamily: "Mona Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 640
+    lineHeight: 0.95
+    letterSpacing: "-0.04em"
+  body:
+    fontFamily: "Mona Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "Mona Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 560
+    letterSpacing: "0.07em"
+    fontFeature: "'tnum'"
+rounded:
+  sleeve: "3px"
+  field: "8px"
+  tray: "12px"
+  sheet: "16px"
+  pill: "9999px"
+spacing:
+  hair: "6px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "20px"
+  section: "40px"
+  stage: "64px"
+components:
+  button-holly:
+    backgroundColor: "{colors.holly-red}"
+    textColor: "{colors.ink-white}"
+    rounded: "{rounded.pill}"
+    padding: "0 20px"
+    height: "48px"
+  button-holly-hover:
+    backgroundColor: "{colors.holly-bright}"
+  button-primary:
+    backgroundColor: "{colors.ink-white}"
+    textColor: "{colors.stage-black}"
+    rounded: "{rounded.pill}"
+    padding: "0 20px"
+    height: "44px"
+  button-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink-white}"
+    rounded: "{rounded.pill}"
+    padding: "0 20px"
+    height: "44px"
+  button-danger:
+    backgroundColor: "transparent"
+    textColor: "{colors.alert-coral}"
+    rounded: "{rounded.pill}"
+    padding: "0 20px"
+    height: "44px"
+  button-quiet:
+    backgroundColor: "transparent"
+    textColor: "{colors.mute-gray}"
+    height: "44px"
+  field:
+    backgroundColor: "rgb(255 255 255 / 0.03)"
+    textColor: "{colors.ink-white}"
+    rounded: "{rounded.field}"
+    padding: "12px 14px"
+  segmented-on:
+    backgroundColor: "{colors.ink-white}"
+    textColor: "{colors.stage-black}"
+    rounded: "{rounded.pill}"
+    height: "40px"
+  segmented-off:
+    backgroundColor: "transparent"
+    textColor: "{colors.mute-gray}"
+    rounded: "{rounded.pill}"
+    height: "40px"
+  dialog:
+    backgroundColor: "{colors.panel-black}"
+    textColor: "{colors.body-silver}"
+    rounded: "{rounded.sheet}"
+    padding: "24px 28px"
+    width: "512px"
+---
+
+# Design System: Advent Drops
+
+## Overview
+
+**Creative North Star: "The Midnight Lineup Poster"**
+
+Every surface is a festival poster printed on pure black stock. The calendar is a running order of acts: one is announced each midnight, the last day is the headliner, and everything not yet announced stands as an outlined TBA. Type carries the whole identity. Huge tight white titles name the calendar, heavy condensed capitals name the artists, and 1px hairlines rule the page the way a printed bill separates its tiers. There are no cards, no doors, no gift boxes and no grid of tiles.
+
+Atmosphere comes from the stage, not from surfaces. Soft beams of Christmas red, green and gold fall from the top of the page, white snow drifts over everything on a canvas, and a short gold-to-red beam lands on today's slot. These lights are light only: they never become fills, borders or text. Color as surface is rationed to three jobs, each with one meaning: holly red for today's action, gold for the headliner, pine for catch-up.
+
+Density is poster density: few elements, very large, set tight. Body copy stays quiet in silver and gray so the lettering can shout. The same world dresses the creator's studio, where the board is a plain ruled running order and the preview shows the poster friends will see.
+
+**Key Characteristics:**
+- Pure black stock (#000000), no tinted backgrounds, one near-black panel for dialogs only.
+- One variable family, Mona Sans, stretched from 76% condensed capitals to 96% tight titles.
+- Outlined capitals mean "not yet": TBA, coming soon, catch up, the 404 numerals.
+- 1px white hairlines at 14% and 30% are the only structure.
+- Holly, gold and pine are semantic, never decorative.
+- Stage light and snow are ambient and always behind the lettering.
+
+## Colors
+
+A black-and-white poster with three rationed Christmas inks and a separate set of lights that only ever glow.
+
+### Primary
+- **Holly Red** (holly-red): the color of today's action. It fills the "Open day N" pill in the live status line and nothing else of importance. White on holly measures 5.88:1; the pill against black is 3.57:1, which passes the 3:1 non-text bar. Hover lifts it to **Holly Bright** (holly-bright).
+
+### Secondary
+- **Headliner Gold** (headliner-gold): the last day of the calendar. The headliner name is set in gold when opened and in a 3px gold outline before; the reveal's "Big drop" caption turns gold on the finale. 12.51:1 on black.
+
+### Tertiary
+- **Pine Green** (pine-green): catch-up. A 3px underline under missed days and the published dot in the creator's status mark. 6.19:1 on black, used as decoration only.
+
+### Lights (never surfaces)
+- **Light Red, Light Green, Light Gold** (light-red, light-green, light-gold): the three stage beam colors in the top-of-page light rays (screen blend, blurred, masked to fade by the fold) and the gold-to-red gradient of today's spotlight beam.
+
+### Neutral
+- **Stage Black** (stage-black): the page, the fill inside every outlined letter, and the text on white pills.
+- **Ink White** (ink-white): titles, poster names, primary pill, focus ring, selection.
+- **Body Silver** (body-silver): running text and secondary lines.
+- **Mute Gray** (mute-gray): labels, day numbers, metadata; about 7.9:1 on black.
+- **Faint Gray** (faint-gray): hints, placeholders, separators like "/", footer; about 4.9:1 on black, the floor for any readable text.
+- **Hairline** (rule-hairline) and **Strong Rule** (rule-strong): dividers, and the borders of fields, ghost buttons and segmented controls.
+- **Panel Black** (panel-black): the dialog sheet surface, the only raised plane.
+
+### Status
+- **Alert Coral** (alert-coral): errors, the danger button, disabled calendars.
+- **Caution Amber** (caution-amber): warnings such as an unsaved edit link, open days on the board, a typo hint. Open decision: its hue sits close to Headliner Gold; a reviewer flagged this as optional, and it is not yet resolved whether caution should move away from gold.
+
+### Named Rules
+**The Three Inks Rule.** Holly means today, gold means the headliner, pine means catch-up. No ink takes a second meaning and none is used for decoration.
+
+**The Light Is Not Paint Rule.** light-red, light-green and light-gold appear only as emitted light (beams, glow, spotlight). They are never a fill, border or text color.
+
+**The White Under Holly Rule.** White text sits on holly only. Pine is never a fill under white text; gold is never a fill.
+
+## Typography
+
+**Display Font:** Mona Sans Variable (with ui-sans-serif, system-ui), self-hosted, wdth 75 to 125, wght 200 to 900.
+**Body Font:** the same family at default width.
+
+**Character:** One family played across its width axis: tight, slightly narrowed titles at weight 640 against hard-condensed capitals at weight 820, the way a poster sets the festival name above its acts.
+
+### Hierarchy
+- **Display** (640, wdth 96%, clamp sizes from about 2.25rem to 7rem, line-height 0.95, -0.04em): calendar titles and page titles, top left, always white.
+- **Headliner** (820, wdth 76% to 125%, uppercase, up to 224px): the last day only. It is sized to the width of its row; a short name capped in height first widens its letters, then adds tracking up to 0.35em.
+- **Poster** (820, wdth 76%, uppercase, line-height 0.9, -0.005em): artist names in the lineup, reveal and song card. Three billing tiers: big (headliner), wide (clamp 2.1rem to 4.25rem), normal (clamp 1.6rem to 2.75rem).
+- **Title** (640, tight, 1.5rem to 2.1rem): dialog headings and song titles under the artist.
+- **Body** (400, 1rem, silver): running text; leads at 1.125rem with halo on stage.
+- **Label** (560, 0.75rem, 0.07em, uppercase, tabular numbers, mute): captions that follow a name, like "Day 3 . Dec 3" under the song card artist. Day numbers in the lineup are 0.7rem semibold mute, zero-padded.
+
+### Named Rules
+**The Outline Means Not Yet Rule.** Unannounced and missed slots are outlined: a 2.5px stroke at 62% white (3px gold for the headliner) painted under a black fill with paint-order: stroke fill. Never use a plain text stroke; the variable font's overlapping contours show through.
+
+**The Halo Rule.** Any text that sits where stage light passes gets the black text halo (0 0 2px at 90% plus 0 0 14px at 85%) so contrast holds over beams.
+
+**The Tabular Rule.** Dates, countdowns, day numbers and codes use tabular figures.
+
+## Layout
+
+A single left-aligned column inside a centered container: 768px (max-w-3xl) for reading pages, 1152px (max-w-6xl) for the poster, studio and wide pages. Side padding is 20px on phones and 32px from 640px up; header and footer respect safe-area insets. The title sits huge top left with the presenter and dates under it, then the live status line, then the lineup.
+
+The lineup is a wrapping flow, not a grid: the headliner takes a full row ruled off by a hairline below it, and the other acts flow inline in the creator's order with 24px (36px from 640px) horizontal and 12px vertical gaps. Sections open with generous top space (64px to 96px) and stack in 40px steps; inside groups, 6px, 8px and 12px steps dominate. The creator's board is a ruled list with a fixed 4.25rem day column. Dialogs become bottom sheets on phones and centered sheets from 640px.
+
+Every interactive target is at least 44px tall. Form fields are 16px on phones so mobile browsers never zoom into them, and 15.2px from 640px up.
+
+## Elevation & Depth
+
+Flat. Depth comes from light and from type weight, not from shadows: the stage beams behind the title, the spotlight behind today's slot, the snow canvas in front of the stock, and the 80% black scrim behind dialogs. The dialog sheet is the only raised plane and it is distinguished by panel-black plus a hairline border, not a shadow.
+
+### Shadow Vocabulary
+- **Lifted while dragging** (`box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.9)`): only on a song being dragged in the studio board, with a 70% white outline. It is a state cue, never a resting style.
+
+### Named Rules
+**The Flat Stock Rule.** Surfaces are flat at rest. A shadow appears only while an item is physically held.
+
+**The Still Stage Rule.** Under prefers-reduced-motion the announcement sequence is skipped, the light rays hold still and the snow is painted as one still frame.
+
+## Shapes
+
+Two languages that never mix. Actions are pills (9999px): every button, the segmented controls, the "No peeking" toast, the live dot. Containers are softly squared: fields and board rows at 8px, the drop tray and warning boxes at 12px, dialog sheets at 16px (top corners only on phones). Album artwork is a near-square sleeve at 3px. Lines are 1px hairlines; dashed hairlines mark empty drop targets. Icons are line icons with a 1.6 stroke and round caps.
+
+## Components
+
+### Buttons
+Confident pills, sentence case, semibold 15.2px with -0.01em tracking, minimum 44px tall.
+- **Shape:** full pill (9999px), 20px side padding.
+- **Holly:** holly fill, white text, a pulsing live dot. Reserved for opening today's act (48px tall). Hover holly-bright, press scales to 0.98.
+- **Primary (white):** white fill, black text. The main creator action (submit, publish, full-width 52px on forms). Hover 85% white.
+- **Ghost:** transparent with a 30% white border, white text; hover 70% border and 6% white wash. Secondary actions such as "Remind me".
+- **Danger:** coral text with a 50% coral border; hover full border and 10% coral wash.
+- **Quiet:** an underlined gray text link at 44px tall for tertiary actions; hover turns white with a 70% underline.
+- **Focus:** a 2px white outline offset 3px, everywhere.
+- **Disabled:** 40% opacity, not-allowed cursor.
+
+### Segmented control
+- **Style:** a pill track with a 30% white border and 4px inset; options are 40px pills. The selected option is white with black text, others are mute and brighten on hover. Real radio inputs underneath; focus draws the white outline on the option.
+
+### Inputs / Fields
+- **Style:** 3% white wash, 30% white border, 8px radius, 12px by 14px padding, white text, faint placeholder. Labels above in small mute text, hints below in extra-small faint text.
+- **Focus:** the border turns white and the wash rises to 5%; no glow.
+- **Error:** an alert-coral message below the form with role alert.
+
+### Dialogs
+- **Style:** panel-black sheet, hairline border, 16px radius, max width 512px, title in the display style at 1.5rem over a hairline, round 44px close button. Enters by rising 24px and fading in over 0.32s on the expo-out curve.
+
+### Navigation
+- **Header:** the wordmark in bold 88% width, and an EN / FR switch in uppercase 0.75rem with 0.08em tracking; current language white, the other faint.
+- **Tabs:** text tabs on a hairline; the active tab is white with a 2px white underline.
+- **Footer:** a hairline, then faint 0.75rem text.
+
+### Lineup slot (signature)
+A button per day: zero-padded day number in mute, then the poster name in the slot's billing tier. States read as opened (artist in white, gold for the headliner), today (white "Out now" with the spotlight beam behind it), missed (outlined with a pine underline), locked (outlined TBA) and coming soon (outlined at 45% opacity). Pressing a locked slot shakes it and shows a white "No peeking" pill. The accessible names "Day N, locked / ready to open / waiting for you / opened / coming soon" are a contract with the browser tests and must not change.
+
+### Link marks (studio board)
+Each song shows one 12px line per platform whose weight encodes match quality: 2px solid white for exact, 1px 70% white for matched, 1px dashed 40% white for search, 1px 12% white for none.
+
+### Reveal
+Artwork resolves from pixels, the artist name scrambles into place in poster type, then the song card rises 28px in over 0.5s. The card leads with the artist, then the song title, then the day caption, then the creator's note set off by a 1px rule on its left.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** set every page on pure black (#000000) and keep the light rays and snow behind the lettering.
+- **Do** use holly only for today's open action, gold only for the headliner, pine only for catch-up.
+- **Do** outline unannounced names with the stroke-under-black-fill technique, 2.5px white at 62% or 3px gold.
+- **Do** size the headliner to its row and bill other acts in the wide and normal tiers.
+- **Do** separate tiers and sections with 1px hairlines (14% white, 30% for control borders).
+- **Do** keep every tap target at least 44px and form fields at 16px on phones.
+- **Do** give text over stage light the black halo.
+- **Do** honor prefers-reduced-motion: skip the announcement, hold the light, paint one still frame of snow.
+
+### Don't:
+- **Don't** use the stage light colors (#ff5a64, #4fd68c, #ffd479) as fills, borders or text.
+- **Don't** put white text on pine or gold.
+- **Don't** draw outlined type with a plain text stroke over a transparent fill.
+- **Don't** build the calendar as doors, gift boxes, a tile grid or a plain list.
+- **Don't** add resting shadows or cards; the only shadow is the drag lift.
+- **Don't** add a second type family or a tinted background.
+- **Don't** change the lineup slot accessible names without updating the browser tests.

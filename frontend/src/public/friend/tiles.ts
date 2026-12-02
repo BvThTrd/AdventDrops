@@ -1,29 +1,9 @@
+import { seededRandom } from '../../shared/random'
 import type { PlatformKey, PublicTrack, Tile } from '../../shared/types'
 
 export type TileStatus = 'locked' | 'today' | 'missed' | 'opened' | 'empty'
 
 const DAY_MS = 24 * 60 * 60 * 1000
-
-function hash(text: string): number {
-  let value = 2166136261
-  for (let index = 0; index < text.length; index++) {
-    value ^= text.charCodeAt(index)
-    value = Math.imul(value, 16777619)
-  }
-  return value >>> 0
-}
-
-/** mulberry32: small, deterministic, good enough to scramble tiles the same way for everyone. */
-export function seededRandom(seed: string): () => number {
-  let state = hash(seed)
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0
-    let mixed = state
-    mixed = Math.imul(mixed ^ (mixed >>> 15), mixed | 1)
-    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61)
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296
-  }
-}
 
 export function tileOrder(tiles: Tile[], slug: string, scrambled: boolean): Tile[] {
   if (!scrambled) return tiles
@@ -41,9 +21,10 @@ export function tileOrder(tiles: Tile[], slug: string, scrambled: boolean): Tile
   return order
 }
 
-export function tileSize(day: number, dayCount: number, slug: string): 'big' | 'wide' | 'normal' {
+/** Billing, as on a lineup poster: the last day headlines and the three days before it come next. */
+export function tileSize(day: number, dayCount: number): 'big' | 'wide' | 'normal' {
   if (day === dayCount) return 'big'
-  return seededRandom(`${slug}:${day}`)() < 0.18 ? 'wide' : 'normal'
+  return dayCount >= 8 && day >= dayCount - 3 ? 'wide' : 'normal'
 }
 
 export function tileStatus(tile: Tile, opened: Set<number>, now: number): TileStatus {

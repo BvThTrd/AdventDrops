@@ -34,7 +34,7 @@ test('a creator builds, previews and publishes a calendar', async ({ page }) => 
 
   const preview = page.locator('section', { hasText: 'Preview' })
   await preview.getByRole('slider').fill('0')
-  await expect(preview.locator('li svg')).toHaveCount(5)
+  await expect(preview.getByText('TBA', { exact: true })).toHaveCount(5)
 
   await page.getByRole('button', { name: 'Publish' }).click()
   const dialog = page.getByRole('dialog', { name: 'Share your calendar' })

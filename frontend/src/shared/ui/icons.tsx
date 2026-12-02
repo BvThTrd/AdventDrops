@@ -10,7 +10,7 @@ function Icon({ size = 18, children, ...props }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -67,5 +67,20 @@ export const MusicIcon = (props: IconProps) => (
     <path d="M9 18V5l11-2v13" />
     <circle cx="6" cy="18" r="3" />
     <circle cx="17" cy="16" r="3" />
+  </Icon>
+)
+export const ArrowUpRightIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M7 17 17 7M8 7h9v9" />
+  </Icon>
+)
+export const CheckIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Icon>
+)
+export const PlayIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M8 5.5v13l10.5-6.5z" />
   </Icon>
 )

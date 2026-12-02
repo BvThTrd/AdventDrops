@@ -1,125 +1,202 @@
 @import "tailwindcss";
 
 @theme {
-  --color-night-950: #05070f;
-  --color-night-900: #0a0e1a;
-  --color-night-800: #131b33;
-  --color-night-700: #1d2748;
-  --color-night-600: #2a3760;
-  --color-ink: #eaf2ff;
-  --color-mute: #93a1c4;
-  --color-neon: #ff3d5a;
-  --color-mint: #22e3a0;
-  --color-gold: #ffc94a;
-  --font-display: "Unbounded Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-*: initial;
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-ink: #ffffff;
+  --color-body: #d6d8e1;
+  --color-mute: #9b9eac;
+  --color-faint: #767986;
+  --color-rule: rgb(255 255 255 / 0.14);
+  --color-rule-strong: rgb(255 255 255 / 0.3);
+  --color-panel: #0c0d10;
+  --color-holly: #c8102e;
+  --color-holly-bright: #d4213d;
+  --color-gold: #f2c14e;
+  --color-pine: #2f9e63;
+  --color-light-red: #ff5a64;
+  --color-light-green: #4fd68c;
+  --color-light-gold: #ffd479;
+  --color-alert: #ff8170;
+  --color-caution: #ffd27f;
+  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   html {
     color-scheme: dark;
+    background: var(--color-black);
+    scrollbar-color: #34363e var(--color-black);
+    scrollbar-width: thin;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply min-h-dvh bg-night-900 font-sans text-ink antialiased;
-    background-image: linear-gradient(180deg, var(--color-night-900) 0%, var(--color-night-800) 100%);
-    background-attachment: fixed;
+    @apply min-h-dvh font-sans text-body antialiased;
+    caret-color: var(--color-white);
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.24em;
+    text-decoration-thickness: 1px;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-gold);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-white);
+    outline-offset: 3px;
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--color-neon) 45%, transparent);
+    background: var(--color-white);
+    color: var(--color-black);
+  }
+
+  input[type="range"] {
+    accent-color: var(--color-white);
   }
 }
 
-@utility glass {
-  background: rgb(255 255 255 / 0.06);
-  border: 1px solid rgb(255 255 255 / 0.12);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+@utility type-title {
+  font-weight: 640;
+  font-stretch: 96%;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: var(--color-ink);
+}
+
+@utility type-poster {
+  font-weight: 820;
+  font-stretch: 76%;
+  letter-spacing: -0.005em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+/* Stroke under a black fill: hides the variable font's overlapping contours. */
+@utility type-outline {
+  color: var(--color-black);
+  -webkit-text-stroke: 2.5px rgb(255 255 255 / 0.62);
+  paint-order: stroke fill;
+}
+
+@utility type-outline-gold {
+  color: var(--color-black);
+  -webkit-text-stroke: 3px var(--color-gold);
+  paint-order: stroke fill;
+}
+
+/* Keeps text contrast where a stage light passes behind it. */
+@utility text-halo {
+  text-shadow:
+    0 0 2px rgb(0 0 0 / 0.9),
+    0 0 14px rgb(0 0 0 / 0.85);
+}
+
+@utility type-meta {
+  font-size: 0.75rem;
+  font-weight: 560;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-mute);
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[0.95rem] font-semibold tracking-[-0.01em] transition duration-150 ease-out select-none disabled:cursor-not-allowed disabled:opacity-40;
 }
 
 @utility btn-primary {
-  @apply btn bg-neon text-white shadow-[0_0_24px_rgb(255_61_90/0.35)] hover:brightness-110;
+  @apply btn bg-white text-black hover:bg-white/85 active:scale-[0.98];
 }
 
-@utility btn-mint {
-  @apply btn bg-mint text-night-900 hover:brightness-110;
+@utility btn-holly {
+  @apply btn bg-holly text-white hover:bg-holly-bright active:scale-[0.98];
 }
 
 @utility btn-ghost {
-  @apply btn border border-white/15 bg-white/5 text-ink hover:bg-white/10;
+  @apply btn border border-rule-strong text-ink hover:border-white/70 hover:bg-white/[0.06];
+}
+
+@utility btn-danger {
+  @apply btn border border-alert/50 text-alert hover:border-alert hover:bg-alert/10;
+}
+
+@utility btn-quiet {
+  @apply inline-flex min-h-11 items-center gap-1.5 text-sm text-mute underline decoration-white/25 underline-offset-4 transition hover:text-ink hover:decoration-white/70;
 }
 
 @utility field {
-  @apply w-full rounded-xl border border-white/15 bg-night-950/60 px-4 py-3 text-ink placeholder:text-mute/70 focus:border-gold focus:outline-none;
+  @apply w-full rounded-lg border border-rule-strong bg-white/[0.03] px-3.5 py-3 text-base text-ink transition sm:text-[0.95rem] placeholder:text-faint focus:border-white focus:bg-white/[0.05] focus:outline-none;
 }
 
 @layer components {
-  .eq-bar {
-    transform-origin: bottom;
-    animation: eq-pulse 1.2s ease-in-out infinite;
-  }
-
-  .vinyl {
-    position: relative;
-    border-radius: 9999px;
-    background:
-      radial-gradient(circle, transparent 30%, rgb(0 0 0 / 0.35) 31%, transparent 33%),
-      repeating-radial-gradient(circle, #121212 0 2px, #1d1d22 2px 4px);
-    box-shadow: 0 0 28px rgb(255 201 74 / 0.45);
-    animation: spin 3.2s linear infinite;
-  }
-
-  .vinyl-label {
+  /* A short stage beam that lands on today's slot, behind the lettering. */
+  .spotlight {
     position: absolute;
-    inset: 31%;
-    border-radius: 9999px;
-    background-color: var(--color-gold);
-    background-position: center;
-    background-size: cover;
+    z-index: -1;
+    left: 50%;
+    bottom: 70%;
+    width: 22px;
+    height: var(--beam-length, 6.5rem);
+    translate: -50% 0;
+    transform-origin: bottom center;
+    pointer-events: none;
+    background:
+      linear-gradient(to top, var(--color-light-gold), var(--color-light-red) 65%, transparent) center / 2px 100% no-repeat,
+      linear-gradient(to right, transparent, rgb(255 212 121 / 0.3), transparent);
+    mask-image: linear-gradient(to top, black 30%, transparent);
+    animation: beam-sway 7s ease-in-out infinite alternate;
   }
 
-  .vinyl-label::after {
+  .live-dot {
+    position: relative;
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: currentColor;
+  }
+
+  .live-dot::after {
     content: "";
     position: absolute;
-    inset: 42%;
-    border-radius: 9999px;
-    background: var(--color-night-900);
-  }
-
-  .aurora {
-    position: absolute;
-    border-radius: 9999px;
-    opacity: 0.35;
-    animation: aurora-drift 24s ease-in-out infinite alternate;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: live-ping 1.8s var(--ease-out-expo) infinite;
   }
 }
 
-@keyframes eq-pulse {
-  0%,
-  100% {
-    transform: scaleY(0.72);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes aurora-drift {
+@keyframes beam-sway {
   from {
-    transform: translate3d(-8%, -4%, 0) scale(1);
+    rotate: -5deg;
   }
   to {
-    transform: translate3d(8%, 6%, 0) scale(1.15);
+    rotate: 5deg;
+  }
+}
+
+@keyframes live-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
   }
 }
 
