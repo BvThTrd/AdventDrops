@@ -18,7 +18,7 @@ function Half() {
 export function LogoMark({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 200 60" className={className} aria-hidden="true">
-      <g className="logo-line" fill="none" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+      <g className="logo-line" fill="none" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
         <g>
           <Half />
         </g>

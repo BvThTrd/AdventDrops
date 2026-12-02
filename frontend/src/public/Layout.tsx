@@ -17,9 +17,9 @@ export function Layout({ children, wide = false, stage }: Props) {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:px-8">
         <Link
           to="/"
-          className="logo-link -ml-1 flex min-h-11 items-center gap-2.5 text-base font-bold tracking-[-0.02em] text-ink [font-stretch:88%]"
+          className="logo-link -ml-0.5 flex min-h-11 items-center gap-2 text-base font-bold tracking-[-0.02em] text-ink [font-stretch:88%]"
         >
-          <LogoMark className="h-7 w-auto shrink-0" />
+          <LogoMark className="h-5 w-auto shrink-0" />
           {t('app.name')}
         </Link>
         <div className="flex items-center" role="group" aria-label={t('nav.language')}>
