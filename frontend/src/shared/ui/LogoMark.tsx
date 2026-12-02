@@ -1,18 +1,31 @@
-/** The Advent Drops mark: an eighth note whose head is the day's drop, in holly. */
+const WAVE = 'M6 30H24L27 25L30 30H38L42 9L47 51L51 30H58L60.5 23.5L63 34L65 30H97'
+const LOOP = 'M97 28C92 20 84 10.5 77 10.5C71 10.5 68.5 16.5 71.5 21.5C74.5 26.5 86 28.5 97 29.5'
+const TAIL = 'M98 33L89 51L93.4 48.6L95.6 53.6L100.6 34'
+
+function Half() {
+  return (
+    <>
+      <g className="logo-wave">
+        <path d={WAVE} />
+      </g>
+      <path d={LOOP} />
+      <path d={TAIL} />
+    </>
+  )
+}
+
+/** The wave bow: one red line that beats like a pulse and ties a bow in the middle, the day's song as a gift. */
 export function LogoMark({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="13 8 38 49" className={className} aria-hidden="true">
-      <g transform="translate(-2.5 -1.5)">
-        <path fill="currentColor" d="M35 11h5v26h-5z" />
-        <path
-          fill="currentColor"
-          d="M40 11c5.2 2.9 11.6 7 11.6 15.4 0 3.6-1.3 6.4-3.3 8.8.9-3.4.4-6.8-2-9.3-1.8-1.9-3.9-3.1-6.3-3.6z"
-        />
-        <path
-          className="logo-drop"
-          transform="translate(26.3 47.6) rotate(40)"
-          d="M0-19C3.4-12.6 9-7.6 9 0A9 9 0 1 1-9 0C-9-7.6-3.4-12.6 0-19Z"
-        />
+    <svg viewBox="0 0 200 60" className={className} aria-hidden="true">
+      <g className="logo-line" fill="none" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+        <g>
+          <Half />
+        </g>
+        <g transform="translate(200 0) scale(-1 1)">
+          <Half />
+        </g>
+        <circle cx="100" cy="29.5" r="3.6" />
       </g>
     </svg>
   )

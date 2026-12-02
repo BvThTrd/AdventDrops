@@ -192,7 +192,7 @@ A black-and-white poster with three rationed Christmas inks and a separate set o
 - **Caution Amber** (caution-amber): warnings such as an unsaved edit link, open days on the board, a typo hint. Open decision: its hue sits close to Headliner Gold; a reviewer flagged this as optional, and it is not yet resolved whether caution should move away from gold.
 
 ### Named Rules
-**The Three Inks Rule.** Holly means today, gold means the headliner and the act of publishing it, pine means catch-up. No ink takes another meaning and none is used for decoration. The logo's drop is holly for the same reason: it is the day's drop.
+**The Three Inks Rule.** Holly means today, gold means the headliner and the act of publishing it, pine means catch-up. No ink takes another meaning and none is used for decoration. The logo is holly for the same reason: it is the ribbon on each day's song.
 
 **The Light Is Not Paint Rule.** light-red, light-green and light-gold appear only as emitted light (beams, glow, spotlight, and the rating flame, the one light drawn as a shape). They are never a fill, border or text color.
 
@@ -274,7 +274,7 @@ Confident pills, sentence case, semibold 15.2px with -0.01em tracking, minimum 4
 - **Style:** panel-black sheet, hairline border, 16px radius, max width 512px, title in the display style at 1.5rem over a hairline, round 44px close button. Enters by rising 24px and fading in over 0.32s on the expo-out curve.
 
 ### Navigation
-- **Header:** the logo lockup (the mark 28px high, an 8px gap, then "Advent Drops" in bold 88% width at 1rem), and an EN / FR switch in uppercase 0.75rem with 0.08em tracking; current language white, the other faint. Hovering the lockup makes the mark nod 9 degrees, like a head catching the beat.
+- **Header:** the logo lockup (the wave bow 20px high, an 8px gap, then "Advent Drops" in bold 88% width at 1rem), and an EN / FR switch in uppercase 0.75rem with 0.08em tracking; current language white, the other faint. Hovering the lockup makes the pulse beat once.
 - **Browser tab:** the title names the view first, then what it belongs to: "Calendar . <calendar>", "My Drops (3) . <calendar>", "Day 8 . <artist>" while a song is open, "Studio . <calendar>", and "<page> . Advent Drops" elsewhere (a middle dot separates the parts).
 - **Tabs:** text tabs on a hairline; the active tab is white with a 2px white underline.
 - **Footer:** a hairline, then faint 0.75rem text.
@@ -296,15 +296,16 @@ A disclosure under the studio header, open by default once the calendar is publi
 
 ## Logo
 
-**The Drop.** An eighth note whose head is a drop: a teardrop tilted 40 degrees, its point joining the foot of the stem, falling down and to the left. Stem and flag are ink white; the drop is holly bright (#d4213d), the day's song falling into place. It replaced a gold star in December 2026 because the mark had to say music.
+**The Wave Bow.** One holly line (#d4213d) that beats like a pulse, a flat run, a small blip, a tall spike, a second blip, and ties a bow in the middle: two loops, a round knot and two notched tails. Music and a gift in one stroke, the day's song unwrapped. It replaced the Drop note on 2026-12-02, redrawn as clean vector from the user's own reference image.
 
-- **Construction:** drawn on a 64 unit grid with flat fills only: a 5 unit stem, a classic flag, the drop built from a 9 unit circle and its point. No gradient, stroke, shadow or outline on the mark.
-- **Tab icon:** the mark on a black rounded square (corner radius 15 of 64), as `favicon.svg`, with a 32px PNG fallback. The Apple touch icon (180px) is the same mark on a full-bleed black square, since iOS rounds it.
-- **Lockup:** the bare mark, 28px high, then the wordmark "Advent Drops" in bold 88% width with an 8px gap; the mark's drop hangs below the baseline like a descender.
-- **Link preview (og.png, 1200 by 630):** the red and green beams cross over the mark, "Advent Drops" in the display style at 136px, the tagline in silver below, snow around.
-- **Clear space and sizes:** keep at least the drop's width clear around the mark. Smallest uses: 16px in a tab, 24px in the interface.
-- **Don't:** recolor the drop outside holly, put the bare mark on a light background (use the black tile), rotate it at rest, stretch it, or bring back a star.
-- **Source:** `frontend/public/favicon.svg` is the master; `npm run brand:assets` re-renders the PNGs and og.png from it.
+- **Construction:** a 200 by 60 grid with the ribbon line at y 30 through the knot at x 100; the right half mirrors the left exactly. Monoline: round caps and joins, no fill, no gradient, no glow, no shadow, unlike the neon reference.
+- **Variants:** the wave bow (`logo.svg`) for the header and large uses; the bow alone on a short stretch of ribbon for the tab icon (`favicon.svg`, on a black rounded square, corner radius 17.8 of 76, with a 32px PNG) and the Apple touch icon (180px, full-bleed black). The wave is unreadable at 16px, so icons drop it.
+- **Stroke by size:** 2 units for large uses such as the link preview, 4 in the 20px header, 5 for the tab icon.
+- **Lockup:** the wave bow 20px high (shorter than the wordmark beside it), an 8px gap, then the wordmark "Advent Drops" in bold 88% width. Hovering the lockup makes the pulse beat once (the wave stretches to 130% and settles); the bow holds still.
+- **Link preview (og.png, 1200 by 630):** the wave bow 660px wide under the crossed red and green beams, "Advent Drops" in the display style at 136px, the tagline in silver, snow around.
+- **Clear space and sizes:** keep the height of a bow loop clear around the mark. Smallest uses: the wave bow 18px high, the bow icon 16px.
+- **Don't:** add the neon glow back, recolor the line outside holly, put the line on a light background without the black tile, separate the bow from the line, or animate it at rest.
+- **Source:** `frontend/public/logo.svg` and `frontend/public/favicon.svg` are the masters; `npm run brand:assets` re-renders the PNGs and og.png from them.
 
 ## Do's and Don'ts
 

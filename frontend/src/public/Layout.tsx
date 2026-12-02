@@ -19,7 +19,7 @@ export function Layout({ children, wide = false, stage }: Props) {
           to="/"
           className="logo-link -ml-0.5 flex min-h-11 items-center gap-2 text-base font-bold tracking-[-0.02em] text-ink [font-stretch:88%]"
         >
-          <LogoMark className="logo-mark h-7 w-auto shrink-0" />
+          <LogoMark className="h-5 w-auto shrink-0" />
           {t('app.name')}
         </Link>
         <div className="flex items-center" role="group" aria-label={t('nav.language')}>
