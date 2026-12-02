@@ -51,7 +51,10 @@
       "bad_order": "Each day holds one song.",
       "disabled": "This calendar was disabled by the site admin.",
       "not_found": "Not found.",
-      "invalid_request": "Some fields are not valid."
+      "invalid_request": "Some fields are not valid.",
+      "not_open": "This day is not open yet.",
+      "no_song": "There is no song on this day.",
+      "rate_limited": "Slow down a little, then try again."
     },
     "wrongBaseUrl": "This site is set up for {{expected}}, but you opened it at {{actual}}. If you run this site, set PUBLIC_BASE_URL to {{actual}} and restart it. Otherwise, tell the person who runs it."
   },
@@ -59,7 +62,8 @@
     "title": "Privacy",
     "noAccounts": "Advent Drops has no accounts, no email and no ads.",
     "securityLogs": "To protect invite codes and the admin area, the server records the IP address and browser name of sign-in attempts. These security logs are deleted after 30 days.",
-    "cookies": "People who create a calendar get a session cookie that keeps them signed in for 60 days. Friends get no cookie: the tiles you opened and your favorite platform stay in this browser (local storage).",
+    "cookies": "People who create a calendar get a session cookie that keeps them signed in for 60 days. Friends get no cookie unless they rate a song (see below). The tiles you opened and your favorite platform stay in this browser (local storage).",
+    "ratings": "When you rate a song, your browser keeps a random token in a cookie (up to 400 days) so you can change your rating later. The server stores your score with a fingerprint of that token, a different one for each calendar, and never your IP address. The person who made the calendar sees averages and counts, never who gave which score.",
     "players": "Songs open on the music platforms you choose. Their players load only when you press play, and those platforms then apply their own privacy rules.",
     "report": "To report a calendar, use the link at the bottom of its page."
   },
@@ -178,6 +182,36 @@
       "pretend": "Pretend it is {{date}}",
       "hint": "This is what your friends see that day. Locked tiles reveal nothing.",
       "full": "Open the full preview"
+    },
+    "ratings": {
+      "title": "Friends' ratings",
+      "summary_one": "{{average}} out of 5, {{count}} rating",
+      "summary_other": "{{average}} out of 5, {{count}} ratings",
+      "empty": "No ratings yet. Friends rate each song from its card, from a shivering face to a flame. You will see the scores here, never who gave them.",
+      "votes_one": "{{count}} rating",
+      "votes_other": "{{count}} ratings",
+      "friends_one": "{{count}} friend",
+      "friends_other": "{{count}} friends",
+      "byFriends": "{{ratings}} from {{friends}}",
+      "distribution": "How they rated",
+      "share": "{{label}}: {{count}} ({{percent}}%)",
+      "perDay": "Average by day",
+      "chartLabel": "Average rating of each day, from 1 to 5. Use the arrow keys to move between days. The table below lists every value.",
+      "chartHint": "Hover or tap a day",
+      "dayDetail": "Day {{day}}, {{artist}}: {{average}} out of 5, {{votes}}",
+      "songs": "Song by song",
+      "songsCaption": "Average rating and number of ratings for each song",
+      "sort": {
+        "order": "Running order",
+        "best": "Top rated"
+      },
+      "columns": {
+        "day": "Day",
+        "song": "Song",
+        "average": "Average",
+        "count": "Ratings"
+      },
+      "notRated": "Not rated yet"
     }
   },
   "publish": {
@@ -272,5 +306,21 @@
         "body": "They open today's song, catch up on the days they missed and keep every song in My Drops."
       }
     }
+  },
+  "rating": {
+    "legend": "Your rating",
+    "prompt": "Rate this song",
+    "labels": {
+      "1": "Not my thing",
+      "2": "Meh",
+      "3": "Nice",
+      "4": "Love it",
+      "5": "Fire"
+    },
+    "option": "{{score}} out of 5: {{label}}",
+    "saved": "Saved",
+    "failed": "Not saved. {{reason}}",
+    "loadFailed": "Your earlier ratings could not be loaded. {{reason}}",
+    "yours": "Your rating: {{label}}"
   }
 }

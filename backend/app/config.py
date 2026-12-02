@@ -129,6 +129,7 @@ class Keys:
     invite_fernet: Fernet
     pow_hmac: bytes
     ip_hash: bytes
+    listener: bytes
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "Keys":
@@ -138,6 +139,7 @@ class Keys:
             invite_fernet=Fernet(base64.urlsafe_b64encode(_derive(secret, "invite-encryption"))),
             pow_hmac=_derive(secret, "proof-of-work"),
             ip_hash=_derive(secret, "ip-hash"),
+            listener=_derive(secret, "listener"),
         )
 
 

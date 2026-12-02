@@ -82,3 +82,7 @@ export type FriendCalendar = {
   server_now: string
   tiles: Tile[]
 }
+
+export type ScoreStats = { count: number; average: number | null; distribution: number[] }
+export type TrackRatings = ScoreStats & { track_id: number }
+export type CalendarRatings = { listeners: number; overall: ScoreStats; tracks: TrackRatings[] }

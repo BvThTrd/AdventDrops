@@ -57,7 +57,7 @@ def test_derived_keys_are_distinct_and_stable(tmp_path: Path) -> None:
     settings = make_settings(tmp_path)
     keys, again = Keys.from_settings(settings), Keys.from_settings(settings)
     assert keys.invite_lookup == again.invite_lookup
-    assert len({keys.invite_lookup, keys.pow_hmac, keys.ip_hash}) == 3
+    assert len({keys.invite_lookup, keys.pow_hmac, keys.ip_hash, keys.listener}) == 4
 
 
 def test_migrations_match_models(tmp_path: Path) -> None:

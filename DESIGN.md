@@ -123,6 +123,17 @@ components:
     textColor: "{colors.mute-gray}"
     rounded: "{rounded.pill}"
     height: "40px"
+  rating-face:
+    textColor: "{colors.mute-gray}"
+    rounded: "{rounded.pill}"
+    width: "52px"
+    height: "52px"
+  rating-face-chosen:
+    backgroundColor: "{colors.ink-white}"
+    textColor: "{colors.stage-black}"
+    rounded: "{rounded.pill}"
+    width: "40px"
+    height: "40px"
   dialog:
     backgroundColor: "{colors.panel-black}"
     textColor: "{colors.body-silver}"
@@ -183,7 +194,7 @@ A black-and-white poster with three rationed Christmas inks and a separate set o
 ### Named Rules
 **The Three Inks Rule.** Holly means today, gold means the headliner and the act of publishing it, pine means catch-up. No ink takes another meaning and none is used for decoration.
 
-**The Light Is Not Paint Rule.** light-red, light-green and light-gold appear only as emitted light (beams, glow, spotlight). They are never a fill, border or text color.
+**The Light Is Not Paint Rule.** light-red, light-green and light-gold appear only as emitted light (beams, glow, spotlight, and the rating flame, the one light drawn as a shape). They are never a fill, border or text color.
 
 **The White Under Holly Rule.** White text sits on holly only. Pine is never a fill under white text; gold fills only the Publish pill, always under black text.
 
@@ -272,6 +283,12 @@ Each song shows one 12px line per platform whose weight encodes match quality: 2
 ### Reveal
 Artwork resolves from pixels, the artist name scrambles into place in poster type, then the song card rises 28px in over 0.5s. The card leads with the artist, then the song title, then the day caption, then the creator's note set off by a 1px rule on its left.
 
+### Rating faces (signature)
+Five line faces drawn like the icon set (1.8 stroke in a 40 unit box, round caps), mute at rest and white on hover, in a row of 52px round targets over real radio inputs: a shivering face with chattering teeth and a frost star (1, "Not my thing"), a side-eyed flat mouth (2, "Meh"), a blinking smile (3, "Nice"), a laugh that nods to the beat under a floating eighth note (4, "Love it") and a flame (5, "Fire"). Hovering a face plays its gesture. The chosen face turns solid, a white disc with black features that pops in at 1.12 scale and loops its gesture with long rests; the other faces drop to 50% opacity. The flame is outlined and gently flickering at rest; chosen, it fills with a holly to light-red to orange body and a warm white core, glows softly and sheds three gold embers. One caption names the face under the pointer or the chosen one, and "Saved" with a check confirms. Faces appear solid and still in My Drops and in the studio; under reduced motion every gesture stops and the states stay.
+
+### Ratings view (studio)
+A disclosure under the studio header, open by default once the calendar is published, with the summary ("3.8 out of 5, 28 ratings") in its heading. The overall average is the one hero figure, in the display style up to 6rem, beside the solid, live face of its rounded score; a sentence counts ratings and friends; "How they rated" lists five face-labeled 8px white bars on a 10% white track with their counts. "Average by day" is a column chart in the running order: hairline gridlines at 1 to 5 marked by small outline faces instead of numbers, columns at most 12px wide with 4px rounded tops at 80% white; the pointed or focused day turns full white, the rest drop to 25%, and a line above the chart reads it out (day, face, average, count, artist). Arrow keys walk the rated days. "Song by song" is its table twin, ruled like the board, sorted by running order or top rated. Only averages and counts are shown, never who gave which score.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -293,3 +310,4 @@ Artwork resolves from pixels, the artist name scrambles into place in poster typ
 - **Don't** add resting shadows or cards; the only shadow is the drag lift.
 - **Don't** add a second type family or a tinted background.
 - **Don't** change the lineup slot accessible names without updating the browser tests.
+- **Don't** draw the rating faces as filled yellow emoji; they are line faces that turn white when chosen, and only the flame carries color.

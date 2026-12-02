@@ -51,7 +51,10 @@
       "bad_order": "Chaque jour accueille une seule chanson.",
       "disabled": "Ce calendrier a \u00e9t\u00e9 d\u00e9sactiv\u00e9 par l'admin du site.",
       "not_found": "Introuvable.",
-      "invalid_request": "Certains champs ne sont pas valides."
+      "invalid_request": "Certains champs ne sont pas valides.",
+      "not_open": "Ce jour n'est pas encore ouvert.",
+      "no_song": "Il n'y a pas de son ce jour-l\u00e0.",
+      "rate_limited": "Doucement, r\u00e9essaie dans un instant."
     },
     "wrongBaseUrl": "Ce site est configur\u00e9 pour {{expected}}, mais tu l'as ouvert \u00e0 {{actual}}. Si c'est toi qui g\u00e8res le site, mets PUBLIC_BASE_URL \u00e0 {{actual}} puis red\u00e9marre-le. Sinon, pr\u00e9viens la personne qui le g\u00e8re."
   },
@@ -59,7 +62,8 @@
     "title": "Confidentialit\u00e9",
     "noAccounts": "Advent Drops n'a ni comptes, ni courriel, ni publicit\u00e9.",
     "securityLogs": "Pour prot\u00e9ger les codes d'invitation et l'espace d'administration, le serveur enregistre l'adresse IP et le navigateur des tentatives de connexion. Ces journaux de s\u00e9curit\u00e9 sont effac\u00e9s apr\u00e8s 30 jours.",
-    "cookies": "Les personnes qui cr\u00e9ent un calendrier re\u00e7oivent un cookie de session valide 60 jours. Les amis n'en re\u00e7oivent aucun : les cases ouvertes et la plateforme pr\u00e9f\u00e9r\u00e9e restent dans ce navigateur (stockage local).",
+    "cookies": "Les personnes qui cr\u00e9ent un calendrier re\u00e7oivent un cookie de session valide 60 jours. Les amis n'en re\u00e7oivent aucun, sauf s'ils notent un son (voir plus bas). Les cases ouvertes et la plateforme pr\u00e9f\u00e9r\u00e9e restent dans ce navigateur (stockage local).",
+    "ratings": "Quand tu notes un son, ton navigateur garde un jeton al\u00e9atoire dans un cookie (jusqu'\u00e0 400 jours) pour que tu puisses changer ta note plus tard. Le serveur enregistre ta note avec une empreinte de ce jeton, diff\u00e9rente pour chaque calendrier, et jamais ton adresse IP. La personne qui a cr\u00e9\u00e9 le calendrier voit des moyennes et des totaux, jamais qui a donn\u00e9 quelle note.",
     "players": "Les chansons s'ouvrent sur les plateformes de musique de ton choix. Leurs lecteurs ne se chargent que quand tu appuies sur lecture, et ces plateformes appliquent alors leurs propres r\u00e8gles de confidentialit\u00e9.",
     "report": "Pour signaler un calendrier, utilise le lien en bas de sa page."
   },
@@ -178,6 +182,36 @@
       "pretend": "Faisons comme si on \u00e9tait le {{date}}",
       "hint": "Voici ce que tes amis voient ce jour-l\u00e0. Les cases ferm\u00e9es ne r\u00e9v\u00e8lent rien.",
       "full": "Ouvrir l'aper\u00e7u complet"
+    },
+    "ratings": {
+      "title": "Notes des amis",
+      "summary_one": "{{average}} sur 5, {{count}} note",
+      "summary_other": "{{average}} sur 5, {{count}} notes",
+      "empty": "Pas encore de notes. Tes amis notent chaque son depuis sa carte, du visage qui grelotte \u00e0 la flamme. Tu verras les notes ici, jamais qui les a donn\u00e9es.",
+      "votes_one": "{{count}} note",
+      "votes_other": "{{count}} notes",
+      "friends_one": "{{count}} ami",
+      "friends_other": "{{count}} amis",
+      "byFriends": "{{ratings}} de {{friends}}",
+      "distribution": "R\u00e9partition",
+      "share": "{{label}} : {{count}} ({{percent}} %)",
+      "perDay": "Moyenne par jour",
+      "chartLabel": "Note moyenne de chaque jour, de 1 \u00e0 5. Les fl\u00e8ches du clavier passent d'un jour \u00e0 l'autre. Le tableau dessous donne toutes les valeurs.",
+      "chartHint": "Survole ou touche un jour",
+      "dayDetail": "Jour {{day}}, {{artist}} : {{average}} sur 5, {{votes}}",
+      "songs": "Son par son",
+      "songsCaption": "Note moyenne et nombre de notes de chaque son",
+      "sort": {
+        "order": "Ordre des jours",
+        "best": "Mieux not\u00e9s"
+      },
+      "columns": {
+        "day": "Jour",
+        "song": "Son",
+        "average": "Moyenne",
+        "count": "Notes"
+      },
+      "notRated": "Pas encore not\u00e9"
     }
   },
   "publish": {
@@ -272,5 +306,21 @@
         "body": "Ils ouvrent la chanson du jour, rattrapent les jours manqu\u00e9s et gardent toutes les chansons dans Mes Drops."
       }
     }
+  },
+  "rating": {
+    "legend": "Ta note",
+    "prompt": "Note ce son",
+    "labels": {
+      "1": "Pas mon truc",
+      "2": "Bof",
+      "3": "Sympa",
+      "4": "J'adore",
+      "5": "Le feu"
+    },
+    "option": "{{score}} sur 5 : {{label}}",
+    "saved": "Enregistr\u00e9",
+    "failed": "Pas enregistr\u00e9. {{reason}}",
+    "loadFailed": "Impossible de charger tes notes. {{reason}}",
+    "yours": "Ta note : {{label}}"
   }
 }

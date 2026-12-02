@@ -419,6 +419,14 @@
       "description": "The poster running order: gold outlined headliner on its own ruled row, acts flowing below in billing tiers.",
       "html": "<ol class=\"ds-lineup\"><li class=\"ds-head\"><span class=\"ds-day\">24</span><span class=\"ds-name ds-gold-outline\">The Big Drop</span></li><li><span class=\"ds-day\">02</span><span class=\"ds-name\">Tino Rossi</span></li><li><span class=\"ds-day\">08</span><span class=\"ds-name ds-today\">Out now<span class=\"ds-beam\"></span></span></li><li><span class=\"ds-day\">03</span><span class=\"ds-name ds-outline ds-missed\">Catch up</span></li><li><span class=\"ds-day\">13</span><span class=\"ds-name ds-outline\">TBA</span></li></ol>",
       "css": ".ds-lineup{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 24px;margin:0;padding:0;list-style:none;background:#000;font-family:\"Mona Sans Variable\",system-ui,sans-serif}.ds-lineup li{display:flex;gap:6px;align-items:flex-start}.ds-head{width:100%;padding-bottom:20px;border-bottom:1px solid rgb(255 255 255 / .14)}.ds-head .ds-name{font-size:88px}.ds-day{margin-top:.15em;color:#9b9eac;font-size:.7rem;font-weight:600;font-variant-numeric:tabular-nums}.ds-name{position:relative;isolation:isolate;font-size:2.2rem;font-weight:820;font-stretch:76%;line-height:.9;letter-spacing:-0.005em;text-transform:uppercase;color:#fff;cursor:pointer;transition:opacity .2s}.ds-name:hover{opacity:.75}.ds-outline{color:#000;-webkit-text-stroke:2.5px rgb(255 255 255 / .62);paint-order:stroke fill}.ds-gold-outline{color:#000;-webkit-text-stroke:3px #f2c14e;paint-order:stroke fill}.ds-missed{text-decoration:underline;text-decoration-color:#2f9e63;text-decoration-thickness:3px;text-underline-offset:.14em}.ds-beam{position:absolute;z-index:-1;left:50%;bottom:70%;width:22px;height:4rem;translate:-50% 0;background:linear-gradient(to top,#ffd479,#ff5a64 65%,transparent) center/2px 100% no-repeat,linear-gradient(to right,transparent,rgb(255 212 121 / .3),transparent);mask-image:linear-gradient(to top,black 30%,transparent)}"
+    },
+    {
+      "name": "Rating Faces",
+      "kind": "input",
+      "refersTo": "rating-face",
+      "description": "Five line faces over radio inputs; the chosen one turns solid white with black features, only the flame carries color.",
+      "html": "<div class=\"ds-rating\"><svg class=\"ds-face\" viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14.5\"/><path d=\"M12.8 15.6 15.8 17.2 12.8 18.8M27.2 15.6 24.2 17.2 27.2 18.8M14 25 16 23.4 18 25 20 23.4 22 25 24 23.4 26 25\"/></svg><svg class=\"ds-face\" viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14.5\"/><path d=\"M12.5 15.4h4.6M22.9 15.4h4.6M14.6 25.7 25.4 24.3\"/><circle class=\"ds-dot\" cx=\"15.7\" cy=\"17.8\" r=\"1.35\"/><circle class=\"ds-dot\" cx=\"26.1\" cy=\"17.8\" r=\"1.35\"/></svg><svg class=\"ds-face\" viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14.5\"/><circle class=\"ds-dot\" cx=\"15\" cy=\"16.8\" r=\"1.7\"/><circle class=\"ds-dot\" cx=\"25\" cy=\"16.8\" r=\"1.7\"/><path d=\"M14 23.4q6 5.2 12 0\"/></svg><svg class=\"ds-face ds-face-on\" viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"20\" r=\"14.5\"/><path d=\"M12.6 17.6q2.4-3.4 4.8 0M22.6 17.6q2.4-3.4 4.8 0M13.2 22.2h13.6q-.4 7.4-6.8 7.4t-6.8-7.4z\"/></svg><svg class=\"ds-face\" viewBox=\"0 0 40 40\"><path d=\"M20 3.6c1.6 5.6 8.6 9 8.6 18.6 0 7.4-3.9 12.8-8.6 12.8s-8.6-5.4-8.6-12.4c0-5 3-8 4.6-11.6.8 3 2 4.9 3.5 5.6-.6-4.5-.6-8.9.5-13z\"/><path d=\"M20 19.2c2 3.4 4.6 5.4 4.6 9.3 0 3-2.1 5-4.6 5s-4.6-2-4.6-5c0-3 2.6-5.5 4.6-9.3z\"/></svg></div>",
+      "css": ".ds-rating{display:flex;gap:6px}.ds-face{width:40px;height:40px;padding:6px;box-sizing:content-box;border-radius:9999px;fill:none;stroke:#9b9eac;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ds-face .ds-dot{fill:#9b9eac;stroke:none}.ds-face:hover{stroke:#fff;background:rgb(255 255 255 / .06)}.ds-face-on circle:first-child{fill:#fff;stroke:#fff}.ds-face-on path{stroke:#000}"
     }
   ],
   "narrative": {
@@ -440,7 +448,7 @@
       },
       {
         "name": "The Light Is Not Paint Rule",
-        "body": "light-red, light-green and light-gold appear only as emitted light (beams, glow, spotlight). They are never a fill, border or text color.",
+        "body": "light-red, light-green and light-gold appear only as emitted light (beams, glow, spotlight, and the rating flame, the one light drawn as a shape). They are never a fill, border or text color.",
         "section": "colors"
       },
       {
@@ -492,7 +500,8 @@
       "Don't build the calendar as doors, gift boxes, a tile grid or a plain list.",
       "Don't add resting shadows or cards; the only shadow is the drag lift.",
       "Don't add a second type family or a tinted background.",
-      "Don't change the lineup slot accessible names without updating the browser tests."
+      "Don't change the lineup slot accessible names without updating the browser tests.",
+      "Don't draw the rating faces as filled yellow emoji; they are line faces that turn white when chosen, and only the flame carries color."
     ]
   }
 }

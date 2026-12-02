@@ -2,6 +2,7 @@ import { api } from '../../shared/api'
 import type {
   CalendarDetail,
   CalendarInput,
+  CalendarRatings,
   CalendarSummary,
   FriendCalendar,
   PlatformKey,
@@ -36,6 +37,7 @@ export const creatorApi = {
   unpublish: (id: number) => api<CalendarSummary>(`/calendars/${id}/unpublish`, { method: 'POST' }),
   rotateEditLink: (id: number) =>
     api<{ edit_url: string }>(`/calendars/${id}/edit-link`, { method: 'POST' }),
+  ratings: (id: number) => api<CalendarRatings>(`/calendars/${id}/ratings`),
   preview: (id: number, asOf: string, timezone: string) =>
     api<FriendCalendar>(
       `/calendars/${id}/preview?as_of=${asOf}&tz=${encodeURIComponent(timezone)}`,

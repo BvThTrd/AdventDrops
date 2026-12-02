@@ -21,6 +21,7 @@ from app.deps import Db, ResolverDep, SettingsDep
 from app.errors import AppError
 from app.invites import service as invites
 from app.models import Calendar, CalendarAccess, CreatorSession, Track, utcnow
+from app.ratings import service as ratings
 from app.resolver.links import search_link
 from app.resolver.parse import UnsupportedUrl, is_amazon_music_url, parse_music_url
 from app.resolver.service import ResolveError, resolve_for_creator
@@ -30,6 +31,7 @@ from app.schemas import (
     CalendarIn,
     CalendarOut,
     CalendarPatch,
+    CalendarRatingsOut,
     EditLinkOut,
     FriendCalendarOut,
     OrderIn,
@@ -352,6 +354,12 @@ async def preview(
     zone = calendar_zone(calendar, tz)
     now = utcnow() if as_of is None else datetime.combine(as_of, time(12, 0), zone).astimezone(UTC)
     return friend_view(calendar, await tracks_of(db, calendar.id), zone, now)
+
+
+@router.get("/calendars/{calendar_id}/ratings")
+async def calendar_ratings(calendar_id: int, db: Db, session: Creator) -> CalendarRatingsOut:
+    calendar = await owned_calendar(db, session, calendar_id)
+    return await ratings.summary(db, calendar.id)
 
 
 @router.get("/calendars/{calendar_id}/qr.svg")

@@ -9,6 +9,7 @@ import { DayBoard } from './DayBoard'
 import { PasteBox } from './PasteBox'
 import { PreviewPanel } from './PreviewPanel'
 import { PublishDialog } from './PublishDialog'
+import { RatingsPanel } from './RatingsPanel'
 import { StatusMark } from './StatusMark'
 import { TrackEditor } from './TrackEditor'
 import { addDays, creatorApi, formatRange } from './api'
@@ -104,6 +105,7 @@ export function Studio() {
           </p>
         )}
       </header>
+      <RatingsPanel calendar={calendar} />
       <div className="mt-10 grid gap-14 border-t border-rule pt-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-0">
         <div className="space-y-14 lg:pr-10">
           <PasteBox calendarId={calendar.id} onAdded={studio.trackAdded} />

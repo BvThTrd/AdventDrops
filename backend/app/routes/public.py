@@ -1,8 +1,10 @@
 import hashlib
 import hmac
+from datetime import datetime
 from typing import Annotated, Literal
+from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,15 +12,23 @@ from app.auth.client_ip import client_ip
 from app.auth.origin import require_same_origin
 from app.core import ics
 from app.core.rate_limit import SlidingWindowLimiter
-from app.core.unlock import calendar_zone
+from app.core.unlock import calendar_zone, unlock_at
 from app.core.views import friend_view, share_url
 from app.deps import Db, KeysDep, SettingsDep
 from app.errors import AppError
 from app.models import Calendar, Report, Track, utcnow
-from app.schemas import FriendCalendarOut, ReportIn
+from app.ratings import service as ratings
+from app.ratings.listeners import (
+    listener_key,
+    listener_token,
+    new_listener_token,
+    set_listener_cookie,
+)
+from app.schemas import FriendCalendarOut, MyRatingsOut, RatingIn, ReportIn
 
 router = APIRouter(prefix="/api/c", dependencies=[Depends(require_same_origin)])
 TimezoneQuery = Annotated[str | None, Query(max_length=64)]
+DayPath = Annotated[int, Path(ge=1, le=31)]
 
 
 def limit(request: Request, limiter_name: str) -> None:
@@ -43,6 +53,55 @@ async def calendar_for_friends(
     calendar = await published(db, slug)
     tracks = (await db.scalars(select(Track).where(Track.calendar_id == calendar.id))).all()
     return friend_view(calendar, tracks, calendar_zone(calendar, tz), utcnow())
+
+
+async def rateable_track(
+    db: AsyncSession, calendar: Calendar, day: int, zone: ZoneInfo, now: datetime
+) -> Track:
+    if day > calendar.day_count:
+        raise AppError(404, "no_song", "There is no song on this day.")
+    if now < unlock_at(calendar.start_date, day, zone):
+        raise AppError(409, "not_open", "This day is not open yet.")
+    track = await db.scalar(select(Track).where(Track.calendar_id == calendar.id, Track.day == day))
+    if track is None:
+        raise AppError(404, "no_song", "There is no song on this day.")
+    return track
+
+
+@router.get("/{slug}/ratings")
+async def my_ratings(slug: str, request: Request, db: Db, keys: KeysDep) -> MyRatingsOut:
+    limit(request, "public_limiter")
+    calendar = await published(db, slug)
+    token = listener_token(request)
+    if token is None:
+        return MyRatingsOut(ratings={})
+    listener = listener_key(keys, token, calendar.id)
+    return MyRatingsOut(ratings=await ratings.mine(db, calendar.id, listener))
+
+
+@router.put("/{slug}/ratings/{day}", status_code=204)
+async def rate(
+    slug: str,
+    day: DayPath,
+    body: RatingIn,
+    request: Request,
+    response: Response,
+    db: Db,
+    keys: KeysDep,
+    tz: TimezoneQuery = None,
+) -> None:
+    limit(request, "rating_limiter")
+    calendar = await published(db, slug)
+    now = utcnow()
+    track = await rateable_track(db, calendar, day, calendar_zone(calendar, tz), now)
+    token = listener_token(request)
+    if token is None:
+        # Each new browser is a new voice: cap how many one address can bring in.
+        limit(request, "listener_limiter")
+        token = new_listener_token()
+        set_listener_cookie(response, token)
+    await ratings.save(db, track.id, listener_key(keys, token, calendar.id), body.score, now)
+    await db.commit()
 
 
 @router.get("/{slug}/reminders.ics")
