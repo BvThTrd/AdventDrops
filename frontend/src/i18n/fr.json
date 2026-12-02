@@ -52,7 +52,8 @@
       "disabled": "Ce calendrier a \u00e9t\u00e9 d\u00e9sactiv\u00e9 par l'admin du site.",
       "not_found": "Introuvable.",
       "invalid_request": "Certains champs ne sont pas valides."
-    }
+    },
+    "wrongBaseUrl": "Ce site est configur\u00e9 pour {{expected}}, mais tu l'as ouvert \u00e0 {{actual}}. Si c'est toi qui g\u00e8res le site, mets PUBLIC_BASE_URL \u00e0 {{actual}} puis red\u00e9marre-le. Sinon, pr\u00e9viens la personne qui le g\u00e8re."
   },
   "privacy": {
     "title": "Confidentialit\u00e9",

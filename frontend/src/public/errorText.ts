@@ -19,8 +19,14 @@ const KNOWN_CODES = new Set([
   'invalid_request',
 ])
 
+/** The site works only at the address it was set up for; say which one, so the admin can fix it. */
+export function wrongAddressText(error: ApiError, t: TFunction): string {
+  return t('errors.wrongBaseUrl', { expected: String(error.body.expected ?? ''), actual: window.location.origin })
+}
+
 export function errorText(error: unknown, t: TFunction): string {
   if (error instanceof ApiError) {
+    if (error.code === 'wrong_base_url') return wrongAddressText(error, t)
     if (error.code === 'locked') {
       const seconds = Number(error.body.retry_after ?? 60)
       return t('errors.locked', { minutes: Math.max(1, Math.ceil(seconds / 60)) })

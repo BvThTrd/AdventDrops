@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError } from '../shared/api'
+import { wrongAddressText } from './errorText'
 import type { Challenge, PowSolution } from '../shared/pow/solve'
 import { solveChallenge } from '../shared/pow/solve'
 
@@ -43,6 +44,7 @@ export async function proveWork(purpose: 'join' | 'edit'): Promise<PowSolution> 
 
 export function describeError(error: unknown, t: TFunction): string {
   if (error instanceof ApiError) {
+    if (error.code === 'wrong_base_url') return wrongAddressText(error, t)
     if (error.code === 'locked') {
       const seconds = Number(error.body.retry_after ?? 60)
       return t('errors.locked', { minutes: Math.max(1, Math.ceil(seconds / 60)) })

@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import edit_links, guard
+from app.auth import origin as origin_check
 from app.auth.creator_sessions import COOKIE_NAME
 from app.config import Keys
 from app.invites import codes
@@ -163,6 +164,35 @@ async def test_cross_site_posts_are_refused(
             "/api/join", json={"code": code, "pow": solution}, headers=headers
         )
         assert response.status_code == 403
+
+
+async def test_same_site_at_another_address_names_the_setting(
+    client: AsyncClient, db: AsyncSession, keys: Keys, caplog: pytest.LogCaptureFixture
+) -> None:
+    _, code = await create_invite(db, keys)
+    solution = await pow_solution(client)
+    origin_check.reported.clear()
+    caplog.set_level(logging.WARNING, logger="app.security")
+    for origin in ("http://testserver", "https://testserver:8443"):
+        response = await client.post(
+            "/api/join", json={"code": code, "pow": solution}, headers={"origin": origin}
+        )
+        assert response.status_code == 403
+        assert response.json()["error"] == "wrong_base_url"
+        assert response.json()["expected"] == "https://testserver"
+    assert "PUBLIC_BASE_URL is https://testserver but the site is used at http://testserver" in (
+        caplog.text
+    )
+    cross_site = await client.post(
+        "/api/join",
+        json={"code": code, "pow": solution},
+        headers={"origin": "https://evil.example"},
+    )
+    assert cross_site.json() == {
+        "error": "bad_origin",
+        "message": "Cross-site request refused.",
+        "request_id": cross_site.json()["request_id"],
+    }
 
 
 async def test_invite_code_never_reaches_the_logs(

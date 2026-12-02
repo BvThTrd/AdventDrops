@@ -52,7 +52,8 @@
       "disabled": "This calendar was disabled by the site admin.",
       "not_found": "Not found.",
       "invalid_request": "Some fields are not valid."
-    }
+    },
+    "wrongBaseUrl": "This site is set up for {{expected}}, but you opened it at {{actual}}. If you run this site, set PUBLIC_BASE_URL to {{actual}} and restart it. Otherwise, tell the person who runs it."
   },
   "privacy": {
     "title": "Privacy",
