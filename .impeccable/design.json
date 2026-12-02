@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T04:38:06+00:00",
+  "title": "Design System: Advent Drops",
+  "extensions": {
+    "colorMeta": {
+      "stage-black": {
+        "role": "neutral",
+        "displayName": "Stage Black",
+        "canonical": "oklch(0.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "ink-white": {
+        "role": "neutral",
+        "displayName": "Ink White",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "body-silver": {
+        "role": "neutral",
+        "displayName": "Body Silver",
+        "canonical": "oklch(88.3% 0.012 276.1)",
+        "tonalRamp": [
+          "#0a0b10",
+          "#23252b",
+          "#404249",
+          "#5f6168",
+          "#80828a",
+          "#a3a4ad",
+          "#c7c9d1",
+          "#eceef7"
+        ]
+      },
+      "mute-gray": {
+        "role": "neutral",
+        "displayName": "Mute Gray",
+        "canonical": "oklch(70.1% 0.021 276.2)",
+        "tonalRamp": [
+          "#0a0b10",
+          "#23252c",
+          "#3f414b",
+          "#5e616c",
+          "#7f828f",
+          "#a2a4b1",
+          "#c6c8d4",
+          "#eceef8"
+        ]
+      },
+      "faint-gray": {
+        "role": "neutral",
+        "displayName": "Faint Gray",
+        "canonical": "oklch(57.8% 0.020 275.4)",
+        "tonalRamp": [
+          "#0a0b10",
+          "#23252c",
+          "#3f414b",
+          "#5e616c",
+          "#7f828f",
+          "#a1a4b1",
+          "#c6c9d4",
+          "#eceef8"
+        ]
+      },
+      "rule-hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgb(255 255 255 / 0.14)",
+        "tonalRamp": [
+          "rgb(255 255 255 / 0.06)",
+          "rgb(255 255 255 / 0.1)",
+          "rgb(255 255 255 / 0.12)",
+          "rgb(255 255 255 / 0.14)",
+          "rgb(255 255 255 / 0.18)",
+          "rgb(255 255 255 / 0.22)",
+          "rgb(255 255 255 / 0.3)",
+          "rgb(255 255 255 / 0.4)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "rgb(255 255 255 / 0.3)",
+        "tonalRamp": [
+          "rgb(255 255 255 / 0.06)",
+          "rgb(255 255 255 / 0.1)",
+          "rgb(255 255 255 / 0.12)",
+          "rgb(255 255 255 / 0.14)",
+          "rgb(255 255 255 / 0.18)",
+          "rgb(255 255 255 / 0.22)",
+          "rgb(255 255 255 / 0.3)",
+          "rgb(255 255 255 / 0.4)"
+        ]
+      },
+      "panel-black": {
+        "role": "neutral",
+        "displayName": "Panel Black",
+        "canonical": "oklch(15.9% 0.007 271.0)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#242528",
+          "#414246",
+          "#606165",
+          "#818286",
+          "#a3a5a9",
+          "#c7c9cd",
+          "#edeef3"
+        ]
+      },
+      "holly-red": {
+        "role": "primary",
+        "displayName": "Holly Red",
+        "canonical": "oklch(53.0% 0.207 22.3)",
+        "tonalRamp": [
+          "#2e0000",
+          "#580000",
+          "#840012",
+          "#b3162b",
+          "#e33945",
+          "#ff6c6e",
+          "#ff9a98",
+          "#ffc7c3"
+        ]
+      },
+      "holly-bright": {
+        "role": "primary",
+        "displayName": "Holly Bright",
+        "canonical": "oklch(56.2% 0.209 20.3)",
+        "tonalRamp": [
+          "#2e0000",
+          "#580001",
+          "#850017",
+          "#b41330",
+          "#e4374a",
+          "#ff6b72",
+          "#ff999b",
+          "#ffc6c6"
+        ]
+      },
+      "headliner-gold": {
+        "role": "secondary",
+        "displayName": "Headliner Gold",
+        "canonical": "oklch(83.4% 0.141 85.4)",
+        "tonalRamp": [
+          "#1a0500",
+          "#3a1e00",
+          "#5d3b00",
+          "#825900",
+          "#a87a00",
+          "#c99e3a",
+          "#eac471",
+          "#ffeaa3"
+        ]
+      },
+      "pine-green": {
+        "role": "tertiary",
+        "displayName": "Pine Green",
+        "canonical": "oklch(62.2% 0.133 155.5)",
+        "tonalRamp": [
+          "#001300",
+          "#00310f",
+          "#005228",
+          "#007542",
+          "#2a995f",
+          "#60bb85",
+          "#8fdeac",
+          "#bdffd5"
+        ]
+      },
+      "light-red": {
+        "role": "light",
+        "displayName": "Light Red",
+        "canonical": "oklch(69.0% 0.200 20.7)",
+        "tonalRamp": [
+          "#2d0000",
+          "#560002",
+          "#820019",
+          "#b11d32",
+          "#e03d4c",
+          "#ff6f74",
+          "#ff9c9d",
+          "#ffc9c7"
+        ]
+      },
+      "light-green": {
+        "role": "light",
+        "displayName": "Light Green",
+        "canonical": "oklch(78.4% 0.159 155.7)",
+        "tonalRamp": [
+          "#001400",
+          "#003309",
+          "#005421",
+          "#00783b",
+          "#009d57",
+          "#4bbf7e",
+          "#81e1a6",
+          "#b2ffd0"
+        ]
+      },
+      "light-gold": {
+        "role": "light",
+        "displayName": "Light Gold",
+        "canonical": "oklch(88.8% 0.120 84.7)",
+        "tonalRamp": [
+          "#180600",
+          "#372000",
+          "#593c00",
+          "#7d5b00",
+          "#a37b14",
+          "#c49f51",
+          "#e6c580",
+          "#ffebaf"
+        ]
+      },
+      "alert-coral": {
+        "role": "status",
+        "displayName": "Alert Coral",
+        "canonical": "oklch(74.3% 0.157 29.2)",
+        "tonalRamp": [
+          "#270000",
+          "#4d0000",
+          "#771d15",
+          "#a2392e",
+          "#cf5748",
+          "#f08071",
+          "#ffaa9a",
+          "#ffd4c5"
+        ]
+      },
+      "caution-amber": {
+        "role": "status",
+        "displayName": "Caution Amber",
+        "canonical": "oklch(88.5% 0.113 81.7)",
+        "tonalRamp": [
+          "#190600",
+          "#381f00",
+          "#5a3c00",
+          "#7e5a00",
+          "#a47b22",
+          "#c59f57",
+          "#e7c485",
+          "#ffeab3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Calendar and page titles, huge, tight and white, top left."
+      },
+      "poster": {
+        "displayName": "Poster",
+        "purpose": "Condensed uppercase artist names in the lineup, reveal and song card; wide and normal billing tiers."
+      },
+      "headliner": {
+        "displayName": "Headliner",
+        "purpose": "Last day only; sized to its row up to 224px, widening then tracking when capped."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dialog headings and song titles under the artist."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text in body silver."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase tabular captions that follow a name."
+      }
+    },
+    "shadows": [
+      {
+        "name": "drag-lift",
+        "value": "0 18px 40px -12px rgb(0 0 0 / 0.9)",
+        "purpose": "Only on a song held while dragging in the studio board."
+      },
+      {
+        "name": "text-halo",
+        "value": "0 0 2px rgb(0 0 0 / 0.9), 0 0 14px rgb(0 0 0 / 0.85)",
+        "purpose": "Text shadow keeping contrast where stage light passes behind text."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Dialog and song card entrances, live dot ping."
+      },
+      {
+        "name": "button-state",
+        "value": "150ms ease-out",
+        "purpose": "Button color and press scale (0.98)."
+      },
+      {
+        "name": "dialog-enter",
+        "value": "320ms ease-out-expo, rise 24px",
+        "purpose": "Dialog sheet entrance."
+      },
+      {
+        "name": "card-enter",
+        "value": "500ms ease-out-expo, rise 28px",
+        "purpose": "Song card after the reveal."
+      },
+      {
+        "name": "live-ping",
+        "value": "1.8s ease-out-expo infinite, scale 1 to 2.6",
+        "purpose": "Live dot in the status line."
+      },
+      {
+        "name": "beam-sway",
+        "value": "7s ease-in-out infinite alternate, -5deg to 5deg",
+        "purpose": "Spotlight beam over today's slot."
+      },
+      {
+        "name": "locked-shake",
+        "value": "400ms, x 0 -8 8 -5 5 0",
+        "purpose": "Pressing a locked slot."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Skip the announcement, hold the light still, paint snow as one still frame."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Holly Button",
+      "kind": "button",
+      "refersTo": "button-holly",
+      "description": "Today's open action only; the one holly fill on the page.",
+      "html": "<button class=\"ds-btn-holly\"><span class=\"ds-live-dot\"></span>Open day 8</button>",
+      "css": ".ds-btn-holly{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 20px;border:0;border-radius:9999px;background:#c8102e;color:#fff;font:600 1rem/1 \"Mona Sans Variable\",system-ui,sans-serif;letter-spacing:-0.01em;cursor:pointer;transition:background .15s ease-out,transform .15s ease-out}.ds-btn-holly:hover{background:#d4213d}.ds-btn-holly:active{transform:scale(.98)}.ds-btn-holly:focus-visible{outline:2px solid #fff;outline-offset:3px}.ds-live-dot{position:relative;width:8px;height:8px;border-radius:9999px;background:currentColor}.ds-live-dot::after{content:\"\";position:absolute;inset:0;border-radius:inherit;background:inherit;animation:ds-ping 1.8s cubic-bezier(.16,1,.3,1) infinite}@keyframes ds-ping{from{transform:scale(1);opacity:.6}to{transform:scale(2.6);opacity:0}}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "White pill for the main creator action.",
+      "html": "<button class=\"ds-btn-primary\">Publish</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:#fff;color:#000;font:600 .95rem/1 \"Mona Sans Variable\",system-ui,sans-serif;letter-spacing:-0.01em;cursor:pointer;transition:background .15s ease-out,transform .15s ease-out}.ds-btn-primary:hover{background:rgb(255 255 255 / .85)}.ds-btn-primary:active{transform:scale(.98)}.ds-btn-primary:focus-visible{outline:2px solid #fff;outline-offset:3px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Hairline pill for secondary actions such as Remind me.",
+      "html": "<button class=\"ds-btn-ghost\">Remind me</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:1px solid rgb(255 255 255 / .3);border-radius:9999px;background:transparent;color:#fff;font:600 .95rem/1 \"Mona Sans Variable\",system-ui,sans-serif;letter-spacing:-0.01em;cursor:pointer;transition:border-color .15s ease-out,background .15s ease-out}.ds-btn-ghost:hover{border-color:rgb(255 255 255 / .7);background:rgb(255 255 255 / .06)}.ds-btn-ghost:focus-visible{outline:2px solid #fff;outline-offset:3px}"
+    },
+    {
+      "name": "Quiet Link Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Underlined gray text action for tertiary choices.",
+      "html": "<button class=\"ds-btn-quiet\">Change platform</button>",
+      "css": ".ds-btn-quiet{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:transparent;color:#9b9eac;font:400 .875rem/1.4 \"Mona Sans Variable\",system-ui,sans-serif;text-decoration:underline;text-decoration-color:rgb(255 255 255 / .25);text-underline-offset:4px;cursor:pointer;transition:color .15s,text-decoration-color .15s}.ds-btn-quiet:hover{color:#fff;text-decoration-color:rgb(255 255 255 / .7)}.ds-btn-quiet:focus-visible{outline:2px solid #fff;outline-offset:3px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Text input with a strong hairline border; 16px text on phones.",
+      "html": "<label class=\"ds-label\"><span>Calendar title</span><input class=\"ds-field\" placeholder=\"Les 24 jours de Camille\"></label>",
+      "css": ".ds-label{display:block;color:#9b9eac;font:400 .875rem/1.4 \"Mona Sans Variable\",system-ui,sans-serif}.ds-label span{display:block;margin-bottom:6px}.ds-field{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgb(255 255 255 / .3);border-radius:8px;background:rgb(255 255 255 / .03);color:#fff;font:400 1rem/1.4 \"Mona Sans Variable\",system-ui,sans-serif;transition:border-color .15s,background .15s}.ds-field::placeholder{color:#767986}.ds-field:focus{outline:none;border-color:#fff;background:rgb(255 255 255 / .05)}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented-on",
+      "description": "Two-option pill track; the selected option turns white.",
+      "html": "<div class=\"ds-seg\"><label class=\"ds-seg-opt ds-on\"><input type=\"radio\" name=\"ds\" checked>Lineup</label><label class=\"ds-seg-opt\"><input type=\"radio\" name=\"ds\">Calendar</label></div>",
+      "css": ".ds-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid rgb(255 255 255 / .3);border-radius:9999px;max-width:320px}.ds-seg-opt{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;border-radius:9999px;color:#9b9eac;font:600 .875rem/1 \"Mona Sans Variable\",system-ui,sans-serif;cursor:pointer;transition:color .15s,background .15s}.ds-seg-opt input{position:absolute;opacity:0;width:1px;height:1px}.ds-seg-opt:hover{color:#fff}.ds-seg-opt.ds-on{background:#fff;color:#000}.ds-seg-opt:has(:focus-visible){outline:2px solid #fff;outline-offset:2px}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "Text tabs on a hairline; the active tab carries a 2px white underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab ds-active\">Calendar</button><button class=\"ds-tab\">My Drops (2)</button></div>",
+      "css": ".ds-tabs{display:flex;gap:32px;border-bottom:1px solid rgb(255 255 255 / .14)}.ds-tab{margin-bottom:-1px;min-height:44px;padding:0 0 4px;border:0;border-bottom:2px solid transparent;background:none;color:#9b9eac;font:600 .95rem/1 \"Mona Sans Variable\",system-ui,sans-serif;cursor:pointer;transition:color .15s}.ds-tab:hover{color:#fff}.ds-tab.ds-active{color:#fff;border-bottom-color:#fff}.ds-tab:focus-visible{outline:2px solid #fff;outline-offset:3px}"
+    },
+    {
+      "name": "Lineup",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "The poster running order: gold outlined headliner on its own ruled row, acts flowing below in billing tiers.",
+      "html": "<ol class=\"ds-lineup\"><li class=\"ds-head\"><span class=\"ds-day\">24</span><span class=\"ds-name ds-gold-outline\">The Big Drop</span></li><li><span class=\"ds-day\">02</span><span class=\"ds-name\">Tino Rossi</span></li><li><span class=\"ds-day\">08</span><span class=\"ds-name ds-today\">Out now<span class=\"ds-beam\"></span></span></li><li><span class=\"ds-day\">03</span><span class=\"ds-name ds-outline ds-missed\">Catch up</span></li><li><span class=\"ds-day\">13</span><span class=\"ds-name ds-outline\">TBA</span></li></ol>",
+      "css": ".ds-lineup{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 24px;margin:0;padding:0;list-style:none;background:#000;font-family:\"Mona Sans Variable\",system-ui,sans-serif}.ds-lineup li{display:flex;gap:6px;align-items:flex-start}.ds-head{width:100%;padding-bottom:20px;border-bottom:1px solid rgb(255 255 255 / .14)}.ds-head .ds-name{font-size:88px}.ds-day{margin-top:.15em;color:#9b9eac;font-size:.7rem;font-weight:600;font-variant-numeric:tabular-nums}.ds-name{position:relative;isolation:isolate;font-size:2.2rem;font-weight:820;font-stretch:76%;line-height:.9;letter-spacing:-0.005em;text-transform:uppercase;color:#fff;cursor:pointer;transition:opacity .2s}.ds-name:hover{opacity:.75}.ds-outline{color:#000;-webkit-text-stroke:2.5px rgb(255 255 255 / .62);paint-order:stroke fill}.ds-gold-outline{color:#000;-webkit-text-stroke:3px #f2c14e;paint-order:stroke fill}.ds-missed{text-decoration:underline;text-decoration-color:#2f9e63;text-decoration-thickness:3px;text-underline-offset:.14em}.ds-beam{position:absolute;z-index:-1;left:50%;bottom:70%;width:22px;height:4rem;translate:-50% 0;background:linear-gradient(to top,#ffd479,#ff5a64 65%,transparent) center/2px 100% no-repeat,linear-gradient(to right,transparent,rgb(255 212 121 / .3),transparent);mask-image:linear-gradient(to top,black 30%,transparent)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Midnight Lineup Poster",
+    "overview": "Every surface is a festival poster printed on pure black stock. The calendar is a running order of acts: one is announced each midnight, the last day is the headliner, and everything not yet announced stands as an outlined TBA. Type carries the whole identity. Huge tight white titles name the calendar, heavy condensed capitals name the artists, and 1px hairlines rule the page the way a printed bill separates its tiers. There are no cards, no doors, no gift boxes and no grid of tiles.\n\nAtmosphere comes from the stage, not from surfaces. Soft beams of Christmas red, green and gold fall from the top of the page, white snow drifts over everything on a canvas, and a short gold-to-red beam lands on today's slot. These lights are light only: they never become fills, borders or text. Color as surface is rationed to three jobs, each with one meaning: holly red for today's action, gold for the headliner, pine for catch-up.\n\nDensity is poster density: few elements, very large, set tight. Body copy stays quiet in silver and gray so the lettering can shout. The same world dresses the creator's studio, where the board is a plain ruled running order and the preview shows the poster friends will see.",
+    "keyCharacteristics": [
+      "Pure black stock (#000000), no tinted backgrounds, one near-black panel for dialogs only.",
+      "One variable family, Mona Sans, stretched from 76% condensed capitals to 96% tight titles.",
+      "Outlined capitals mean \"not yet\": TBA, coming soon, catch up, the 404 numerals.",
+      "1px white hairlines at 14% and 30% are the only structure.",
+      "Holly, gold and pine are semantic, never decorative.",
+      "Stage light and snow are ambient and always behind the lettering."
+    ],
+    "rules": [
+      {
+        "name": "The Three Inks Rule",
+        "body": "Holly means today, gold means the headliner, pine means catch-up. No ink takes a second meaning and none is used for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Light Is Not Paint Rule",
+        "body": "light-red, light-green and light-gold appear only as emitted light (beams, glow, spotlight). They are never a fill, border or text color.",
+        "section": "colors"
+      },
+      {
+        "name": "The White Under Holly Rule",
+        "body": "White text sits on holly only. Pine is never a fill under white text; gold is never a fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Outline Means Not Yet Rule",
+        "body": "Unannounced and missed slots are outlined: a 2.5px stroke at 62% white (3px gold for the headliner) painted under a black fill with paint-order: stroke fill. Never use a plain text stroke; the variable font's overlapping contours show through.",
+        "section": "typography"
+      },
+      {
+        "name": "The Halo Rule",
+        "body": "Any text that sits where stage light passes gets the black text halo (0 0 2px at 90% plus 0 0 14px at 85%) so contrast holds over beams.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Dates, countdowns, day numbers and codes use tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Stock Rule",
+        "body": "Surfaces are flat at rest. A shadow appears only while an item is physically held.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Still Stage Rule",
+        "body": "Under prefers-reduced-motion the announcement sequence is skipped, the light rays hold still and the snow is painted as one still frame.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do set every page on pure black (#000000) and keep the light rays and snow behind the lettering.",
+      "Do use holly only for today's open action, gold only for the headliner, pine only for catch-up.",
+      "Do outline unannounced names with the stroke-under-black-fill technique, 2.5px white at 62% or 3px gold.",
+      "Do size the headliner to its row and bill other acts in the wide and normal tiers.",
+      "Do separate tiers and sections with 1px hairlines (14% white, 30% for control borders).",
+      "Do keep every tap target at least 44px and form fields at 16px on phones.",
+      "Do give text over stage light the black halo.",
+      "Do honor prefers-reduced-motion: skip the announcement, hold the light, paint one still frame of snow."
+    ],
+    "donts": [
+      "Don't use the stage light colors (#ff5a64, #4fd68c, #ffd479) as fills, borders or text.",
+      "Don't put white text on pine or gold.",
+      "Don't draw outlined type with a plain text stroke over a transparent fill.",
+      "Don't build the calendar as doors, gift boxes, a tile grid or a plain list.",
+      "Don't add resting shadows or cards; the only shadow is the drag lift.",
+      "Don't add a second type family or a tinted background.",
+      "Don't change the lineup slot accessible names without updating the browser tests."
+    ]
+  }
+}
