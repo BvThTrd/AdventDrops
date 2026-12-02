@@ -79,6 +79,9 @@ to a shareable link in minutes.
   the dust and haze texture of the first rig read as stray pixels to the user and were removed.
 - Platform choice, revised at the user's request (2026-12-02) because the square grid felt too boxy:
   rounded pills, the chosen one white, the selection gliding between them.
+- Logo, chosen by the user (2026-12-02) among three music marks: "The Drop", an eighth note whose
+  head is a holly drop. It replaces the gold star everywhere (favicon, header, Apple icon, link
+  preview). The browser tab names the current view (Calendar, My Drops, the open day, Studio).
 - Song ratings, asked for by the user (2026-12-02): friends rate each song from 1 to 5 with animated
   SVG faces (never yellow emoji faces), 5 being a moving flame. Ratings are saved, anonymous, and
   only the creator sees them, as averages and counts per song and for the whole calendar.

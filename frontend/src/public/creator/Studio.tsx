@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import type { CalendarDetail, Track } from '../../shared/types'
+import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { ShuffleIcon, TrashIcon } from '../../shared/ui/icons'
 import { Layout } from '../Layout'
 import { CalendarForm } from './CalendarForm'
@@ -29,6 +30,7 @@ export function Studio() {
   const navigate = useNavigate()
   const studio = useStudio(calendarId)
   const { calendar, setCalendar, error, run } = studio
+  useDocumentTitle(t('titles.studio'), calendar?.title ?? null)
   const [editing, setEditing] = useState<Track | null>(null)
   const [publishedEditUrl, setPublishedEditUrl] = useState<string | null | undefined>(undefined)
   const [settingsOpen, setSettingsOpen] = useState(false)

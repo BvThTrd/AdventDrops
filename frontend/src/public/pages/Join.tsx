@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { InviteForm } from '../components/InviteForm'
 import { Layout } from '../Layout'
 
 export function Join() {
+  const { t } = useTranslation()
   const [initialCode] = useState(() => decodeURIComponent(window.location.hash.slice(1)))
+  useDocumentTitle(t('join.title'))
 
   useEffect(() => {
     if (window.location.hash) {

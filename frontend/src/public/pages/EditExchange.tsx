@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { api, ApiError } from '../../shared/api'
+import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { Layout } from '../Layout'
 import { describeError, proveWork } from '../session'
 
 export function EditExchange() {
   const { t } = useTranslation()
+  useDocumentTitle(t('edit.title'))
   const navigate = useNavigate()
   const [token] = useState(() => window.location.hash.slice(1))
   const [error, setError] = useState<string | null>(token ? null : t('edit.missing'))

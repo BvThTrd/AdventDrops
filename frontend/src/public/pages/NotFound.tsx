@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { Layout } from '../Layout'
 
 export function NotFound() {
   const { t } = useTranslation()
+  useDocumentTitle(t('notFound.title'))
 
   return (
     <Layout>

@@ -322,5 +322,10 @@
     "failed": "Not saved. {{reason}}",
     "loadFailed": "Your earlier ratings could not be loaded. {{reason}}",
     "yours": "Your rating: {{label}}"
+  },
+  "titles": {
+    "studio": "Studio",
+    "preview": "Preview",
+    "unavailable": "Unavailable"
   }
 }

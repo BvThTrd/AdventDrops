@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import type { CalendarInput } from '../../shared/types'
+import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { errorText } from '../errorText'
 import { Layout } from '../Layout'
 import { CalendarForm } from './CalendarForm'
@@ -9,6 +10,7 @@ import { creatorApi, defaultStartDate } from './api'
 
 export function NewCalendar() {
   const { t } = useTranslation()
+  useDocumentTitle(t('new.title'))
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
