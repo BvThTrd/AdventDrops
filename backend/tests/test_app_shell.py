@@ -1,4 +1,3 @@
-import logging
 from datetime import date
 from pathlib import Path
 
@@ -9,10 +8,9 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.errors import NOT_FOUND_HTML
-from app.logging_setup import RedactFilter
 from app.main import create_app
 from app.models import Calendar
-from tests.conftest import ADMIN_PATH, BASE_URL, create_schema, make_settings
+from tests.conftest import BASE_URL, create_schema, make_settings
 
 
 async def test_healthz_and_security_headers(client: AsyncClient) -> None:
@@ -32,12 +30,11 @@ async def test_healthz_and_security_headers(client: AsyncClient) -> None:
     [
         ("GET", "/nope"),
         ("GET", "/api/nope"),
-        ("GET", "/admin"),
+        ("GET", "/adminx/"),
+        ("GET", "/administrator"),
         ("GET", "/docs"),
         ("GET", "/openapi.json"),
         ("GET", "/redoc"),
-        ("GET", "/test-admin-path-0123456789abcdeX/"),
-        ("GET", f"/{ADMIN_PATH}x/"),
         ("POST", "/whatever"),
         ("PUT", "/"),
         ("GET", "/c/short"),
@@ -52,10 +49,10 @@ async def test_unknown_urls_return_the_same_404(
     assert response.content == NOT_FOUND_HTML
 
 
-async def test_admin_path_serves_admin_page_without_referrer(client: AsyncClient) -> None:
-    redirect = await client.get(f"/{ADMIN_PATH}")
+async def test_admin_page_is_served_at_admin_without_referrer(client: AsyncClient) -> None:
+    redirect = await client.get("/admin")
     assert redirect.status_code == 308
-    page = await client.get(f"/{ADMIN_PATH}/")
+    page = await client.get("/admin/")
     assert page.status_code == 200
     assert page.headers["referrer-policy"] == "no-referrer"
     assert page.headers["cache-control"] == "no-store"
@@ -138,11 +135,3 @@ async def test_unhandled_error_returns_generic_json(tmp_path: Path) -> None:
     assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
     assert "secret internal detail" not in response.text
     assert "Traceback" not in response.text
-
-
-def test_redact_filter_hides_admin_path() -> None:
-    record = logging.LogRecord(
-        "uvicorn.access", logging.INFO, __file__, 1, "%s %s", ("GET", f"/{ADMIN_PATH}/api/me"), None
-    )
-    assert RedactFilter(ADMIN_PATH).filter(record)
-    assert record.getMessage() == "GET /<admin>/api/me"

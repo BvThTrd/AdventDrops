@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import adminEn from './admin-en.json'
+import adminFr from './admin-fr.json'
 import en from './en.json'
 import fr from './fr.json'
 
@@ -15,10 +17,11 @@ function keysOf(tree: Record<string, unknown>, prefix = ''): string[] {
 describe('translations', () => {
   it('have the same keys in English and French', () => {
     expect(keysOf(fr)).toEqual(keysOf(en))
+    expect(keysOf(adminFr)).toEqual(keysOf(adminEn))
   })
 
   it('have no empty strings', () => {
-    for (const tree of [en, fr]) {
+    for (const tree of [en, fr, adminEn, adminFr]) {
       const empty = keysOf(tree).filter((key) => {
         const value = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], tree)
         return typeof value === 'string' && value.trim() === ''

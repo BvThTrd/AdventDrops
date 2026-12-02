@@ -1,27 +1,10 @@
-import logging
 from typing import Any
 
 
-class RedactFilter(logging.Filter):
-    """Keeps the secret admin path out of every log line, access logs included."""
-
-    def __init__(self, secret: str) -> None:
-        super().__init__()
-        self.secret = secret
-
-    def filter(self, record: logging.LogRecord) -> bool:
-        message = record.getMessage()
-        if self.secret in message:
-            record.msg = message.replace(self.secret, "<admin>")
-            record.args = ()
-        return True
-
-
-def logging_config(level: str, admin_path: str) -> dict[str, Any]:
+def logging_config(level: str) -> dict[str, Any]:
     return {
         "version": 1,
         "disable_existing_loggers": False,
-        "filters": {"redact": {"()": RedactFilter, "secret": admin_path}},
         "formatters": {
             "default": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
         },
@@ -29,7 +12,6 @@ def logging_config(level: str, admin_path: str) -> dict[str, Any]:
             "stdout": {
                 "class": "logging.StreamHandler",
                 "formatter": "default",
-                "filters": ["redact"],
                 "stream": "ext://sys.stdout",
             },
         },

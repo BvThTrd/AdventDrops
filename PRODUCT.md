@@ -17,8 +17,8 @@ web
   partner, a friend, a family or a group: paste song links, order the days, write a note per song,
   preview what friends will see, publish, then share one link. Desktop or phone, a few sessions per
   season, plus later edits through a private edit link.
-- **The admin.** Runs the self-hosted instance and hands out invite codes. The admin panel is in
-  progress and is not part of the current design scope.
+- **The admin.** Runs the self-hosted instance and hands out invite codes, from the console at
+  `/admin/` or the command line. One person, desktop first, a few visits per season.
 
 Both friends and creators are first-class: the redesign gives the daily ritual and the building
 craft the same level of care (confirmed by the user, 2026-12-01).
@@ -58,7 +58,9 @@ to a shareable link in minutes.
 - Every file in the repository is ASCII only; translations store accents as JSON escapes.
 - Browser tests find elements by role and accessible name (for example "Day 3, ready to open"),
   so those names are part of the contract.
-- Undecided: the admin console design (feature not built yet).
+- The admin console lives at the fixed path `/admin/`: only the password and a one-time
+  authenticator code protect it, no hidden address (decided by the user, 2026-12-02). It reuses the
+  poster design system in a plain working register: a sign-in, an invite list and a create panel.
 
 ## Brand Commitments
 

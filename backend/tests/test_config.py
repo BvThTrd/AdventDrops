@@ -24,8 +24,6 @@ def test_password_hash_accepts_raw_and_base64(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("field", "value"),
     [
-        ("admin_path", "short"),
-        ("admin_path", "contains/slash-0123456789abcdef"),
         ("admin_password_hash", "plaintext-password"),
         ("admin_totp_secret", "not base32!"),
         ("admin_totp_secret", "JBSWY3DP"),

@@ -50,7 +50,7 @@ def serve(settings: Settings) -> None:
         workers=1,
         proxy_headers=False,
         server_header=False,
-        log_config=logging_config(settings.log_level, settings.admin_path.get_secret_value()),
+        log_config=logging_config(settings.log_level),
     )
 
 
@@ -64,7 +64,6 @@ def require_terminal() -> None:
 
 def new_secrets() -> None:
     require_terminal()
-    print(f"ADMIN_PATH={secrets.token_urlsafe(24)}")
     print(f"APP_SECRET={secrets.token_urlsafe(48)}")
 
 
@@ -210,7 +209,7 @@ def main(argv: list[str] | None = None) -> None:
     setup.add_argument("--force", action="store_true", help="replace an existing file")
     commands.add_parser("serve", help="apply migrations, then run the web server")
     commands.add_parser("migrate", help="apply database migrations")
-    commands.add_parser("new-secrets", help="print fresh ADMIN_PATH and APP_SECRET values")
+    commands.add_parser("new-secrets", help="print a fresh APP_SECRET value")
     commands.add_parser("hash-password", help="print ADMIN_PASSWORD_HASH for a password")
     totp = commands.add_parser("totp-setup", help="print ADMIN_TOTP_SECRET and its QR code")
     totp.add_argument("--svg", type=Path, help="write the QR code to this SVG file instead")

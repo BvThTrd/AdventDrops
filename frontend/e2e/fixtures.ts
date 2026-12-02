@@ -1,7 +1,6 @@
 import { test as base, expect } from '@playwright/test'
 
 export type E2EState = {
-  adminPath: string
   adminPassword: string
   totpSecret: string
   inviteCode: string
@@ -10,7 +9,6 @@ export type E2EState = {
 export function state(): E2EState {
   const env = process.env
   return {
-    adminPath: env.E2E_ADMIN_PATH ?? '',
     adminPassword: env.E2E_ADMIN_PASSWORD ?? '',
     totpSecret: env.E2E_TOTP_SECRET ?? '',
     inviteCode: env.E2E_INVITE_CODE ?? '',

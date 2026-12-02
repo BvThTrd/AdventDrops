@@ -11,7 +11,7 @@ export class ApiError extends Error {
   }
 }
 
-type RequestOptions = Omit<RequestInit, 'body'> & { json?: unknown }
+export type RequestOptions = Omit<RequestInit, 'body'> & { json?: unknown }
 
 export function createApi(base: string) {
   return async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {

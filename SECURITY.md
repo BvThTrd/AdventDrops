@@ -18,6 +18,6 @@ that require an already compromised server or admin account.
 
 ## Secrets
 
-This repository never contains real secrets. Runtime secrets (admin path, admin password hash,
-TOTP secret, app secret) are provided as environment variables at deploy time. If you find
-something that looks like a live secret, report it the same way.
+This repository never contains real secrets. Runtime secrets (admin password hash, TOTP secret,
+app secret) are provided as environment variables at deploy time. If you find something that looks
+like a live secret, report it the same way.

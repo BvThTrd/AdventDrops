@@ -1,7 +1,7 @@
 """Runs the app for the browser tests.
 
 Playwright generates the throwaway secrets once per run and passes them in the environment
-(E2E_PORT, E2E_ADMIN_PATH, E2E_ADMIN_PASSWORD, E2E_TOTP_SECRET, E2E_INVITE_CODE), so the
+(E2E_PORT, E2E_ADMIN_PASSWORD, E2E_TOTP_SECRET, E2E_INVITE_CODE), so the
 tests and the server share them without writing anything but a temporary database.
 """
 
@@ -84,7 +84,6 @@ def main() -> None:
             "app_env": "development",
             "app_secret": secrets.token_urlsafe(48),
             "public_base_url": f"http://127.0.0.1:{port}",
-            "admin_path": os.environ["E2E_ADMIN_PATH"],
             "admin_password_hash": hasher.hash(os.environ["E2E_ADMIN_PASSWORD"]),
             "admin_totp_secret": os.environ["E2E_TOTP_SECRET"],
             "database_path": workdir / "e2e.db",

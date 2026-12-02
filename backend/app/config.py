@@ -1,7 +1,6 @@
 import base64
 import binascii
 import ipaddress
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
@@ -17,7 +16,7 @@ IpNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 ARGON2ID_PREFIX = "$argon2id$"
-_ADMIN_PATH_RE = re.compile(r"[A-Za-z0-9_-]{24,128}")
+ADMIN_PREFIX = "/admin"
 
 
 def site_origin(value: str) -> str:
@@ -51,7 +50,6 @@ class Settings(BaseSettings):
     app_env: Literal["production", "development", "test"] = "production"
     app_secret: SecretStr = Field(min_length=32)
     public_base_url: str
-    admin_path: SecretStr
     admin_password_hash: SecretStr
     admin_totp_secret: SecretStr
     trusted_proxy_ips: Annotated[tuple[IpNetwork, ...], NoDecode] = ()
@@ -77,13 +75,6 @@ class Settings(BaseSettings):
     @classmethod
     def _check_base_url(cls, value: str) -> str:
         return site_origin(value)
-
-    @field_validator("admin_path")
-    @classmethod
-    def _check_admin_path(cls, value: SecretStr) -> SecretStr:
-        if not _ADMIN_PATH_RE.fullmatch(value.get_secret_value()):
-            raise ValueError("must be 24 to 128 URL-safe characters (see the new-secrets command)")
-        return value
 
     @field_validator("admin_password_hash", mode="before")
     @classmethod
@@ -116,7 +107,7 @@ class Settings(BaseSettings):
 
     @property
     def admin_prefix(self) -> str:
-        return f"/{self.admin_path.get_secret_value()}"
+        return ADMIN_PREFIX
 
     @property
     def is_production(self) -> bool:
