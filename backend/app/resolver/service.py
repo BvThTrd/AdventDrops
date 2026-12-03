@@ -397,7 +397,14 @@ async def _quietly[T](label: str, call: Awaitable[T]) -> T | None:
     try:
         return await call
     except Exception as exc:
-        logger.warning("resolver source failed source=%s error=%s", label, type(exc).__name__)
+        # The HTTP status a service answered, when there is one (403, 503...): never the body.
+        status = getattr(exc, "status", None)
+        logger.warning(
+            "resolver source failed source=%s error=%s status=%s",
+            label,
+            type(exc).__name__,
+            status if isinstance(status, int) else "-",
+        )
         return None
 
 
