@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from datetime import timedelta
 
@@ -149,7 +150,10 @@ async def test_a_deezer_link_fans_out_to_every_platform(http: SafeHttp) -> None:
     assert songlink_url(payload["links"]) == "https://song.link/d/3135556"
 
 
-async def test_a_broken_platform_only_costs_its_own_link(http: SafeHttp) -> None:
+async def test_a_broken_platform_only_costs_its_own_link(
+    http: SafeHttp, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.WARNING, logger="app.resolver")
     resolver = Resolver(http, FakeCatalog(broken=True), itunes_country="ca")
     with respx.mock() as mock:
         mock_platforms(mock, itunes_status=503)
@@ -157,6 +161,9 @@ async def test_a_broken_platform_only_costs_its_own_link(http: SafeHttp) -> None
     assert resolved.links["deezer"].badge == "exact"
     for platform in ("apple_music", "youtube_music", "youtube"):
         assert resolved.links[platform].badge == "search"
+    # The log names the source, the error and the status the service answered.
+    assert "source=apple_music error=BlockedRequest status=503" in caplog.text
+    assert "source=youtube_music error=RuntimeError status=-" in caplog.text
 
 
 async def test_youtube_art_tracks_look_for_the_official_video(http: SafeHttp) -> None:

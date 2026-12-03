@@ -291,6 +291,11 @@ The secret only travels to `accounts.spotify.com`, never down a redirect, and st
 `docker compose exec app python -m app.cli resolver-health` shows how many test songs found
 Spotify, so a wrong key shows up there.
 
+When Spotify refuses the key (a wrong secret, or an app it blocks because its owner has no
+Premium), the log says `spotify key refused status=...` once, and Spotify's own search is
+skipped for an hour; the keyless steps keep finding links meanwhile. Without Premium, remove
+both lines from `.env` and run `docker compose up -d`.
+
 ## Configuration
 
 Every setting is an environment variable (or a line in `backend/.env`).

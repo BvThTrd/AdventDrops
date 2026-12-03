@@ -1,4 +1,5 @@
 import base64
+import logging
 from collections.abc import AsyncIterator
 
 import httpx
@@ -184,6 +185,54 @@ async def test_spotify_api_renews_an_expired_token_once(http: SafeHttp) -> None:
     assert token.call_count == 2
     assert search.calls[1].request.headers["authorization"] == "Bearer new"
     assert [track.id for track in found] == ["0bYg9bo50gSsH3LtXe2SQn"]
+
+
+PREMIUM_REQUIRED = {
+    "error": {
+        "status": 403,
+        "message": "Active premium subscription required for the owner of the app.",
+    }
+}
+
+
+async def test_a_refused_spotify_key_rests_for_an_hour_and_says_why_once(
+    http: SafeHttp, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.WARNING, logger="app.resolver")
+    api = spotify_api.SpotifyApi("client", "secret")
+    with respx.mock() as mock:
+        mock.post(spotify_api.ACCOUNTS).respond(json={"access_token": "t", "expires_in": 3600})
+        search = mock.get(spotify_api.SEARCH).respond(403, json=PREMIUM_REQUIRED)
+        refused = await api.by_isrc(http, "USSM19400325", "us")
+        resting = await api.search(http, "All I Want for Christmas Is You", "Mariah Carey", "us")
+    assert refused == []
+    assert resting == []
+    # One request and one plain warning: the hour's other lookups skip Spotify's search.
+    assert search.call_count == 1
+    warnings = [record.getMessage() for record in caplog.records]
+    assert len(warnings) == 1
+    assert "spotify key refused status=403" in warnings[0]
+    assert "Premium" in warnings[0]
+
+
+async def test_a_wrong_spotify_secret_is_refused_but_a_bad_request_is_not(
+    http: SafeHttp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(spotify_api, "REFUSED_REST_SECONDS", 0)
+    api = spotify_api.SpotifyApi("client", "wrong")
+    with respx.mock() as mock:
+        token = mock.post(spotify_api.ACCOUNTS).respond(400, json={"error": "invalid_client"})
+        first = await api.by_isrc(http, "USSM19400325", "us")
+        # With no rest left (zero here), the next lookup asks again.
+        second = await api.by_isrc(http, "USSM19400325", "us")
+        asked = token.call_count
+        token.respond(json={"access_token": "t", "expires_in": 3600})
+        mock.get(spotify_api.SEARCH).respond(400, json={"error": {"message": "Invalid market"}})
+        with pytest.raises(safe_http.BlockedRequest):
+            await api.by_isrc(http, "USSM19400325", "xx")
+    assert first == []
+    assert second == []
+    assert asked == 2
 
 
 async def test_spotify_reads_the_embed_data_then_falls_back_to_page_tags(http: SafeHttp) -> None:
