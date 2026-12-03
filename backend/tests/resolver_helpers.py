@@ -1,3 +1,4 @@
+import json
 from typing import Any, Literal
 
 from app.resolver.types import Candidate
@@ -8,8 +9,6 @@ async def public_dns(host: str) -> list[str]:
 
 
 def next_data_page(payload: dict[str, Any]) -> str:
-    import json
-
     return (
         '<html><head><script id="__NEXT_DATA__" type="application/json">'
         f"{json.dumps(payload)}</script></head><body></body></html>"
@@ -22,6 +21,16 @@ def meta_page(tags: dict[str, str]) -> str:
         for key, value in tags.items()
     )
     return f"<html><head>{rendered}</head><body></body></html>"
+
+
+def track_list_page(rows: list[tuple[str, str, str, int]]) -> str:
+    """A Spotify artist's embed player listing (id, title, artists, length) rows."""
+    track_list = [
+        {"uri": f"spotify:track:{item}", "title": title, "subtitle": artists, "duration": length}
+        for item, title, artists, length in rows
+    ]
+    entity = {"trackList": track_list}
+    return next_data_page({"props": {"pageProps": {"state": {"data": {"entity": entity}}}}})
 
 
 class FakeCatalog:

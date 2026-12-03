@@ -65,18 +65,25 @@ artist, title and album, and each is checked against Spotify's public embed page
 duration) before one is kept. The album and the length come from an exact Deezer or Apple Music
 match when there is one, from the pasted link otherwise.
 
+A song too new or too niche for that mapping is looked for on its artist's Spotify page instead.
+MusicBrainz (also run by MetaBrainz, no key) leads from the artist's Deezer page to its Spotify
+page, whose public player lists the artist's ten most played tracks, where a new single usually
+shows up. Each is checked the same way. This needs an exact Deezer match, so the artist is the
+right one.
+
 Below the match threshold a platform gets a search link instead: a friend may land on a search
 page, never on the wrong song. SoundCloud, TIDAL and Amazon Music get an exact link when the song
 was pasted from them, a search link otherwise. Creators see a badge on every link (exact, matched
 or search) and can replace any of them by pasting the right one.
 
-With the optional Spotify key (free, see [Spotify key](#spotify-key-optional-free)), Spotify's
-own search comes first: by ISRC, which names the very recording, then by artist and title, each
-result checked the same way. It finds new and niche releases that ListenBrainz does not know yet;
-ListenBrainz stays the fallback.
+With the optional Spotify key (it needs Spotify Premium, see
+[Spotify key](#spotify-key-optional-needs-premium)), Spotify's own search comes first: by ISRC,
+which names the very recording, then by artist and title, each result checked the same way. The
+keyless steps stay the fallback.
 
-ytmusicapi, the ListenBrainz labs endpoint and the optional song.link page reader are unofficial
-or experimental and can break without notice. When one fails, only that platform falls back to a
+ytmusicapi, the ListenBrainz labs endpoint, Spotify's public pages and the optional song.link page
+reader are unofficial or experimental and can break without notice. MusicBrainz is sometimes too
+busy to answer: it is asked three times, then the song keeps its Spotify search link. When one fails, only that platform falls back to a
 search link; calendars keep working. Songs added before the resolver improved keep their search
 links until `relink` looks them up again (see the everyday commands).
 
@@ -252,14 +259,19 @@ code. The code sits after the `#`, which browsers never send to servers, so it s
 and link previews. Treat a link like a house key: anyone holding it can create calendars until its
 uses run out.
 
-## Spotify key (optional, free)
+## Spotify key (optional, needs Premium)
 
-Without it, Spotify links come from ListenBrainz, which knows most songs but can miss new or niche
-releases: those keep a Spotify search link. With it, the server asks Spotify's own search, by
-ISRC first. It costs nothing; Spotify only asks you to register an app once.
+Most sites can skip it. Without it, Spotify links come from ListenBrainz, then from the artist's
+public Spotify page, which together find most songs, new releases included. A song they miss (an
+artist MusicBrainz does not know yet, a deep cut outside the artist's ten most played tracks)
+keeps a Spotify search link, and its creator can paste the right link by hand.
 
-1. Sign in at https://developer.spotify.com/dashboard with any Spotify account (a free one
-   works) and accept the developer terms.
+With a key, the server asks Spotify's own search first, by ISRC. Since March 9, 2026, Spotify
+only lets a developer app work while its owner has Spotify Premium, so the key is worth it only
+if you already pay for Premium. If the subscription lapses, the keyless steps take over.
+
+1. Sign in at https://developer.spotify.com/dashboard with your Premium account and accept the
+   developer terms.
 2. Create an app: any name and description, `http://127.0.0.1:8000/callback` as redirect URI
    (the form wants one; it is never used), tick "Web API", save.
 3. In the app's settings, copy the Client ID, then "View client secret" and copy it too.
@@ -296,7 +308,7 @@ Every setting is an environment variable (or a line in `backend/.env`).
 | `LOOKUP_DAILY_QUOTA` | no | `150` | New songs one creator can look up per day |
 | `ITUNES_COUNTRY` | no | `us` | Apple Music store used for links, for example `ca` or `fr` |
 | `SONGLINK_PAGE_ENABLED` | no | `false` | Also read song.link pages (unofficial) to fill TIDAL and Amazon Music links |
-| `SPOTIFY_CLIENT_ID` | no | none | Client ID of a free Spotify developer app, for exact Spotify links to every song (set both or neither) |
+| `SPOTIFY_CLIENT_ID` | no | none | Client ID of a Spotify developer app (its owner needs Premium), so Spotify's own search comes first (set both or neither) |
 | `SPOTIFY_CLIENT_SECRET` | no | none | That app's client secret |
 | `LOG_LEVEL` | no | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
 

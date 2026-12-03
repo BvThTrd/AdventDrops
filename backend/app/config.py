@@ -58,7 +58,7 @@ class Settings(BaseSettings):
     lookup_daily_quota: int = Field(default=150, ge=1, le=10_000)
     itunes_country: str = Field(default="us", pattern=r"^[a-z]{2}$")
     songlink_page_enabled: bool = False
-    # Optional: a free Spotify developer app, for exact Spotify links to songs ListenBrainz lacks.
+    # Optional: a Spotify developer app (its owner needs Premium), so Spotify's search comes first.
     spotify_client_id: str | None = None
     spotify_client_secret: SecretStr | None = None
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"

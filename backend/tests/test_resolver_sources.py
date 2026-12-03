@@ -11,6 +11,7 @@ from app.resolver.sources import (
     deezer,
     itunes,
     listenbrainz,
+    musicbrainz,
     oembed,
     page_meta,
     songlink_page,
@@ -18,10 +19,13 @@ from app.resolver.sources import (
     spotify_meta,
 )
 from app.resolver.types import SourceRef
-from tests.resolver_helpers import meta_page, next_data_page, public_dns
+from tests.resolver_helpers import meta_page, next_data_page, public_dns, track_list_page
 
 SPOTIFY_ID = "4cOdK2wGLETKBW3PvgPWqT"
 DOT = chr(0xB7)
+NO_BREAK = chr(0xA0)
+AEREA_MBID = "874b75f5-f4ce-415b-9dd9-a07414c7dbe4"
+AEREA_SPOTIFY = "34ut5kAp6DfnW79Dp3P4CA"
 DEEZER_TRACK = {
     "id": 3135556,
     "title": "Harder, Better, Faster, Stronger",
@@ -219,6 +223,69 @@ async def test_spotify_reads_the_embed_data_then_falls_back_to_page_tags(http: S
         "Rick Astley",
         214_000,
     )
+
+
+async def test_musicbrainz_leads_from_a_deezer_artist_to_its_spotify_page(
+    http: SafeHttp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(musicbrainz, "BUSY_PAUSES_SECONDS", (0, 0))
+    url_page = {"relations": [{"target-type": "artist", "artist": {"id": AEREA_MBID}}]}
+    artist = {
+        "relations": [
+            {"url": {"resource": "https://www.deezer.com/artist/9512854"}},
+            {"url": {"resource": f"https://open.spotify.com/artist/{AEREA_SPOTIFY}"}},
+            {"url": {"resource": "https://open.spotify.com/artist/not-an-id"}},
+        ]
+    }
+    busy = httpx.Response(503)
+    with respx.mock() as mock:
+        lookup = mock.get(f"{musicbrainz.API}/url")
+        mock.get(f"{musicbrainz.API}/artist/{AEREA_MBID}").respond(json=artist)
+        # Busy twice: MusicBrainz is asked again after a pause, then once more.
+        lookup.side_effect = [busy, busy, httpx.Response(200, json=url_page)]
+        ids = await musicbrainz.spotify_artists(http, "9512854")
+        lookup.side_effect = [busy, busy, busy]
+        with pytest.raises(safe_http.BlockedRequest):
+            await musicbrainz.spotify_artists(http, "9512854")
+        lookup.side_effect = None
+        lookup.respond(404, json={"error": "Not Found"})
+        unknown = await musicbrainz.spotify_artists(http, "1")
+        refused = await musicbrainz.spotify_artists(http, "../9512854")
+    assert ids == [AEREA_SPOTIFY]
+    params = lookup.calls[2].request.url.params
+    assert (params["resource"], params["inc"], params["fmt"]) == (
+        "https://www.deezer.com/artist/9512854",
+        "artist-rels",
+        "json",
+    )
+    assert unknown == []
+    assert refused == []
+    assert lookup.call_count == 7
+
+
+async def test_spotify_artist_embed_lists_the_ten_most_played_tracks(http: SafeHttp) -> None:
+    page = track_list_page(
+        [
+            ("09YIQFg8QleQknfduk71HE", "Monsters", "AEREA", 172400),
+            ("0CC1OTd1zrA3k7NyOqyYN1", "Ruido", f"ACIDBOY,{NO_BREAK}Regal,{NO_BREAK}AEREA", 251832),
+            ("2cM2GIFXDY07GKbFJN9AFg", "", "AEREA", 226410),
+        ]
+    )
+    with respx.mock() as mock:
+        embed = mock.get(f"https://open.spotify.com/embed/artist/{AEREA_SPOTIFY}")
+        embed.respond(text=page)
+        top = await spotify_meta.top_tracks(http, AEREA_SPOTIFY)
+        embed.respond(text="<html></html>")
+        empty = await spotify_meta.top_tracks(http, AEREA_SPOTIFY)
+        refused = await spotify_meta.top_tracks(http, "../track/x")
+    assert [(found.id, found.title, found.artist, found.duration_ms) for found in top] == [
+        ("09YIQFg8QleQknfduk71HE", "Monsters", "AEREA", 172400),
+        ("0CC1OTd1zrA3k7NyOqyYN1", "Ruido", "ACIDBOY, Regal, AEREA", 251832),
+    ]
+    assert top[0].url == "https://open.spotify.com/track/09YIQFg8QleQknfduk71HE"
+    assert empty == []
+    assert refused == []
+    assert embed.call_count == 2
 
 
 async def test_tidal_page_tags_and_not_found_page(http: SafeHttp) -> None:

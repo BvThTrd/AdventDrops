@@ -18,7 +18,8 @@ _TRACK_ID = re.compile(r"[0-9A-Za-z]{22}")
 
 
 class SpotifyApi:
-    """Spotify's official search, with a free developer app's client credentials (optional)."""
+    """Spotify's official search, with a developer app's client credentials (optional: Spotify
+    only serves an app whose owner has Premium)."""
 
     def __init__(self, client_id: str, client_secret: str) -> None:
         self._basic = base64.b64encode(f"{client_id}:{client_secret}".encode()).decode("ascii")
