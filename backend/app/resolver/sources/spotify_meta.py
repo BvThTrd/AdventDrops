@@ -1,3 +1,4 @@
+import re
 from typing import Any
 
 from app.resolver.safe_http import SafeHttp
@@ -6,7 +7,11 @@ from app.resolver.types import Candidate
 
 EMBED = "https://open.spotify.com/embed/track/{id}"
 PAGE = "https://open.spotify.com/track/{id}"
+# An artist's embed player lists its ten most played tracks.
+ARTIST_EMBED = "https://open.spotify.com/embed/artist/{id}"
 _DESCRIPTION_SEPARATOR = f" {chr(0xB7)} "
+_SPOTIFY_ID = re.compile(r"[0-9A-Za-z]{22}")
+_TRACK_URI = re.compile(r"spotify:track:([0-9A-Za-z]{22})")
 
 
 def _from_embed(track_id: str, entity: dict[str, Any]) -> Candidate | None:
@@ -56,3 +61,31 @@ async def track(http: SafeHttp, track_id: str) -> Candidate | None:
     if isinstance(entity, dict) and (found := _from_embed(track_id, entity)):
         return found
     return _from_page(track_id, await http.get_text(PAGE.format(id=track_id)))
+
+
+def _listed(row: dict[str, Any]) -> Candidate | None:
+    """One row of an embed player's track list: the id, title, artists and length it shows."""
+    uri, title, artists = row.get("uri"), row.get("title"), row.get("subtitle")
+    match = _TRACK_URI.fullmatch(uri) if isinstance(uri, str) else None
+    # Spotify puts no-break spaces between the artists' names.
+    names = " ".join(artists.split()) if isinstance(artists, str) else ""
+    if match is None or not isinstance(title, str) or not title or not names:
+        return None
+    duration = row.get("duration")
+    return Candidate(
+        platform="spotify",
+        id=match[1],
+        url=PAGE.format(id=match[1]),
+        title=title,
+        artist=names,
+        duration_ms=duration if isinstance(duration, int) else None,
+    )
+
+
+async def top_tracks(http: SafeHttp, artist_id: str) -> list[Candidate]:
+    """An artist's ten most played tracks, as its embed player lists them."""
+    if not _SPOTIFY_ID.fullmatch(artist_id):
+        return []
+    data = next_data(await http.get_text(ARTIST_EMBED.format(id=artist_id)))
+    rows = as_list(dig(data, "props", "pageProps", "state", "data", "entity", "trackList"))
+    return [found for row in rows if (found := _listed(as_dict(row)))]

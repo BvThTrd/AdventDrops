@@ -25,6 +25,7 @@ def _candidate(item: dict[str, Any]) -> Candidate | None:
         artwork_url=album.get("cover_xl") or album.get("cover_big"),
         isrc=item.get("isrc") if isinstance(item.get("isrc"), str) else None,
         album=str(album["title"]) if album.get("title") else None,
+        artist_id=str(artist["id"]) if isinstance(artist.get("id"), int) else None,
     )
 
 

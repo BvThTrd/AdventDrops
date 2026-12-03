@@ -54,6 +54,8 @@ class Candidate:
     artwork_url: str | None = None
     isrc: str | None = None
     album: str | None = None
+    # The platform's own id for the main artist, when it gives one (Deezer does).
+    artist_id: str | None = None
 
 
 @dataclass(frozen=True)

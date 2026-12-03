@@ -19,10 +19,16 @@ from app.resolver.service import (
     safe_artwork,
     upgraded_links,
 )
-from app.resolver.sources import listenbrainz
+from app.resolver.sources import listenbrainz, musicbrainz
 from app.resolver.sources.spotify_api import SpotifyApi
 from app.resolver.sources.ytmusic import ART_TRACK
-from tests.resolver_helpers import FakeCatalog, candidate, next_data_page, public_dns
+from tests.resolver_helpers import (
+    FakeCatalog,
+    candidate,
+    next_data_page,
+    public_dns,
+    track_list_page,
+)
 
 DEEZER_TRACK = {
     "id": 3135556,
@@ -72,6 +78,22 @@ MARIAH_VIDEO = candidate(
     "Mariah Carey",
     243,
 )
+
+# AEREA's "Monsters" (June 2025): ListenBrainz has no Spotify id for it yet.
+AEREA_SONG = candidate("youtube", "4nkzrB1_Boo", "Monsters", "AEREA", 172)
+AEREA_LINK = "https://music.youtube.com/watch?v=4nkzrB1_Boo&si=sOqLlqO56gGNqiPQ&drli=1"
+AEREA_DEEZER = {
+    "id": 3412452521,
+    "title": "Monsters",
+    "isrc": "DEUM72504351",
+    "duration": 172,
+    "artist": {"id": 9512854, "name": "Aerea"},
+    "album": {"title": "Monsters"},
+}
+AEREA_MBID = "874b75f5-f4ce-415b-9dd9-a07414c7dbe4"
+AEREA_ARTIST = "34ut5kAp6DfnW79Dp3P4CA"
+AEREA_MONSTERS = "09YIQFg8QleQknfduk71HE"
+AEREA_NEWEST = ("33cwanZqoTSRn0k4tSYkrF", "All this softness", "AEREA", 206896)
 
 
 def spotify_embed(title: str, artist: str, duration_ms: int) -> str:
@@ -281,15 +303,8 @@ async def test_a_pasted_spotify_link_is_not_looked_up_again(http: SafeHttp) -> N
 
 async def test_with_a_spotify_key_the_isrc_finds_even_a_new_release(http: SafeHttp) -> None:
     # AEREA's "Monsters" (June 2025) is too new for ListenBrainz; Spotify's search knows its ISRC.
-    song = candidate("youtube", "4nkzrB1_Boo", "Monsters", "AEREA", 172)
-    deezer_track = {
-        "id": 3412452521,
-        "title": "Monsters",
-        "isrc": "DEUM72504351",
-        "duration": 172,
-        "artist": {"name": "Aerea"},
-        "album": {"title": "Monsters"},
-    }
+    song = AEREA_SONG
+    deezer_track = AEREA_DEEZER
     spotify_track = {
         "id": "1a2B3c4D5e6F7g8H9i0J1k",
         "name": "Monsters",
@@ -345,6 +360,70 @@ async def test_a_spotify_key_that_fails_falls_back_to_listenbrainz(http: SafeHtt
         "exact",
         "listenbrainz",
     )
+
+
+def mock_aerea_without_listenbrainz(mock: respx.MockRouter) -> None:
+    mock.get("https://api.deezer.com/search").respond(json={"data": [AEREA_DEEZER]})
+    mock.get("https://api.deezer.com/track/3412452521").respond(json=AEREA_DEEZER)
+    mock.get("https://itunes.apple.com/search").respond(json={"results": []})
+    mock.get(listenbrainz.SPOTIFY_IDS).respond(json=[{"spotify_track_ids": []}])
+    mock.get(f"{musicbrainz.API}/url").respond(
+        json={"relations": [{"target-type": "artist", "artist": {"id": AEREA_MBID}}]}
+    )
+    mock.get(f"{musicbrainz.API}/artist/{AEREA_MBID}").respond(
+        json={
+            "relations": [{"url": {"resource": f"https://open.spotify.com/artist/{AEREA_ARTIST}"}}]
+        }
+    )
+
+
+async def test_a_song_too_new_for_listenbrainz_is_found_on_its_artists_spotify_page(
+    http: SafeHttp,
+) -> None:
+    catalog = FakeCatalog(songs={"4nkzrB1_Boo": (AEREA_SONG, ART_TRACK)})
+    resolver = Resolver(http, catalog, itunes_country="ca")
+    with respx.mock(assert_all_called=False) as mock:
+        mock_aerea_without_listenbrainz(mock)
+        top = mock.get(f"https://open.spotify.com/embed/artist/{AEREA_ARTIST}").respond(
+            text=track_list_page([AEREA_NEWEST, (AEREA_MONSTERS, "Monsters", "AEREA", 172400)])
+        )
+        resolved = await resolver.resolve_url(AEREA_LINK)
+    spotify = resolved.links["spotify"]
+    assert (spotify.url, spotify.badge, spotify.method) == (
+        f"https://open.spotify.com/track/{AEREA_MONSTERS}",
+        "exact",
+        "spotify artist",
+    )
+    # MusicBrainz is asked about the artist of the exact Deezer match.
+    assert resolved.links["deezer"].badge == "exact"
+    assert top.called
+
+
+async def test_another_edit_among_the_top_tracks_is_never_taken(http: SafeHttp) -> None:
+    # The artist's page only has the extended mix, a minute and a half longer: not this song.
+    extended = ("5Xq1lKj0vB2c3D4e5F6g7H", "Monsters (Extended Mix)", "AEREA", 263000)
+    resolver = Resolver(http, FakeCatalog(), itunes_country="ca")
+    with respx.mock(assert_all_called=False) as mock:
+        mock_aerea_without_listenbrainz(mock)
+        top = mock.get(f"https://open.spotify.com/embed/artist/{AEREA_ARTIST}").respond(
+            text=track_list_page([AEREA_NEWEST, extended])
+        )
+        resolved = await resolver.resolve_url("https://www.deezer.com/track/3412452521")
+    assert top.called
+    assert resolved.links["spotify"].badge == "search"
+
+
+async def test_an_artist_unknown_to_musicbrainz_keeps_a_spotify_search_link(
+    http: SafeHttp,
+) -> None:
+    resolver = Resolver(http, FakeCatalog(), itunes_country="ca")
+    with respx.mock(assert_all_called=False) as mock:
+        mock_aerea_without_listenbrainz(mock)
+        mock.get(f"{musicbrainz.API}/url").respond(404, json={"error": "Not Found"})
+        embed = mock.get(f"https://open.spotify.com/embed/artist/{AEREA_ARTIST}")
+        resolved = await resolver.resolve_url("https://www.deezer.com/track/3412452521")
+    assert resolved.links["spotify"].badge == "search"
+    assert not embed.called
 
 
 def test_relinking_only_replaces_search_links() -> None:
