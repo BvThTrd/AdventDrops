@@ -1,3 +1,4 @@
+import base64
 from collections.abc import AsyncIterator
 
 import httpx
@@ -13,6 +14,7 @@ from app.resolver.sources import (
     oembed,
     page_meta,
     songlink_page,
+    spotify_api,
     spotify_meta,
 )
 from app.resolver.types import SourceRef
@@ -107,6 +109,77 @@ async def test_listenbrainz_names_spotify_tracks_for_a_song(http: SafeHttp) -> N
     assert ids == [SPOTIFY_ID, "5W3cjX2J3tjhG8zb6u0qHn"]
     assert route.calls[0].request.url.params["release_name"] == "Discovery"
     assert nothing == []
+
+
+SPOTIFY_TRACK = {
+    "id": "0bYg9bo50gSsH3LtXe2SQn",
+    "name": "All I Want for Christmas Is You",
+    "duration_ms": 241106,
+    "artists": [{"name": "Mariah Carey"}],
+    "external_ids": {"isrc": "USSM19400325"},
+    "album": {
+        "name": "Merry Christmas",
+        "images": [
+            {"url": "https://i.scdn.co/image/small", "width": 64},
+            {"url": "https://i.scdn.co/image/big", "width": 640},
+        ],
+    },
+}
+
+
+async def test_spotify_api_trades_its_key_once_and_reads_tracks(http: SafeHttp) -> None:
+    api = spotify_api.SpotifyApi("client", "secret")
+    with respx.mock() as mock:
+        token = mock.post(spotify_api.ACCOUNTS).respond(
+            json={"access_token": "t1", "expires_in": 3600}
+        )
+        search = mock.get(spotify_api.SEARCH).respond(
+            json={"tracks": {"items": [SPOTIFY_TRACK, {"id": "not-a-track"}]}}
+        )
+        by_isrc = await api.by_isrc(http, "USSM19400325", "ca")
+        by_name = await api.search(http, 'All I Want "for" Christmas', "Mariah Carey", "ca")
+    basic = base64.b64encode(b"client:secret").decode()
+    assert token.call_count == 1
+    assert token.calls[0].request.headers["authorization"] == f"Basic {basic}"
+    isrc_request, name_request = (call.request for call in search.calls)
+    assert isrc_request.headers["authorization"] == "Bearer t1"
+    assert (isrc_request.url.params["q"], isrc_request.url.params["market"]) == (
+        "isrc:USSM19400325",
+        "CA",
+    )
+    expected = 'track:"All I Want  for  Christmas" artist:"Mariah Carey"'
+    assert name_request.url.params["q"] == expected
+    found = by_isrc[0]
+    assert [track.id for track in by_isrc] == ["0bYg9bo50gSsH3LtXe2SQn"]
+    assert (found.title, found.artist, found.duration_ms, found.isrc, found.album) == (
+        "All I Want for Christmas Is You",
+        "Mariah Carey",
+        241106,
+        "USSM19400325",
+        "Merry Christmas",
+    )
+    assert found.url == "https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn"
+    assert found.artwork_url == "https://i.scdn.co/image/big"
+    assert len(by_name) == 1
+
+
+async def test_spotify_api_renews_an_expired_token_once(http: SafeHttp) -> None:
+    api = spotify_api.SpotifyApi("client", "secret")
+    with respx.mock() as mock:
+        token = mock.post(spotify_api.ACCOUNTS)
+        token.side_effect = [
+            httpx.Response(200, json={"access_token": "old", "expires_in": 3600}),
+            httpx.Response(200, json={"access_token": "new", "expires_in": 3600}),
+        ]
+        search = mock.get(spotify_api.SEARCH)
+        search.side_effect = [
+            httpx.Response(401),
+            httpx.Response(200, json={"tracks": {"items": [SPOTIFY_TRACK]}}),
+        ]
+        found = await api.by_isrc(http, "USSM19400325", "us")
+    assert token.call_count == 2
+    assert search.calls[1].request.headers["authorization"] == "Bearer new"
+    assert [track.id for track in found] == ["0bYg9bo50gSsH3LtXe2SQn"]
 
 
 async def test_spotify_reads_the_embed_data_then_falls_back_to_page_tags(http: SafeHttp) -> None:

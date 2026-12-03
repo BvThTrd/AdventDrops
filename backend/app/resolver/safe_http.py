@@ -25,6 +25,8 @@ ALLOWED_HOSTS = frozenset(
         "tidal.com",
         "song.link",
         "labs.api.listenbrainz.org",
+        "accounts.spotify.com",
+        "api.spotify.com",
         *SHORT_LINK_HOSTS,
     }
 )
@@ -33,6 +35,7 @@ MIN_INTERVAL_SECONDS = {
     "api.deezer.com": 0.12,
     "song.link": 2.0,
     "labs.api.listenbrainz.org": 1.0,
+    "api.spotify.com": 0.2,
     "music.youtube.com": 0.5,
 }
 DEFAULT_INTERVAL_SECONDS = 0.5
@@ -45,7 +48,9 @@ type Resolve = Callable[[str], Awaitable[list[str]]]
 
 
 class BlockedRequest(Exception):
-    pass
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 async def system_resolve(host: str) -> list[str]:
@@ -113,12 +118,24 @@ class SafeHttp:
                 raise BlockedRequest(f"{host} resolves to a non-public address")
         return host
 
-    async def _fetch_once(self, url: str) -> tuple[int, str | None, bytes]:
+    async def _fetch_once(
+        self,
+        url: str,
+        *,
+        method: str = "GET",
+        headers: dict[str, str] | None = None,
+        form: dict[str, str] | None = None,
+    ) -> tuple[int, str | None, bytes]:
         host = await self._check(url)
         async with self.throttle.slot(host):
             pass
         async with self.client.stream(
-            "GET", url, follow_redirects=False, timeout=TIMEOUT, headers={"User-Agent": USER_AGENT}
+            method,
+            url,
+            follow_redirects=False,
+            timeout=TIMEOUT,
+            headers={"User-Agent": USER_AGENT, **(headers or {})},
+            data=form,
         ) as response:
             if response.is_redirect:
                 return response.status_code, response.headers.get("location"), b""
@@ -129,19 +146,37 @@ class SafeHttp:
                     raise BlockedRequest(f"response from {host} is too large")
             return response.status_code, None, bytes(body)
 
-    async def get(self, url: str, params: dict[str, Any] | None = None) -> Fetched:
+    async def get(
+        self, url: str, params: dict[str, Any] | None = None, headers: dict[str, str] | None = None
+    ) -> Fetched:
         current = str(httpx.URL(url, params=params)) if params else url
         for _ in range(MAX_REDIRECTS + 1):
-            status, location, body = await self._fetch_once(current)
+            status, location, body = await self._fetch_once(current, headers=headers)
             if location is None:
                 if status >= 400:
-                    raise BlockedRequest(f"{urlsplit(current).hostname} answered {status}")
+                    raise BlockedRequest(f"{urlsplit(current).hostname} answered {status}", status)
                 return Fetched(status, current, body)
+            if headers:
+                # Credentials go to the one address they were meant for, never down a redirect.
+                raise BlockedRequest("an authenticated request was redirected")
             current = urljoin(current, location)
         raise BlockedRequest("too many redirects")
 
-    async def get_json(self, url: str, params: dict[str, Any] | None = None) -> Any:
-        return (await self.get(url, params)).json()
+    async def get_json(
+        self, url: str, params: dict[str, Any] | None = None, headers: dict[str, str] | None = None
+    ) -> Any:
+        return (await self.get(url, params, headers)).json()
+
+    async def post_form(
+        self, url: str, form: dict[str, str], headers: dict[str, str] | None = None
+    ) -> Fetched:
+        """One form POST, redirects refused: only for token endpoints."""
+        status, location, body = await self._fetch_once(
+            url, method="POST", headers=headers, form=form
+        )
+        if location is not None or status >= 400:
+            raise BlockedRequest(f"{urlsplit(url).hostname} answered {status}", status)
+        return Fetched(status, url, body)
 
     async def get_text(self, url: str, params: dict[str, Any] | None = None) -> str:
         return (await self.get(url, params)).text()

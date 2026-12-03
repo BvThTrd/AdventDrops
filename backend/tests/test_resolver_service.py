@@ -20,6 +20,7 @@ from app.resolver.service import (
     upgraded_links,
 )
 from app.resolver.sources import listenbrainz
+from app.resolver.sources.spotify_api import SpotifyApi
 from app.resolver.sources.ytmusic import ART_TRACK
 from tests.resolver_helpers import FakeCatalog, candidate, next_data_page, public_dns
 
@@ -276,6 +277,74 @@ async def test_a_pasted_spotify_link_is_not_looked_up_again(http: SafeHttp) -> N
         resolved = await resolver.resolve_url(f"https://open.spotify.com/track/{MARIAH_SPOTIFY}")
     assert resolved.links["spotify"].method == "source"
     assert not lookup.called
+
+
+async def test_with_a_spotify_key_the_isrc_finds_even_a_new_release(http: SafeHttp) -> None:
+    # AEREA's "Monsters" (June 2025) is too new for ListenBrainz; Spotify's search knows its ISRC.
+    song = candidate("youtube", "4nkzrB1_Boo", "Monsters", "AEREA", 172)
+    deezer_track = {
+        "id": 3412452521,
+        "title": "Monsters",
+        "isrc": "DEUM72504351",
+        "duration": 172,
+        "artist": {"name": "Aerea"},
+        "album": {"title": "Monsters"},
+    }
+    spotify_track = {
+        "id": "1a2B3c4D5e6F7g8H9i0J1k",
+        "name": "Monsters",
+        "duration_ms": 172413,
+        "artists": [{"name": "AEREA"}],
+        "external_ids": {"isrc": "DEUM72504351"},
+        "album": {"name": "Monsters", "images": []},
+    }
+    catalog = FakeCatalog(songs={"4nkzrB1_Boo": (song, ART_TRACK)})
+    resolver = Resolver(
+        http, catalog, itunes_country="ca", spotify_api=SpotifyApi("client", "secret")
+    )
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.deezer.com/search").respond(json={"data": [deezer_track]})
+        mock.get("https://api.deezer.com/track/3412452521").respond(json=deezer_track)
+        mock.get("https://itunes.apple.com/search").respond(json={"results": []})
+        mock.post("https://accounts.spotify.com/api/token").respond(
+            json={"access_token": "t", "expires_in": 3600}
+        )
+        search = mock.get("https://api.spotify.com/v1/search").respond(
+            json={"tracks": {"items": [spotify_track]}}
+        )
+        mapped = mock.get(listenbrainz.SPOTIFY_IDS)
+        resolved = await resolver.resolve_url(
+            "https://music.youtube.com/watch?v=4nkzrB1_Boo&si=sOqLlqO56gGNqiPQ&drli=1"
+        )
+    spotify = resolved.links["spotify"]
+    assert (spotify.badge, spotify.method, spotify.id) == (
+        "exact",
+        "spotify api",
+        "1a2B3c4D5e6F7g8H9i0J1k",
+    )
+    assert search.calls[0].request.url.params["q"] == "isrc:DEUM72504351"
+    assert not mapped.called
+
+
+async def test_a_spotify_key_that_fails_falls_back_to_listenbrainz(http: SafeHttp) -> None:
+    resolver = Resolver(
+        http, FakeCatalog(), itunes_country="ca", spotify_api=SpotifyApi("client", "wrong")
+    )
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.deezer.com/track/62710442").respond(json=MARIAH_DEEZER)
+        mock.get("https://itunes.apple.com/search").respond(json={"results": []})
+        mock.post("https://accounts.spotify.com/api/token").respond(
+            400, json={"error": "invalid_client"}
+        )
+        mock.get(listenbrainz.SPOTIFY_IDS).respond(json=[{"spotify_track_ids": [MARIAH_SPOTIFY]}])
+        mock.get(f"https://open.spotify.com/embed/track/{MARIAH_SPOTIFY}").respond(
+            text=spotify_embed("All I Want for Christmas Is You", "Mariah Carey", 241106)
+        )
+        resolved = await resolver.resolve_url("https://www.deezer.com/track/62710442")
+    assert (resolved.links["spotify"].badge, resolved.links["spotify"].method) == (
+        "exact",
+        "listenbrainz",
+    )
 
 
 def test_relinking_only_replaces_search_links() -> None:

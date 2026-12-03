@@ -3,13 +3,13 @@ import binascii
 import ipaddress
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 IpNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     lookup_daily_quota: int = Field(default=150, ge=1, le=10_000)
     itunes_country: str = Field(default="us", pattern=r"^[a-z]{2}$")
     songlink_page_enabled: bool = False
+    # Optional: a free Spotify developer app, for exact Spotify links to songs ListenBrainz lacks.
+    spotify_client_id: str | None = None
+    spotify_client_secret: SecretStr | None = None
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     @field_validator("trusted_proxy_ips", mode="before")
@@ -75,6 +78,19 @@ class Settings(BaseSettings):
     @classmethod
     def _check_base_url(cls, value: str) -> str:
         return site_origin(value)
+
+    @field_validator("spotify_client_id", "spotify_client_secret", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        # Compose passes an optional key it does not have as an empty string.
+        raw = value.get_secret_value() if isinstance(value, SecretStr) else value
+        return None if isinstance(raw, str) and not raw.strip() else value
+
+    @model_validator(mode="after")
+    def _spotify_keys_come_together(self) -> Self:
+        if (self.spotify_client_id is None) != (self.spotify_client_secret is None):
+            raise ValueError("set both SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET, or neither")
+        return self
 
     @field_validator("admin_password_hash", mode="before")
     @classmethod

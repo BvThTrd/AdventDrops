@@ -70,6 +70,11 @@ page, never on the wrong song. SoundCloud, TIDAL and Amazon Music get an exact l
 was pasted from them, a search link otherwise. Creators see a badge on every link (exact, matched
 or search) and can replace any of them by pasting the right one.
 
+With the optional Spotify key (free, see [Spotify key](#spotify-key-optional-free)), Spotify's
+own search comes first: by ISRC, which names the very recording, then by artist and title, each
+result checked the same way. It finds new and niche releases that ListenBrainz does not know yet;
+ListenBrainz stays the fallback.
+
 ytmusicapi, the ListenBrainz labs endpoint and the optional song.link page reader are unofficial
 or experimental and can break without notice. When one fails, only that platform falls back to a
 search link; calendars keep working. Songs added before the resolver improved keep their search
@@ -247,6 +252,33 @@ code. The code sits after the `#`, which browsers never send to servers, so it s
 and link previews. Treat a link like a house key: anyone holding it can create calendars until its
 uses run out.
 
+## Spotify key (optional, free)
+
+Without it, Spotify links come from ListenBrainz, which knows most songs but can miss new or niche
+releases: those keep a Spotify search link. With it, the server asks Spotify's own search, by
+ISRC first. It costs nothing; Spotify only asks you to register an app once.
+
+1. Sign in at https://developer.spotify.com/dashboard with any Spotify account (a free one
+   works) and accept the developer terms.
+2. Create an app: any name and description, `http://127.0.0.1:8000/callback` as redirect URI
+   (the form wants one; it is never used), tick "Web API", save.
+3. In the app's settings, copy the Client ID, then "View client secret" and copy it too.
+4. Add both to `.env`, then restart and fill in the songs already added:
+
+   ```
+   SPOTIFY_CLIENT_ID=<client id>
+   SPOTIFY_CLIENT_SECRET=<client secret>
+   ```
+
+   ```
+   docker compose up -d
+   docker compose exec app python -m app.cli relink
+   ```
+
+The secret only travels to `accounts.spotify.com`, never down a redirect, and stays in `.env`.
+`docker compose exec app python -m app.cli resolver-health` shows how many test songs found
+Spotify, so a wrong key shows up there.
+
 ## Configuration
 
 Every setting is an environment variable (or a line in `backend/.env`).
@@ -264,6 +296,8 @@ Every setting is an environment variable (or a line in `backend/.env`).
 | `LOOKUP_DAILY_QUOTA` | no | `150` | New songs one creator can look up per day |
 | `ITUNES_COUNTRY` | no | `us` | Apple Music store used for links, for example `ca` or `fr` |
 | `SONGLINK_PAGE_ENABLED` | no | `false` | Also read song.link pages (unofficial) to fill TIDAL and Amazon Music links |
+| `SPOTIFY_CLIENT_ID` | no | none | Client ID of a free Spotify developer app, for exact Spotify links to every song (set both or neither) |
+| `SPOTIFY_CLIENT_SECRET` | no | none | That app's client secret |
 | `LOG_LEVEL` | no | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
 
 An `ADMIN_PATH` line left in an older `.env` is ignored: the console is always at `/admin/`, and the
@@ -333,8 +367,8 @@ frontend/   React pages (public bundle and a separate admin bundle), Playwright 
   song ratings with the creator's ratings view, reminders and reports, Docker install with a setup
   wizard and daily backups
 - Next: admin panel, prebuilt images published on each release
-- Later: "Big Drop" finale for the last tile, sound effects, installable app, optional Spotify
-  and YouTube keys, playlist import
+- Later: "Big Drop" finale for the last tile, sound effects, installable app, optional YouTube
+  key, playlist import
 
 ## License
 
