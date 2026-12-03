@@ -108,7 +108,8 @@ async def remember(
             if isinstance(current, dict) and current.get("badge") == "search":
                 other.links = {**other.links, platform: learned}
     await db.commit()
-    logger.info("pasted link learned platform=%s keys=%s", platform, len(keys))
+    # Counts only: the platform and the link come from the request, and stay out of the log.
+    logger.info("pasted link learned keys=%s", len(keys))
     return True
 
 
@@ -172,6 +173,6 @@ async def _read(resolver: "Resolver", ref: SourceRef) -> Candidate | None:
     try:
         found, _ = await resolver.identify(ref)
     except Exception as exc:
-        logger.info("link not read platform=%s error=%s", ref.platform, type(exc).__name__)
+        logger.info("link not read error=%s", type(exc).__name__)
         return None
     return found
