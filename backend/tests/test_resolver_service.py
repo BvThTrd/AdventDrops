@@ -427,10 +427,88 @@ async def test_an_artist_unknown_to_musicbrainz_keeps_a_spotify_search_link(
     with respx.mock(assert_all_called=False) as mock:
         mock_aerea_without_listenbrainz(mock)
         mock.get(f"{musicbrainz.API}/url").respond(404, json={"error": "Not Found"})
+        # The name search only finds another artist, whose name is not the same.
+        search = mock.get(f"{musicbrainz.API}/artist").respond(
+            json={"artists": [{"id": AEREA_MBID, "name": "Aerea Negrot"}]}
+        )
         embed = mock.get(f"https://open.spotify.com/embed/artist/{AEREA_ARTIST}")
         resolved = await resolver.resolve_url("https://www.deezer.com/track/3412452521")
     assert resolved.links["spotify"].badge == "search"
+    assert search.called
     assert not embed.called
+
+
+async def test_an_artist_musicbrainz_knows_without_its_deezer_page_is_found_by_name(
+    http: SafeHttp,
+) -> None:
+    # mischluft's "Dancing People Know" (November 2026): MusicBrainz has the artist and their
+    # Spotify page, but not their Deezer page.
+    song = candidate("youtube", "L4AXQsGRnaA", "Dancing People Know", "mischluft", 196)
+    deezer_track = {
+        "id": 4368124521,
+        "title": "Dancing People Know",
+        "isrc": "USA2P2679058",
+        "duration": 196,
+        "artist": {"id": 164263457, "name": "mischluft"},
+        "album": {"title": "CLOSER2YOU"},
+    }
+    mbid, spotify_artist = "2a5813d4-03b8-4b14-871b-e1f5866ce31f", "6IPWduBm255hSxmAcNoHjF"
+    catalog = FakeCatalog(songs={"L4AXQsGRnaA": (song, ART_TRACK)})
+    resolver = Resolver(http, catalog, itunes_country="ca")
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.deezer.com/search").respond(json={"data": [deezer_track]})
+        mock.get("https://api.deezer.com/track/4368124521").respond(json=deezer_track)
+        mock.get("https://itunes.apple.com/search").respond(json={"results": []})
+        mock.get(listenbrainz.SPOTIFY_IDS).respond(json=[{"spotify_track_ids": []}])
+        by_deezer = mock.get(f"{musicbrainz.API}/url").respond(404, json={"error": "Not Found"})
+        by_name = mock.get(f"{musicbrainz.API}/artist").respond(
+            json={"artists": [{"id": mbid, "name": "mischluft", "score": 100}]}
+        )
+        mock.get(f"{musicbrainz.API}/artist/{mbid}").respond(
+            json={
+                "relations": [
+                    {"url": {"resource": f"https://open.spotify.com/artist/{spotify_artist}"}}
+                ]
+            }
+        )
+        mock.get(f"https://open.spotify.com/embed/artist/{spotify_artist}").respond(
+            text=track_list_page(
+                [
+                    ("4PFkJXTUZVEsKIZ01n4rev", "Call Me Babe", "mischluft", 164121),
+                    ("2NlwDCQi2GlEUmsDASr5yX", "Dancing People Know", "mischluft", 196008),
+                ]
+            )
+        )
+        resolved = await resolver.resolve_url(
+            "https://music.youtube.com/watch?v=L4AXQsGRnaA&si=Eub8JhxF3ndp8nqJ&drli=1"
+        )
+    spotify = resolved.links["spotify"]
+    assert (spotify.url, spotify.badge, spotify.method) == (
+        "https://open.spotify.com/track/2NlwDCQi2GlEUmsDASr5yX",
+        "exact",
+        "spotify artist",
+    )
+    assert by_deezer.calls[0].request.url.params["resource"] == (
+        "https://www.deezer.com/artist/164263457"
+    )
+    assert by_name.calls[0].request.url.params["query"] == 'artist:"mischluft"'
+
+
+async def test_a_video_without_an_exact_catalog_match_never_asks_musicbrainz(
+    http: SafeHttp,
+) -> None:
+    # No exact Deezer or Apple Music entry: the artist's name is not trusted enough to search.
+    video = candidate("youtube", "Zz9Zz9Zz9Zz", "Some Live Cover", "A Channel", 300)
+    catalog = FakeCatalog(songs={"Zz9Zz9Zz9Zz": (video, "MUSIC_VIDEO_TYPE_UGC")})
+    resolver = Resolver(http, catalog, itunes_country="ca")
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.deezer.com/search").respond(json={"data": []})
+        mock.get("https://itunes.apple.com/search").respond(json={"results": []})
+        mock.get(listenbrainz.SPOTIFY_IDS).respond(json=[{"spotify_track_ids": []}])
+        asked = mock.get(url__startswith=musicbrainz.API)
+        resolved = await resolver.resolve_url("https://www.youtube.com/watch?v=Zz9Zz9Zz9Zz")
+    assert resolved.links["spotify"].badge == "search"
+    assert not asked.called
 
 
 def test_relinking_only_replaces_search_links() -> None:

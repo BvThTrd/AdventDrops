@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Track } from '../../shared/types'
+import { SpinnerIcon } from '../../shared/ui/icons'
 import { errorText } from '../errorText'
 import { creatorApi } from './api'
 import { splitLinks } from './board'
@@ -62,18 +63,30 @@ export function PasteBox({ calendarId, onAdded }: { calendarId: number; onAdded:
         placeholder="https://open.spotify.com/track/..."
         spellCheck={false}
       />
-      <button type="submit" className="btn-primary mt-3 w-full sm:w-auto" disabled={busy || splitLinks(text).length === 0}>
+      <button
+        type="submit"
+        // Busy is working, not unavailable: the pill stays bright around its spinner.
+        className={`btn-primary mt-3 w-full sm:w-auto ${busy ? 'disabled:cursor-progress disabled:opacity-100' : ''}`}
+        disabled={busy || splitLinks(text).length === 0}
+      >
         {/* Both labels share one cell, so the button keeps the width of the longer one. */}
         <span className="grid justify-items-center">
           <span className={`col-start-1 row-start-1 ${busy ? 'invisible' : ''}`}>{t('studio.paste.submit')}</span>
-          <span className={`col-start-1 row-start-1 ${busy ? '' : 'invisible'}`}>{t('studio.paste.working')}</span>
+          <span className={`col-start-1 row-start-1 inline-flex items-center gap-2 ${busy ? '' : 'invisible'}`}>
+            <SpinnerIcon size={16} />
+            {t('studio.paste.working')}
+          </span>
         </span>
       </button>
       {items.length > 0 && (
         <ul className="mt-5 border-t border-rule text-sm" aria-live="polite">
           {items.map((item) => (
             <li key={item.url} className="flex gap-3 border-b border-rule py-2">
-              <span className={`w-[5.5rem] shrink-0 font-semibold whitespace-nowrap ${STATUS_COLOR[item.status]}`}>{t(`studio.paste.status.${item.status}`)}</span>
+              <span className={`inline-flex w-[6.5rem] shrink-0 items-center gap-1.5 font-semibold whitespace-nowrap ${STATUS_COLOR[item.status]}`}>
+                {/* Every row keeps the spinner's place, so the words line up whatever the state. */}
+                <span className="inline-flex size-3.5 shrink-0">{item.status === 'working' && <SpinnerIcon size={14} />}</span>
+                {t(`studio.paste.status.${item.status}`)}
+              </span>
               <span className="min-w-0 truncate text-body">{item.detail ?? item.url}</span>
             </li>
           ))}

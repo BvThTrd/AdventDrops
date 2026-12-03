@@ -73,6 +73,9 @@ test('a long pasted link never widens the page while it is looked up', async ({ 
   await page.getByRole('button', { name: 'Add songs' }).click()
   const finding = page.getByRole('button', { name: 'Finding songs...' })
   await expect(finding).toBeVisible()
+  // A spinner turns in the button and beside the song being searched; the words stay the same.
+  await expect(finding.locator('svg')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'searching' }).locator('svg')).toBeVisible()
   expect((await finding.boundingBox())?.width).toBe(idle?.width)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   await expect(page.getByText('1/24 songs')).toBeVisible()

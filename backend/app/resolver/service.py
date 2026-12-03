@@ -1,6 +1,7 @@
 import asyncio
 import logging
 from collections.abc import Awaitable
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal, Protocol
 from urllib.parse import urlsplit
@@ -42,8 +43,8 @@ SONG_TOLERANCE_MS = 3000
 VIDEO_TOLERANCE_MS = 20000
 CACHE_LIFETIME = timedelta(days=30)
 # Links cached before the resolver last improved are looked up again (Spotify through the
-# artist's page, for songs too new for ListenBrainz).
-RESOLVER_CHANGED_AT = datetime(2026, 12, 3, 19, 30, tzinfo=UTC)
+# artist's page, found by their exact name when MusicBrainz lacks their Deezer page).
+RESOLVER_CHANGED_AT = datetime(2026, 12, 3, 21, 20, tzinfo=UTC)
 # Spotify ids checked against their embed page per song, at most.
 SPOTIFY_CANDIDATES = 3
 # Spotify artists whose top tracks are looked through per song, at most.
@@ -68,6 +69,15 @@ class VideoCatalog(Protocol):
     async def search(
         self, title: str, artist: str, kind: Literal["songs", "videos"]
     ) -> list[Candidate]: ...
+
+
+@dataclass(frozen=True)
+class ArtistLead:
+    """The artist behind a song as a catalog names them, where the search for their Spotify
+    page starts: the Deezer artist when there is one, the name always."""
+
+    name: str
+    deezer_id: str | None = None
 
 
 class ResolveError(Exception):
@@ -210,10 +220,8 @@ class Resolver:
 
         if ref.platform != "spotify":
             anchor, spotify_tolerance = _spotify_anchor(ref, source, video, exact)
-            deezer_artist = _deezer_artist(ref, source, exact)
-            spotify = await _quietly(
-                "spotify", self._find_spotify(anchor, spotify_tolerance, deezer_artist)
-            )
+            lead = _artist_lead(ref, source, exact)
+            spotify = await _quietly("spotify", self._find_spotify(anchor, spotify_tolerance, lead))
             if spotify is not None:
                 links.setdefault("spotify", spotify[0])
                 artwork = artwork or safe_artwork(spotify[1].artwork_url)
@@ -258,7 +266,7 @@ class Resolver:
         return Link(candidate.url, badge, "name match", candidate.id), candidate
 
     async def _find_spotify(
-        self, anchor: Candidate, tolerance_ms: int, deezer_artist: str | None
+        self, anchor: Candidate, tolerance_ms: int, lead: ArtistLead | None
     ) -> tuple[Link, Candidate] | None:
         """Spotify's own search when the site has a key for it. Then ListenBrainz's mapping, and
         for a song too new for it, the artist's public Spotify page."""
@@ -267,9 +275,9 @@ class Resolver:
             if found is not None:
                 return found
         found = await _quietly("listenbrainz", self._find_spotify_mapped(anchor, tolerance_ms))
-        if found is None and deezer_artist is not None:
+        if found is None and lead is not None:
             found = await _quietly(
-                "spotify artist", self._find_spotify_by_artist(anchor, deezer_artist, tolerance_ms)
+                "spotify artist", self._find_spotify_by_artist(anchor, lead, tolerance_ms)
             )
         return found
 
@@ -317,11 +325,12 @@ class Resolver:
         return Link(candidate.url, badge, "listenbrainz", candidate.id), candidate
 
     async def _find_spotify_by_artist(
-        self, anchor: Candidate, deezer_artist: str, tolerance_ms: int
+        self, anchor: Candidate, lead: ArtistLead, tolerance_ms: int
     ) -> tuple[Link, Candidate] | None:
-        """MusicBrainz leads from the Deezer artist to the same artist on Spotify, whose public
-        player lists its ten most played tracks: where a small artist's new single shows up."""
-        artists = await musicbrainz.spotify_artists(self.http, deezer_artist)
+        """MusicBrainz leads to the same artist on Spotify, by their Deezer page or else by their
+        exact name. The artist's public player lists their ten most played tracks, where a small
+        artist's new single shows up; the song must be there, so a namesake finds nothing."""
+        artists = await musicbrainz.spotify_artists(self.http, lead.name, lead.deezer_id)
         title, artist, duration = anchor.title, anchor.artist, anchor.duration_ms
         for artist_id in artists[:SPOTIFY_ARTISTS]:
             tracks = await spotify_meta.top_tracks(self.http, artist_id)
@@ -357,13 +366,17 @@ def _spotify_anchor(
     return source, VIDEO_TOLERANCE_MS if video else SONG_TOLERANCE_MS
 
 
-def _deezer_artist(
+def _artist_lead(
     ref: SourceRef, source: Candidate, exact: dict[Platform, Candidate]
-) -> str | None:
-    """The Deezer artist behind the song, from the pasted link or an exact Deezer match only: a
-    looser match may be a namesake."""
-    found = source if ref.platform == "deezer" else exact.get("deezer")
-    return found.artist_id if found is not None else None
+) -> ArtistLead | None:
+    """From the pasted Deezer or Apple Music link, or an exact match there only: a looser match
+    may be another artist. Deezer names the main artist alone, so it comes first."""
+    deezer = source if ref.platform == "deezer" else exact.get("deezer")
+    apple = source if ref.platform == "apple_music" else exact.get("apple_music")
+    found = deezer or apple
+    if found is None or not found.artist.strip():
+        return None
+    return ArtistLead(found.artist, deezer.artist_id if deezer is not None else None)
 
 
 def upgraded_links(
