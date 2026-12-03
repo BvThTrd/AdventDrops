@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import LookupUsage, ResolveCache, utcnow
 from app.resolver import links as link_builders
+from app.resolver.learned import with_learned_links
 from app.resolver.match import best_match, search_title
 from app.resolver.parse import UnsupportedUrl, parse_music_url
 from app.resolver.safe_http import BlockedRequest, SafeHttp
@@ -443,12 +444,13 @@ async def lookups_today(db: AsyncSession, session_id: int) -> int:
 async def resolve_for_creator(
     db: AsyncSession, resolver: Resolver, raw_url: str, session_id: int, daily_quota: int
 ) -> dict[str, Any]:
-    """Cached by (platform, id); only cache misses count against the creator's daily quota."""
+    """Cached by (platform, id); only cache misses count against the creator's daily quota.
+    Links creators pasted and that proved to be the song fill its search links."""
     ref = await resolver.source_ref(raw_url)
     cached = await db.get(ResolveCache, ref.cache_key)
     fresh_since = max(utcnow() - CACHE_LIFETIME, RESOLVER_CHANGED_AT)
     if cached is not None and cached.fetched_at > fresh_since:
-        return cached.payload
+        return await with_learned_links(db, cached.payload)
     if await lookups_today(db, session_id) >= daily_quota:
         raise ResolveError("quota")
     await db.execute(
@@ -463,4 +465,4 @@ async def resolve_for_creator(
     payload = (await resolver.resolve(ref)).to_payload()
     await store_resolved(db, ref.cache_key, payload)
     await db.commit()
-    return payload
+    return await with_learned_links(db, payload)

@@ -186,7 +186,7 @@
       "pinned": "\u00c9pingl\u00e9e",
       "moveTo": "D\u00e9placer vers",
       "links": "Plateformes",
-      "linksHint": "Les liens exacts et trouv\u00e9s ouvrent la chanson; les liens recherche ouvrent une recherche. Colle un lien pour en remplacer un.",
+      "linksHint": "Les liens exacts et trouv\u00e9s ouvrent la chanson; les liens recherche ouvrent une recherche. Colle un lien pour en remplacer un: s'il correspond bien \u00e0 la chanson, les autres calendriers qui l'ont en profitent aussi.",
       "pasteExact": "Colle le lien exact",
       "linkFor": "Lien pour {{platform}}",
       "openOn": "Ouvrir sur {{platform}}"

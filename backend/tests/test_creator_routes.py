@@ -52,6 +52,19 @@ def fake_resolver(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(creator, "resolve_for_creator", resolve)
 
 
+@pytest.fixture(autouse=True)
+def remembered(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str]]:
+    """Pasted links handed over to be checked and remembered: (platform, id), no network."""
+    calls: list[tuple[str, str]] = []
+
+    async def remember(db: Any, resolver: Any, track: Any, platform: str, ref: Any) -> bool:
+        calls.append((platform, ref.id))
+        return True
+
+    monkeypatch.setattr(creator, "remember", remember)
+    return calls
+
+
 async def creator_client(
     app: FastAPI, db: AsyncSession, keys: Keys, ip: str, uses: int = 3
 ) -> AsyncClient:
@@ -155,7 +168,11 @@ async def test_songs_fill_the_next_free_day_even_in_parallel(
 
 
 async def test_editing_a_song_and_its_links(
-    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+    app: FastAPI,
+    client: AsyncClient,
+    db: AsyncSession,
+    keys: Keys,
+    remembered: list[tuple[str, str]],
 ) -> None:
     http = await creator_client(app, db, keys, "198.51.100.8")
     calendar = await new_calendar(http)
@@ -182,6 +199,13 @@ async def test_editing_a_song_and_its_links(
         assert refused.status_code == 400, platform
     reset = await http.patch(url, json={"links": {"spotify": ""}})
     assert reset.json()["links"]["spotify"]["badge"] == "search"
+    amazon = await http.patch(
+        url, json={"links": {"amazon_music": "https://music.amazon.com/tracks/B0X"}}
+    )
+    assert amazon.json()["links"]["amazon_music"]["badge"] == "exact"
+    # The pasted Spotify link went to be checked once; a cleared link and an Amazon Music link
+    # (which cannot be read) did not.
+    assert remembered == [("spotify", "4cOdK2wGLETKBW3PvgPWqT")]
 
 
 async def test_reorder_shuffle_and_shrinking(

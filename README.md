@@ -79,6 +79,13 @@ page, never on the wrong song. SoundCloud, TIDAL and Amazon Music get an exact l
 was pasted from them, a search link otherwise. Creators see a badge on every link (exact, matched
 or search) and can replace any of them by pasting the right one.
 
+A pasted link is then checked against the song as the lookup found it (never against a title a
+creator edited): when the title and artist match and the length is within 2 seconds, it is
+remembered for every calendar. The next lookup of that song, from any platform, gets it instead
+of a search link; calendars already holding the song (same ISRC) get it at once, and `relink`
+uses it too. A link that does not check out stays on its own calendar. The memory holds songs
+and links only, never who pasted them.
+
 With the optional Spotify key (it needs Spotify Premium, see
 [Spotify key](#spotify-key-optional-needs-premium)), Spotify's own search comes first: by ISRC,
 which names the very recording, then by artist and title, each result checked the same way. The
@@ -86,8 +93,8 @@ keyless steps stay the fallback.
 
 ytmusicapi, the ListenBrainz labs endpoint, Spotify's public pages and the optional song.link page
 reader are unofficial or experimental and can break without notice. MusicBrainz is sometimes too
-busy to answer: it is asked three times, then the song keeps its Spotify search link. When one fails, only that platform falls back to a
-search link; calendars keep working. Songs added before the resolver improved keep their search
+busy to answer: it is asked three times, then the song keeps its Spotify search link. When one
+fails, only that platform falls back to a search link; calendars keep working. Songs added before the resolver improved keep their search
 links until `relink` looks them up again (see the everyday commands).
 
 ## Security and privacy
