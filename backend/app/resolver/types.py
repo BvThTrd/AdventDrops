@@ -56,6 +56,9 @@ class Candidate:
     album: str | None = None
     # The platform's own id for the main artist, when it gives one (Deezer does).
     artist_id: str | None = None
+    # The other artists credited on the song (featuring), as (name, the platform's artist id),
+    # when the platform lists them (Deezer does, on a track's own page).
+    featured: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)

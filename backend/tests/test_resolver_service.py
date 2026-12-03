@@ -494,6 +494,80 @@ async def test_an_artist_musicbrainz_knows_without_its_deezer_page_is_found_by_n
     assert by_name.calls[0].request.url.params["query"] == 'artist:"mischluft"'
 
 
+def linked_to_spotify(spotify_artist: str) -> dict[str, object]:
+    return {
+        "relations": [{"url": {"resource": f"https://open.spotify.com/artist/{spotify_artist}"}}]
+    }
+
+
+async def test_a_song_missing_from_the_main_artists_ten_is_found_through_a_featured_artist(
+    http: SafeHttp,
+) -> None:
+    # L.zwo's "Magnet" (feat. jasper.wav, April 2026) is not among L.zwo's ten most played
+    # tracks on Spotify, but it is among jasper.wav's.
+    song = candidate("youtube", "ZYNEW2-CG7s", "Magnet", "L.zwo", 162)
+    deezer_track = {
+        "id": 3924280051,
+        "title": "Magnet",
+        "isrc": "DEUM72602127",
+        "duration": 161,
+        "artist": {"id": 55373992, "name": "L.zwo"},
+        "album": {"title": "Magnet"},
+        "contributors": [
+            {"id": 55373992, "name": "L.zwo", "role": "Main"},
+            {"id": 388599471, "name": "jasper.wav", "role": "Featured"},
+        ],
+    }
+    lzwo_mbid, lzwo_spotify = "0dd36c01-6e0e-4b3d-80f0-69dd013b8559", "2DDqcRRVt2xLxMYHD7FQk1"
+    jasper_mbid, jasper_spotify = "b42bbf37-f97a-4447-a799-e083a16cd7c3", "69H3w1KragVQijsuYudCor"
+    catalog = FakeCatalog(songs={"ZYNEW2-CG7s": (song, ART_TRACK)})
+    resolver = Resolver(http, catalog, itunes_country="ca")
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.deezer.com/search").respond(json={"data": [deezer_track]})
+        mock.get("https://api.deezer.com/track/3924280051").respond(json=deezer_track)
+        mock.get("https://itunes.apple.com/search").respond(json={"results": []})
+        mock.get(listenbrainz.SPOTIFY_IDS).respond(json=[{"spotify_track_ids": []}])
+        # L.zwo: MusicBrainz lacks their Deezer page and finds them by name.
+        mock.get(
+            f"{musicbrainz.API}/url",
+            params__contains={"resource": "https://www.deezer.com/artist/55373992"},
+        ).respond(404, json={"error": "Not Found"})
+        mock.get(f"{musicbrainz.API}/artist").respond(
+            json={"artists": [{"id": lzwo_mbid, "name": "L.zwo"}]}
+        )
+        mock.get(f"{musicbrainz.API}/artist/{lzwo_mbid}").respond(
+            json=linked_to_spotify(lzwo_spotify)
+        )
+        # jasper.wav: MusicBrainz has their Deezer page.
+        mock.get(
+            f"{musicbrainz.API}/url",
+            params__contains={"resource": "https://www.deezer.com/artist/388599471"},
+        ).respond(json={"relations": [{"artist": {"id": jasper_mbid}}]})
+        mock.get(f"{musicbrainz.API}/artist/{jasper_mbid}").respond(
+            json=linked_to_spotify(jasper_spotify)
+        )
+        main_ten = mock.get(f"https://open.spotify.com/embed/artist/{lzwo_spotify}").respond(
+            text=track_list_page([("6qDiT0tIyIi6lt4CFkkTNg", "Lonely Boy", "L.zwo", 203142)])
+        )
+        featured_ten = mock.get(f"https://open.spotify.com/embed/artist/{jasper_spotify}").respond(
+            text=track_list_page(
+                [("4QvyXF0fLkBSOPVFkUfRtj", "Magnet", f"L.zwo,{chr(0xA0)}jasper.wav", 161709)]
+            )
+        )
+        resolved = await resolver.resolve_url(
+            "https://music.youtube.com/watch?v=ZYNEW2-CG7s&si=e-afikcpwqKPcdvw&drli=1"
+        )
+    spotify = resolved.links["spotify"]
+    assert (spotify.url, spotify.badge, spotify.method) == (
+        "https://open.spotify.com/track/4QvyXF0fLkBSOPVFkUfRtj",
+        "exact",
+        "spotify artist",
+    )
+    # The main artist's ten were looked at first.
+    assert main_ten.called
+    assert featured_ten.called
+
+
 async def test_a_video_without_an_exact_catalog_match_never_asks_musicbrainz(
     http: SafeHttp,
 ) -> None:
