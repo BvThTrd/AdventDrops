@@ -17,6 +17,7 @@ EN_DASH = chr(0x2013)
         ("Song [Official Audio] (Lyrics)", "song"),
         ("Song (Remix)", "song remix"),
         ("Song - Live", "song live"),
+        ("Song (Make My Wish Come True Edition)", "song"),
         ("Cr" + chr(0xE8) + "me Br" + chr(0xFB) + "l" + chr(0xE9) + "e", "creme brulee"),
     ],
 )

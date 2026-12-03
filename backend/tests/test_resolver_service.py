@@ -11,14 +11,17 @@ from app.resolver import safe_http
 from app.resolver.links import embed_url, songlink_url
 from app.resolver.safe_http import SafeHttp
 from app.resolver.service import (
+    RESOLVER_CHANGED_AT,
     ResolveError,
     Resolver,
     lookups_today,
     resolve_for_creator,
     safe_artwork,
+    upgraded_links,
 )
+from app.resolver.sources import listenbrainz
 from app.resolver.sources.ytmusic import ART_TRACK
-from tests.resolver_helpers import FakeCatalog, candidate, public_dns
+from tests.resolver_helpers import FakeCatalog, candidate, next_data_page, public_dns
 
 DEEZER_TRACK = {
     "id": 3135556,
@@ -50,6 +53,29 @@ CATALOG = FakeCatalog(
         ],
     }
 )
+
+
+MARIAH_DEEZER = {
+    "id": 62710442,
+    "title": "All I Want for Christmas Is You",
+    "isrc": "USSM19400325",
+    "duration": 241,
+    "artist": {"name": "Mariah Carey"},
+    "album": {"title": "Merry Christmas"},
+}
+MARIAH_SPOTIFY = "0bYg9bo50gSsH3LtXe2SQn"
+MARIAH_VIDEO = candidate(
+    "youtube",
+    "aAkMkVFwAoo",
+    "All I Want for Christmas Is You (Make My Wish Come True Edition)",
+    "Mariah Carey",
+    243,
+)
+
+
+def spotify_embed(title: str, artist: str, duration_ms: int) -> str:
+    entity = {"name": title, "duration": duration_ms, "artists": [{"name": artist}]}
+    return next_data_page({"props": {"pageProps": {"state": {"data": {"entity": entity}}}}})
 
 
 @pytest.fixture(autouse=True)
@@ -134,6 +160,142 @@ async def test_an_official_video_reuses_its_id_on_youtube_music(http: SafeHttp) 
     assert resolved.links["youtube_music"].method == "same video"
 
 
+async def test_spotify_comes_through_listenbrainz_and_its_embed_page(http: SafeHttp) -> None:
+    # A music video pasted from YouTube Music: Deezer's entry anchors the Spotify lookup.
+    catalog = FakeCatalog(songs={"aAkMkVFwAoo": (MARIAH_VIDEO, "MUSIC_VIDEO_TYPE_OMV")})
+    resolver = Resolver(http, catalog, itunes_country="ca")
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.deezer.com/search").respond(json={"data": [MARIAH_DEEZER]})
+        mock.get("https://api.deezer.com/track/62710442").respond(json=MARIAH_DEEZER)
+        mock.get("https://itunes.apple.com/search").respond(json={"results": []})
+        lookup = mock.get(listenbrainz.SPOTIFY_IDS).respond(
+            json=[{"spotify_track_ids": [MARIAH_SPOTIFY]}]
+        )
+        mock.get(f"https://open.spotify.com/embed/track/{MARIAH_SPOTIFY}").respond(
+            text=spotify_embed("All I Want for Christmas Is You", "Mariah Carey", 241106)
+        )
+        resolved = await resolver.resolve_url("https://music.youtube.com/watch?v=aAkMkVFwAoo")
+    spotify = resolved.links["spotify"]
+    assert (spotify.url, spotify.badge, spotify.method) == (
+        f"https://open.spotify.com/track/{MARIAH_SPOTIFY}",
+        "exact",
+        "listenbrainz",
+    )
+    params = lookup.calls[0].request.url.params
+    assert (params["artist_name"], params["track_name"], params["release_name"]) == (
+        "Mariah Carey",
+        "All I Want for Christmas Is You",
+        "Merry Christmas",
+    )
+    # The video's "Edition" and its two extra seconds no longer cost it the Deezer match.
+    assert resolved.links["deezer"].id == "62710442"
+
+
+async def test_a_loose_catalog_match_leaves_spotify_to_the_video_itself(http: SafeHttp) -> None:
+    # The official video runs 4:38 like one Spotify edit; Deezer only has the 4:24 single.
+    video = candidate("youtube", "E8gmARGvPlI", "Last Christmas", "Wham!", 278)
+    single = {
+        "id": 1036586,
+        "title": "Last Christmas",
+        "duration": 264,
+        "artist": {"name": "Wham!"},
+        "album": {"title": "LAST CHRISTMAS"},
+    }
+    catalog = FakeCatalog(songs={"E8gmARGvPlI": (video, "MUSIC_VIDEO_TYPE_OMV")})
+    resolver = Resolver(http, catalog, itunes_country="ca")
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.deezer.com/search").respond(json={"data": [single]})
+        mock.get("https://api.deezer.com/track/1036586").respond(json=single)
+        mock.get("https://itunes.apple.com/search").respond(json={"results": []})
+        lookup = mock.get(listenbrainz.SPOTIFY_IDS).respond(
+            json=[{"spotify_track_ids": ["78C9Yh6qKvOE5HyTSGA3Fi"]}]
+        )
+        mock.get("https://open.spotify.com/embed/track/78C9Yh6qKvOE5HyTSGA3Fi").respond(
+            text=spotify_embed("Last Christmas", "Wham!", 278378)
+        )
+        resolved = await resolver.resolve_url("https://www.youtube.com/watch?v=E8gmARGvPlI")
+    assert resolved.links["deezer"].badge == "matched"
+    assert lookup.calls[0].request.url.params["release_name"] == ""
+    assert resolved.links["spotify"].badge == "exact"
+
+
+async def test_spotify_never_takes_a_track_its_embed_page_contradicts(http: SafeHttp) -> None:
+    resolver = Resolver(http, CATALOG, itunes_country="ca")
+    with respx.mock(assert_all_called=False) as mock:
+        mock_platforms(mock)
+        lookup = mock.get(listenbrainz.SPOTIFY_IDS).respond(
+            json=[{"spotify_track_ids": [MARIAH_SPOTIFY]}]
+        )
+        embed = mock.get(f"https://open.spotify.com/embed/track/{MARIAH_SPOTIFY}").respond(
+            text=spotify_embed("Harder, Better, Faster, Stronger", "The Karaoke Channel", 226000)
+        )
+        resolved = await resolver.resolve_url("https://www.deezer.com/track/3135556")
+    # The one track the mapping names is a karaoke cover: its embed page says so, so it is refused.
+    assert lookup.call_count == 1
+    assert embed.called
+    assert resolved.links["spotify"].badge == "search"
+
+
+async def test_spotify_retries_without_the_album_then_stays_a_search_when_down(
+    http: SafeHttp,
+) -> None:
+    resolver = Resolver(http, FakeCatalog(), itunes_country="ca")
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.deezer.com/track/62710442").respond(json=MARIAH_DEEZER)
+        mock.get("https://itunes.apple.com/search").respond(json={"results": []})
+        lookup = mock.get(listenbrainz.SPOTIFY_IDS)
+        lookup.side_effect = [
+            httpx.Response(200, json=[{"spotify_track_ids": []}]),
+            httpx.Response(200, json=[{"spotify_track_ids": [MARIAH_SPOTIFY]}]),
+        ]
+        mock.get(f"https://open.spotify.com/embed/track/{MARIAH_SPOTIFY}").respond(
+            text=spotify_embed("All I Want for Christmas Is You", "Mariah Carey", 241106)
+        )
+        found = await resolver.resolve_url("https://www.deezer.com/track/62710442")
+        lookup.side_effect = None
+        lookup.respond(503)
+        down = await resolver.resolve_url("https://www.deezer.com/track/62710442")
+    assert [call.request.url.params["release_name"] for call in lookup.calls[:2]] == [
+        "Merry Christmas",
+        "",
+    ]
+    assert found.links["spotify"].badge == "exact"
+    assert down.links["spotify"].badge == "search"
+    assert down.links["deezer"].badge == "exact"
+
+
+async def test_a_pasted_spotify_link_is_not_looked_up_again(http: SafeHttp) -> None:
+    resolver = Resolver(http, FakeCatalog(), itunes_country="ca")
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get(f"https://open.spotify.com/embed/track/{MARIAH_SPOTIFY}").respond(
+            text=spotify_embed("All I Want for Christmas Is You", "Mariah Carey", 241106)
+        )
+        mock.get("https://api.deezer.com/search").respond(json={"data": []})
+        mock.get("https://itunes.apple.com/search").respond(json={"results": []})
+        lookup = mock.get(listenbrainz.SPOTIFY_IDS)
+        resolved = await resolver.resolve_url(f"https://open.spotify.com/track/{MARIAH_SPOTIFY}")
+    assert resolved.links["spotify"].method == "source"
+    assert not lookup.called
+
+
+def test_relinking_only_replaces_search_links() -> None:
+    stored = {
+        "spotify": {"url": "https://open.spotify.com/search/x", "badge": "search"},
+        "deezer": {"url": "https://www.deezer.com/track/1", "badge": "exact", "method": "creator"},
+        "tidal": {"url": "https://listen.tidal.com/search?q=x", "badge": "search"},
+    }
+    fresh = {
+        "spotify": {"url": "https://open.spotify.com/track/2", "badge": "exact"},
+        "deezer": {"url": "https://www.deezer.com/track/9", "badge": "exact"},
+        "tidal": {"url": "https://listen.tidal.com/search?q=y", "badge": "search"},
+    }
+    links, found = upgraded_links(stored, fresh)
+    assert found == ["spotify"]
+    assert links["spotify"]["url"] == "https://open.spotify.com/track/2"
+    assert links["deezer"] == stored["deezer"]
+    assert links["tidal"] == stored["tidal"]
+
+
 async def test_errors_are_explicit(http: SafeHttp) -> None:
     resolver = Resolver(http, FakeCatalog(), itunes_country="ca")
     with pytest.raises(ResolveError) as unsupported:
@@ -184,3 +346,20 @@ async def test_cache_and_daily_quota(db: AsyncSession, http: SafeHttp) -> None:
             db, resolver, "https://www.deezer.com/track/7", session.id, daily_quota=1
         )
     assert over.value.code == "quota"
+
+
+async def test_links_cached_before_the_resolver_improved_are_looked_up_again(
+    db: AsyncSession, http: SafeHttp
+) -> None:
+    session = CreatorSession(id_hash="s" * 64, expires_at=utcnow() + timedelta(days=1))
+    db.add(session)
+    stale = RESOLVER_CHANGED_AT - timedelta(hours=1)
+    db.add(ResolveCache(key="deezer:3135556", payload={"title": "stale"}, fetched_at=stale))
+    await db.commit()
+    resolver = Resolver(http, CATALOG, itunes_country="ca")
+    with respx.mock(assert_all_called=False) as mock:
+        mock_platforms(mock)
+        fresh = await resolve_for_creator(
+            db, resolver, "https://www.deezer.com/track/3135556", session.id, daily_quota=5
+        )
+    assert fresh["title"] == "Harder, Better, Faster, Stronger"

@@ -185,6 +185,51 @@ async def resolve_once(url: str, country: str) -> None:
             print(json.dumps((await resolver.resolve_url(url)).to_payload(), indent=2))
 
 
+async def relink(settings: Settings, dry_run: bool) -> None:
+    """Looks songs up again where a platform still has a search link, and keeps what is found."""
+    import httpx
+    from sqlalchemy import select
+
+    from app.db import create_engine, create_sessionmaker
+    from app.models import Track
+    from app.resolver.safe_http import SafeHttp, Throttle
+    from app.resolver.service import ResolveError, Resolver, store_resolved, upgraded_links
+    from app.resolver.sources.ytmusic import YouTubeMusic
+
+    engine = create_engine(settings.database_path)
+    songs = gained = 0
+    try:
+        async with httpx.AsyncClient() as client, create_sessionmaker(engine)() as db:
+            throttle = Throttle()
+            resolver = Resolver(
+                SafeHttp(client, throttle),
+                YouTubeMusic(throttle),
+                itunes_country=settings.itunes_country,
+                songlink_enabled=settings.songlink_page_enabled,
+            )
+            for track in (await db.scalars(select(Track).order_by(Track.id))).all():
+                if not any(link.get("badge") == "search" for link in track.links.values()):
+                    continue
+                try:
+                    ref = await resolver.source_ref(track.source_url)
+                    payload = (await resolver.resolve(ref)).to_payload()
+                except ResolveError:
+                    print(f"Song {track.id} ({track.artist} - {track.title}): not found again")
+                    continue
+                links, found = upgraded_links(track.links, payload["links"])
+                if found:
+                    songs += 1
+                    gained += len(found)
+                    print(f"Song {track.id} ({track.artist} - {track.title}): {', '.join(found)}")
+                if not dry_run:
+                    track.links = links
+                    await store_resolved(db, ref.cache_key, payload)
+                    await db.commit()
+    finally:
+        await engine.dispose()
+    print(f"{songs} song(s) {'would gain' if dry_run else 'gained'} {gained} link(s)")
+
+
 def backup(settings: Settings, directory: Path, keep: int) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / f"advent-{datetime.now(UTC):%Y%m%d-%H%M%S}.db"
@@ -228,6 +273,10 @@ def main(argv: list[str] | None = None) -> None:
     resolve = commands.add_parser("resolve", help="resolve one song link and print every platform")
     resolve.add_argument("url")
     resolve.add_argument("--country", default="us")
+    relink_parser = commands.add_parser(
+        "relink", help="look up again songs that still have search links, keep the links found"
+    )
+    relink_parser.add_argument("--dry-run", action="store_true", help="print, change nothing")
     health = commands.add_parser("resolver-health", help="resolve three known songs")
     health.add_argument("--country", default="us")
 
@@ -263,6 +312,8 @@ def main(argv: list[str] | None = None) -> None:
             asyncio.run(invite_list(load_settings()))
         case "resolve":
             asyncio.run(resolve_once(args.url, args.country))
+        case "relink":
+            asyncio.run(relink(load_settings(), args.dry_run))
         case "resolver-health":
             asyncio.run(resolve_once("health", args.country))
         case "backup":

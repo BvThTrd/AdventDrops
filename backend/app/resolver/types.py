@@ -53,6 +53,7 @@ class Candidate:
     duration_ms: int | None = None
     artwork_url: str | None = None
     isrc: str | None = None
+    album: str | None = None
 
 
 @dataclass(frozen=True)

@@ -1,7 +1,7 @@
 import asyncio
 import logging
 from collections.abc import Awaitable
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any, Literal, Protocol
 from urllib.parse import urlsplit
 
@@ -14,7 +14,15 @@ from app.resolver import links as link_builders
 from app.resolver.match import best_match, search_title
 from app.resolver.parse import UnsupportedUrl, parse_music_url
 from app.resolver.safe_http import BlockedRequest, SafeHttp
-from app.resolver.sources import deezer, itunes, oembed, page_meta, songlink_page, spotify_meta
+from app.resolver.sources import (
+    deezer,
+    itunes,
+    listenbrainz,
+    oembed,
+    page_meta,
+    songlink_page,
+    spotify_meta,
+)
 from app.resolver.sources.ytmusic import ART_TRACK
 from app.resolver.types import (
     PLATFORMS,
@@ -31,6 +39,10 @@ logger = logging.getLogger("app.resolver")
 SONG_TOLERANCE_MS = 3000
 VIDEO_TOLERANCE_MS = 20000
 CACHE_LIFETIME = timedelta(days=30)
+# Links cached before the resolver last improved are looked up again (Spotify through ListenBrainz).
+RESOLVER_CHANGED_AT = datetime(2026, 12, 3, tzinfo=UTC)
+# Spotify ids checked against their embed page per song, at most.
+SPOTIFY_CANDIDATES = 3
 MAX_SHORT_LINK_HOPS = 2
 ARTWORK_HOSTS = (
     ".scdn.co",
@@ -144,16 +156,27 @@ class Resolver:
         artwork = safe_artwork(source.artwork_url)
 
         query = search_title(title)
+        # A music video often runs longer than its song (an intro, an outro).
+        video = ref.platform in {"youtube", "youtube_music"} and video_kind != ART_TRACK
+        tolerance = VIDEO_TOLERANCE_MS if video else SONG_TOLERANCE_MS
         searches: dict[Platform, Awaitable[tuple[Link, Candidate | None] | None]] = {}
         if ref.platform != "deezer":
-            searches["deezer"] = self._find_deezer(query, title, artist, duration)
+            searches["deezer"] = self._find_deezer(query, title, artist, duration, tolerance)
         if ref.platform != "apple_music":
             searches["apple_music"] = self._find(
-                itunes.search(self.http, query, artist, self.country), title, artist, duration
+                itunes.search(self.http, query, artist, self.country),
+                title,
+                artist,
+                duration,
+                tolerance,
             )
         if ref.platform != "youtube_music":
             searches["youtube_music"] = self._find(
-                self.youtube_music.search(query, artist, "songs"), title, artist, duration
+                self.youtube_music.search(query, artist, "songs"),
+                title,
+                artist,
+                duration,
+                tolerance,
             )
         if ref.platform != "youtube" or video_kind == ART_TRACK:
             searches["youtube"] = self._find(
@@ -166,14 +189,24 @@ class Resolver:
         results = await asyncio.gather(
             *(_quietly(platform, search) for platform, search in searches.items())
         )
+        exact: dict[Platform, Candidate] = {}
         for platform, result in zip(searches, results, strict=True):
             if result is None:
                 continue
             link, candidate = result
             links.setdefault(platform, link)
             if candidate is not None:
+                if link.badge == "exact":
+                    exact[platform] = candidate
                 isrc = isrc or candidate.isrc
                 artwork = artwork or safe_artwork(candidate.artwork_url)
+
+        if ref.platform != "spotify":
+            anchor, spotify_tolerance = _spotify_anchor(ref, source, video, exact)
+            spotify = await _quietly("spotify", self._find_spotify(anchor, spotify_tolerance))
+            if spotify is not None:
+                links.setdefault("spotify", spotify[0])
+                artwork = artwork or safe_artwork(spotify[1].artwork_url)
 
         if ref.platform in {"youtube", "youtube_music"}:
             twin: Platform = "youtube_music" if ref.platform == "youtube" else "youtube"
@@ -214,15 +247,78 @@ class Resolver:
         candidate, badge = match
         return Link(candidate.url, badge, "name match", candidate.id), candidate
 
-    async def _find_deezer(
-        self, query: str, title: str, artist: str, duration: int | None
+    async def _find_spotify(
+        self, anchor: Candidate, tolerance_ms: int
     ) -> tuple[Link, Candidate] | None:
-        found = await self._find(deezer.search(self.http, query, artist), title, artist, duration)
+        """No keyless Spotify search: ListenBrainz names the tracks, their embed page vets them."""
+        title = search_title(anchor.title)
+        ids = await listenbrainz.spotify_ids(self.http, anchor.artist, title, anchor.album or "")
+        if not ids and anchor.album:
+            ids = await listenbrainz.spotify_ids(self.http, anchor.artist, title)
+        checked: list[Candidate] = []
+        for track_id in ids[:SPOTIFY_CANDIDATES]:
+            found = await _quietly("spotify", spotify_meta.track(self.http, track_id))
+            if found is None:
+                continue
+            checked.append(found)
+            one = best_match(anchor.title, anchor.artist, anchor.duration_ms, [found], tolerance_ms)
+            if one is not None and one[1] == "exact":
+                break
+        match = best_match(anchor.title, anchor.artist, anchor.duration_ms, checked, tolerance_ms)
+        if match is None:
+            return None
+        candidate, badge = match
+        return Link(candidate.url, badge, "listenbrainz", candidate.id), candidate
+
+    async def _find_deezer(
+        self, query: str, title: str, artist: str, duration: int | None, tolerance_ms: int
+    ) -> tuple[Link, Candidate] | None:
+        found = await self._find(
+            deezer.search(self.http, query, artist), title, artist, duration, tolerance_ms
+        )
         if found is None:
             return None
         link, candidate = found
         detailed = await deezer.track(self.http, candidate.id)
         return link, detailed or candidate
+
+
+def _spotify_anchor(
+    ref: SourceRef, source: Candidate, video: bool, exact: dict[Platform, Candidate]
+) -> tuple[Candidate, int]:
+    """What to look up on Spotify: a catalog entry that matches exactly carries the album and the
+    song's own length; a looser match may be another edit, so then the pasted link itself."""
+    if ref.platform in {"deezer", "apple_music"}:
+        return source, SONG_TOLERANCE_MS
+    for platform in ("deezer", "apple_music"):
+        if platform in exact:
+            return exact[platform], SONG_TOLERANCE_MS
+    return source, VIDEO_TOLERANCE_MS if video else SONG_TOLERANCE_MS
+
+
+def upgraded_links(
+    stored: dict[str, Any], fresh: dict[str, Any]
+) -> tuple[dict[str, Any], list[str]]:
+    """Fresh links replace stored search links only: links found or pasted by hand stay."""
+    links = dict(stored)
+    found: list[str] = []
+    for platform, link in fresh.items():
+        was_search = (stored.get(platform) or {}).get("badge") == "search"
+        if was_search and isinstance(link, dict) and link.get("badge") in {"exact", "matched"}:
+            links[platform] = link
+            found.append(platform)
+    return links, found
+
+
+async def store_resolved(db: AsyncSession, key: str, payload: dict[str, Any]) -> None:
+    await db.execute(
+        insert(ResolveCache)
+        .values(key=key, payload=payload, fetched_at=utcnow())
+        .on_conflict_do_update(
+            index_elements=[ResolveCache.key],
+            set_={"payload": payload, "fetched_at": utcnow()},
+        )
+    )
 
 
 async def _quietly[T](label: str, call: Awaitable[T]) -> T | None:
@@ -250,7 +346,8 @@ async def resolve_for_creator(
     """Cached by (platform, id); only cache misses count against the creator's daily quota."""
     ref = await resolver.source_ref(raw_url)
     cached = await db.get(ResolveCache, ref.cache_key)
-    if cached is not None and cached.fetched_at > utcnow() - CACHE_LIFETIME:
+    fresh_since = max(utcnow() - CACHE_LIFETIME, RESOLVER_CHANGED_AT)
+    if cached is not None and cached.fetched_at > fresh_since:
         return cached.payload
     if await lookups_today(db, session_id) >= daily_quota:
         raise ResolveError("quota")
@@ -264,13 +361,6 @@ async def resolve_for_creator(
     )
     await db.commit()
     payload = (await resolver.resolve(ref)).to_payload()
-    await db.execute(
-        insert(ResolveCache)
-        .values(key=ref.cache_key, payload=payload, fetched_at=utcnow())
-        .on_conflict_do_update(
-            index_elements=[ResolveCache.key],
-            set_={"payload": payload, "fetched_at": utcnow()},
-        )
-    )
+    await store_resolved(db, ref.cache_key, payload)
     await db.commit()
     return payload

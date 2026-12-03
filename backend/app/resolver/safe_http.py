@@ -24,6 +24,7 @@ ALLOWED_HOSTS = frozenset(
         "soundcloud.com",
         "tidal.com",
         "song.link",
+        "labs.api.listenbrainz.org",
         *SHORT_LINK_HOSTS,
     }
 )
@@ -31,6 +32,7 @@ MIN_INTERVAL_SECONDS = {
     "itunes.apple.com": 3.0,
     "api.deezer.com": 0.12,
     "song.link": 2.0,
+    "labs.api.listenbrainz.org": 1.0,
     "music.youtube.com": 0.5,
 }
 DEFAULT_INTERVAL_SECONDS = 0.5

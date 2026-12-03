@@ -35,6 +35,7 @@ def _candidate(item: dict[str, Any], country: str) -> Candidate | None:
         artist=str(item.get("artistName") or ""),
         duration_ms=duration if isinstance(duration, int) else None,
         artwork_url=artwork.replace("100x100bb", "600x600bb") if isinstance(artwork, str) else None,
+        album=str(item["collectionName"]) if item.get("collectionName") else None,
     )
 
 
