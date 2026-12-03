@@ -37,6 +37,17 @@ def test_invalid_settings_are_rejected(tmp_path: Path, field: str, value: str) -
         make_settings(tmp_path, **{field: value})
 
 
+def test_spotify_keys_are_optional_but_come_together(tmp_path: Path) -> None:
+    unset = make_settings(tmp_path, spotify_client_id="", spotify_client_secret=" ")
+    assert (unset.spotify_client_id, unset.spotify_client_secret) == (None, None)
+    both = make_settings(tmp_path, spotify_client_id="a" * 32, spotify_client_secret="b" * 32)
+    assert both.spotify_client_secret is not None
+    assert both.spotify_client_secret.get_secret_value() == "b" * 32
+    for half in ({"spotify_client_id": "a" * 32}, {"spotify_client_secret": "b" * 32}):
+        with pytest.raises(ValidationError, match="SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET"):
+            make_settings(tmp_path, **half)
+
+
 def test_trusted_proxies_and_base_url_are_normalized(tmp_path: Path) -> None:
     settings = make_settings(
         tmp_path,

@@ -23,6 +23,7 @@ from app.resolver.sources import (
     songlink_page,
     spotify_meta,
 )
+from app.resolver.sources.spotify_api import SpotifyApi
 from app.resolver.sources.ytmusic import ART_TRACK
 from app.resolver.types import (
     PLATFORMS,
@@ -92,11 +93,13 @@ class Resolver:
         *,
         itunes_country: str,
         songlink_enabled: bool = False,
+        spotify_api: SpotifyApi | None = None,
     ) -> None:
         self.http = http
         self.youtube_music = youtube_music
         self.country = itunes_country
         self.songlink_enabled = songlink_enabled
+        self.spotify_api = spotify_api
 
     async def source_ref(self, raw_url: str) -> SourceRef:
         try:
@@ -248,6 +251,36 @@ class Resolver:
         return Link(candidate.url, badge, "name match", candidate.id), candidate
 
     async def _find_spotify(
+        self, anchor: Candidate, tolerance_ms: int
+    ) -> tuple[Link, Candidate] | None:
+        """Spotify's own search when the site has a key for it, ListenBrainz's mapping otherwise."""
+        if self.spotify_api is not None:
+            found = await _quietly("spotify api", self._find_spotify_api(anchor, tolerance_ms))
+            if found is not None:
+                return found
+        return await self._find_spotify_mapped(anchor, tolerance_ms)
+
+    async def _find_spotify_api(
+        self, anchor: Candidate, tolerance_ms: int
+    ) -> tuple[Link, Candidate] | None:
+        """By ISRC first, which names the very recording; by artist and title otherwise."""
+        api = self.spotify_api
+        if api is None:
+            return None
+        match = None
+        if anchor.isrc:
+            found = await api.by_isrc(self.http, anchor.isrc, self.country)
+            match = best_match(anchor.title, anchor.artist, anchor.duration_ms, found, tolerance_ms)
+        if match is None:
+            title = search_title(anchor.title)
+            found = await api.search(self.http, title, anchor.artist, self.country)
+            match = best_match(anchor.title, anchor.artist, anchor.duration_ms, found, tolerance_ms)
+        if match is None:
+            return None
+        candidate, badge = match
+        return Link(candidate.url, badge, "spotify api", candidate.id), candidate
+
+    async def _find_spotify_mapped(
         self, anchor: Candidate, tolerance_ms: int
     ) -> tuple[Link, Candidate] | None:
         """No keyless Spotify search: ListenBrainz names the tracks, their embed page vets them."""

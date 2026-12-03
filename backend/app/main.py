@@ -20,6 +20,7 @@ from app.middleware import (
 from app.models import Calendar
 from app.resolver.safe_http import SafeHttp, Throttle
 from app.resolver.service import Resolver
+from app.resolver.sources.spotify_api import SpotifyApi
 from app.resolver.sources.ytmusic import YouTubeMusic
 from app.routes import access, admin, creator, public
 from app.web import Frontend, install_admin_frontend, install_public_frontend
@@ -39,11 +40,17 @@ async def calendar_preview(request: Request, slug: str) -> tuple[str, str] | Non
 
 def build_resolver(settings: Settings, client: httpx.AsyncClient) -> Resolver:
     throttle = Throttle()
+    spotify = (
+        SpotifyApi(settings.spotify_client_id, settings.spotify_client_secret.get_secret_value())
+        if settings.spotify_client_id and settings.spotify_client_secret
+        else None
+    )
     return Resolver(
         SafeHttp(client, throttle),
         YouTubeMusic(throttle),
         itunes_country=settings.itunes_country,
         songlink_enabled=settings.songlink_page_enabled,
+        spotify_api=spotify,
     )
 
 

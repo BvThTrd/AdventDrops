@@ -80,6 +80,25 @@ async def test_redirect_loops_and_errors_stop(http: SafeHttp) -> None:
             await http.get("https://tidal.com/missing")
 
 
+async def test_credentials_never_follow_a_redirect(http: SafeHttp) -> None:
+    with respx.mock() as mock:
+        mock.get("https://api.spotify.com/v1/search").respond(
+            302, headers={"location": "https://api.deezer.com/elsewhere"}
+        )
+        mock.post("https://accounts.spotify.com/api/token").respond(
+            302, headers={"location": "https://api.deezer.com/elsewhere"}
+        )
+        with pytest.raises(BlockedRequest, match="redirected"):
+            await http.get(
+                "https://api.spotify.com/v1/search", headers={"Authorization": "Bearer t"}
+            )
+        with pytest.raises(BlockedRequest):
+            await http.post_form(
+                "https://accounts.spotify.com/api/token", {"grant_type": "client_credentials"}
+            )
+        assert len(mock.calls) == 2
+
+
 async def test_oversized_bodies_are_cut(http: SafeHttp) -> None:
     with respx.mock() as mock:
         mock.get("https://tidal.com/huge").respond(200, content=b"x" * (safe_http.MAX_BYTES + 1))

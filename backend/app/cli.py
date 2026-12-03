@@ -2,6 +2,7 @@ import argparse
 import asyncio
 import base64
 import getpass
+import os
 import secrets
 import sqlite3
 import sys
@@ -172,12 +173,20 @@ async def resolve_once(url: str, country: str) -> None:
     from app.resolver.health import run_health_check
     from app.resolver.safe_http import SafeHttp, Throttle
     from app.resolver.service import Resolver
+    from app.resolver.sources.spotify_api import SpotifyApi
     from app.resolver.sources.ytmusic import YouTubeMusic
 
+    # Works without the site's settings; uses the optional Spotify key when the shell has it.
+    client_id = os.environ.get("SPOTIFY_CLIENT_ID", "").strip()
+    client_secret = os.environ.get("SPOTIFY_CLIENT_SECRET", "").strip()
+    spotify = SpotifyApi(client_id, client_secret) if client_id and client_secret else None
     async with httpx.AsyncClient() as client:
         throttle = Throttle()
         resolver = Resolver(
-            SafeHttp(client, throttle), YouTubeMusic(throttle), itunes_country=country
+            SafeHttp(client, throttle),
+            YouTubeMusic(throttle),
+            itunes_country=country,
+            spotify_api=spotify,
         )
         if url == "health":
             print(json.dumps(await run_health_check(resolver), indent=2))
@@ -191,22 +200,15 @@ async def relink(settings: Settings, dry_run: bool) -> None:
     from sqlalchemy import select
 
     from app.db import create_engine, create_sessionmaker
+    from app.main import build_resolver
     from app.models import Track
-    from app.resolver.safe_http import SafeHttp, Throttle
-    from app.resolver.service import ResolveError, Resolver, store_resolved, upgraded_links
-    from app.resolver.sources.ytmusic import YouTubeMusic
+    from app.resolver.service import ResolveError, store_resolved, upgraded_links
 
     engine = create_engine(settings.database_path)
     songs = gained = 0
     try:
         async with httpx.AsyncClient() as client, create_sessionmaker(engine)() as db:
-            throttle = Throttle()
-            resolver = Resolver(
-                SafeHttp(client, throttle),
-                YouTubeMusic(throttle),
-                itunes_country=settings.itunes_country,
-                songlink_enabled=settings.songlink_page_enabled,
-            )
+            resolver = build_resolver(settings, client)
             for track in (await db.scalars(select(Track).order_by(Track.id))).all():
                 if not any(link.get("badge") == "search" for link in track.links.values()):
                     continue
