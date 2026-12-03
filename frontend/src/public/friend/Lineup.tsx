@@ -225,8 +225,8 @@ function Act({ tile, status, billing, isNext, now, onOpen }: { tile: Tile; statu
             {/* Revealed on this page, the stand-in stays as an invisible spacer: the name lands in place. */}
             {(!shown || !openedAtFirst) && (
               <span key={standIn} className={`${cell} relative w-max ${shown ? 'invisible' : settle(standIn)}`} aria-hidden={shown}>
-                {status === 'today' && <span className="live-dot mr-[0.22em] size-[0.2em] align-[0.27em]" aria-hidden="true" />}
-                {standIn}
+                {status === 'today' && <span className="live-dot drop-dot mr-[0.22em] size-[0.2em] align-[0.27em]" aria-hidden="true" />}
+                <span className={status === 'today' ? 'drop-glow' : ''}>{standIn}</span>
                 {status === 'today' && <span className="spotlight" aria-hidden="true" />}
               </span>
             )}
@@ -252,7 +252,7 @@ function Headliner({ tile, status, isNext, now, startDate, onOpen }: { tile: Til
             ref={name}
             className={`relative inline-block w-max transition-opacity duration-200 group-hover:opacity-75 ${label === firstLabel ? '' : 'name-in'}`}
           >
-            {label}
+            <span className={status === 'today' ? 'drop-glow' : ''}>{label}</span>
             {status === 'today' && <span className="spotlight" aria-hidden="true" />}
           </span>
         </span>
