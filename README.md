@@ -69,8 +69,10 @@ A song too new or too niche for that mapping is looked for on its artist's Spoti
 MusicBrainz (also run by MetaBrainz, no key) leads to that page from the artist's Deezer page,
 or else from the artist's exact name. The page's public player lists the artist's ten most
 played tracks, where a new single usually shows up, and each is checked the same way, so a
-namesake finds nothing. This needs an exact Deezer or Apple Music match, whose artist name is
-clean. Such a lookup can take 10 to 15 seconds: MusicBrainz answers one request a second.
+namesake finds nothing. A song missing from the main artist's ten is looked for among the
+featured artists' ten (Deezer lists who is featured), up to two of them. This needs an exact
+Deezer or Apple Music match, whose artist name is clean. Such a lookup can take 10 to 15
+seconds: MusicBrainz answers one request a second.
 
 Below the match threshold a platform gets a search link instead: a friend may land on a search
 page, never on the wrong song. SoundCloud, TIDAL and Amazon Music get an exact link when the song

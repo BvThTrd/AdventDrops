@@ -2,11 +2,24 @@ import re
 from typing import Any
 
 from app.resolver.safe_http import SafeHttp
-from app.resolver.sources.page_meta import as_dict
+from app.resolver.sources.page_meta import as_dict, as_list
 from app.resolver.types import Candidate
 
 API = "https://api.deezer.com"
 _ISRC = re.compile(r"[A-Z]{2}[A-Z0-9]{3}\d{7}")
+
+
+def _featured(item: dict[str, Any], main_id: object) -> tuple[tuple[str, str], ...]:
+    """The song's other credited artists, in Deezer's order: only a track's own page lists them."""
+    found: list[tuple[str, str]] = []
+    for contributor in as_list(item.get("contributors")):
+        entry = as_dict(contributor)
+        artist_id, name = entry.get("id"), entry.get("name")
+        if not isinstance(artist_id, int) or artist_id == main_id:
+            continue
+        if isinstance(name, str) and name.strip() and (name, str(artist_id)) not in found:
+            found.append((name, str(artist_id)))
+    return tuple(found)
 
 
 def _candidate(item: dict[str, Any]) -> Candidate | None:
@@ -26,6 +39,7 @@ def _candidate(item: dict[str, Any]) -> Candidate | None:
         isrc=item.get("isrc") if isinstance(item.get("isrc"), str) else None,
         album=str(album["title"]) if album.get("title") else None,
         artist_id=str(artist["id"]) if isinstance(artist.get("id"), int) else None,
+        featured=_featured(item, artist.get("id")),
     )
 
 

@@ -64,6 +64,29 @@ async def test_deezer_track_and_missing_track(http: SafeHttp) -> None:
         assert await deezer.track(http, "9") is None
 
 
+async def test_deezer_track_names_its_featured_artists(http: SafeHttp) -> None:
+    magnet = {
+        "id": 3924280051,
+        "title": "Magnet",
+        "duration": 161,
+        "artist": {"id": 55373992, "name": "L.zwo"},
+        "contributors": [
+            {"id": 55373992, "name": "L.zwo", "role": "Main"},
+            {"id": 388599471, "name": "jasper.wav", "role": "Featured"},
+            {"id": 388599471, "name": "jasper.wav", "role": "Featured"},
+            {"id": "x", "name": "Not an id"},
+            {"id": 7, "name": "  "},
+        ],
+    }
+    with respx.mock() as mock:
+        mock.get("https://api.deezer.com/track/3924280051").respond(json=magnet)
+        found = await deezer.track(http, "3924280051")
+    assert found is not None
+    assert (found.artist, found.artist_id) == ("L.zwo", "55373992")
+    # The main artist is not repeated, and only real entries count.
+    assert found.featured == (("jasper.wav", "388599471"),)
+
+
 async def test_deezer_search_falls_back_to_a_plain_query(http: SafeHttp) -> None:
     with respx.mock() as mock:
         route = mock.get("https://api.deezer.com/search").mock(
