@@ -148,7 +148,7 @@ components:
 
 **Creative North Star: "The Midnight Lineup Poster"**
 
-Every surface is a festival poster printed on pure black stock. The calendar is a running order of acts: one is announced each midnight, the last day is the headliner, and everything not yet announced stands as an outlined TBA. Type carries the whole identity. Huge tight white titles name the calendar, heavy condensed capitals name the artists, and 1px hairlines rule the page the way a printed bill separates its tiers. There are no cards, no doors, no gift boxes and no tiles: the names stand in ruled columns of type.
+Every surface is a festival poster printed on pure black stock. The calendar is a running order of acts: one is announced each midnight, the last day is the headliner, and everything not yet announced stands as an outlined TBA. Type carries the whole identity. Huge tight white titles name the calendar, heavy condensed capitals name the artists, and 1px hairlines rule the page the way a printed bill separates its tiers. There are no cards, no doors, no gift boxes and no grid of tiles.
 
 Atmosphere comes from a lighting rig, not from surfaces. Three follow spots hang just above the page: a red and a green beam cross over the title while a warm key light falls between them, all of them panning slowly, each one a clean cone the browser draws smooth at any resolution. Snow falls over everything on a canvas in three depths: far white specks, small six-armed crystals, and a few large soft crystals that turn and tilt close to the lens. A pin spot strikes today's slot. These lights are light only: they never become fills, borders or text. Color as surface is rationed to three inks: holly red for today's action, gold for the headliner and for publishing it, pine for catch-up.
 
@@ -167,16 +167,16 @@ Density is poster density: few elements, very large, set tight. Body copy stays 
 A black-and-white poster with three rationed Christmas inks and a separate set of lights that only ever glow.
 
 ### Primary
-- **Holly Red** (holly-red): the color of today's action. It fills the "Open day N" pill in the live status line and the sticker behind today's name on the poster, and nothing else of importance. White on holly measures 5.88:1; the pill against black is 3.57:1, which passes the 3:1 non-text bar. Hover lifts it to **Holly Bright** (holly-bright).
+- **Holly Red** (holly-red): the color of today's action. It fills the "Open day N" pill in the live status line and nothing else of importance. White on holly measures 5.88:1; the pill against black is 3.57:1, which passes the 3:1 non-text bar. Hover lifts it to **Holly Bright** (holly-bright).
 
 ### Secondary
-- **Headliner Gold** (headliner-gold): the last day of the calendar, and the one creator action that releases the lineup. The headliner name is set in gold when opened and in a 3px gold outline before; the reveal's "Big drop" caption turns gold on the finale; the Publish pill is flat gold with black text. 12.51:1 on black, either way round.
+- **Headliner Gold** (headliner-gold): the last day of the calendar, today's drop on the poster, and the one creator action that releases the lineup. The headliner name is set in gold when opened and in a 3px gold outline before; today's slot reads "Out now" in solid gold after a pulsing gold dot, haloed in gold light that breathes over 2.8s, the one name on the poster that glows; the reveal's "Big drop" caption turns gold on the finale; the Publish pill is flat gold with black text. 12.51:1 on black, either way round.
 
 ### Tertiary
 - **Pine Green** (pine-green): catch-up. Missed days are set in solid pine on the poster, and it is the published dot in the creator's status mark. 6.19:1 on black.
 
 ### Lights (never surfaces)
-- **Light Red, Light Green, Light Gold** (light-red, light-green, light-gold): the gels of the stage rig. A red and a green follow spot cross over the title and a warm white key (rgb 255 228 180) falls between them; the finale reveal turns all three gold. Each beam is a conic gradient around its lens (a soft-edged body and a near-white core, peak alpha 0.46) on a screen-blended element, faded with distance by a radial mask on an eased curve, and the whole rig fades out over its lower half on another, so a beam dissolves rather than stops; the browser rasterizes it, so there is no grain, dust or banding in the light. Today's pin spot uses the warm key.
+- **Light Red, Light Green, Light Gold** (light-red, light-green, light-gold): the gels of the stage rig. A red and a green follow spot cross over the title and a warm white key (rgb 255 228 180) falls between them; the finale reveal turns all three gold. Each beam is a conic gradient around its lens (a soft-edged body and a near-white core, peak alpha 0.46) on a screen-blended element, faded with distance by a radial mask on an eased curve, and the whole rig fades out over its lower half on another, so a beam dissolves rather than stops; the browser rasterizes it, so there is no grain, dust or banding in the light. Today's pin spot is gelled gold.
 
 ### Neutral
 - **Stage Black** (stage-black): the page, the fill inside every outlined letter, and the text on white pills.
@@ -192,7 +192,7 @@ A black-and-white poster with three rationed Christmas inks and a separate set o
 - **Caution Amber** (caution-amber): warnings such as an unsaved edit link, open days on the board, a typo hint. Open decision: its hue sits close to Headliner Gold; a reviewer flagged this as optional, and it is not yet resolved whether caution should move away from gold.
 
 ### Named Rules
-**The Three Inks Rule.** Holly means today, gold means the headliner and the act of publishing it, pine means catch-up. No ink takes another meaning and none is used for decoration. The logo is holly for the same reason: it is the ribbon on each day's song.
+**The Three Inks Rule.** Holly means today's action (the Open pill), gold means today's drop, the headliner and the act of publishing, pine means catch-up. No ink takes another meaning and none is used for decoration. The logo is holly for the same reason: it is the ribbon on each day's song.
 
 **The Light Is Not Paint Rule.** light-red, light-green and light-gold appear only as emitted light (beams, glow, spotlight, and the rating flame, the one light drawn as a shape). They are never a fill, border or text color.
 
@@ -224,7 +224,7 @@ A black-and-white poster with three rationed Christmas inks and a separate set o
 
 A single left-aligned column inside a centered container: 768px (max-w-3xl) for reading pages, 1152px (max-w-6xl) for the studio and wide pages, and 1408px (88rem) for the friend's poster, header and footer included, so a wide screen goes to the lineup. Side padding is 20px on phones and 32px from 640px up; header and footer respect safe-area insets. The title sits huge top left with the presenter and dates under it, then the live status line, then the lineup.
 
-The lineup stands in fixed columns, so a revealed name never moves another one. The headliner takes a full row whose height follows its width alone (16.5% of it, up to 224px), ruled off by a hairline; the three days before it share a row of three, also ruled off; the other acts run in the creator's order in 2 columns on phones, 3 from 768px and 4 from 1280px, 20px (36px from 640px) apart with 12px between rows. A name wider than its slot shrinks on one line, or breaks onto two balanced lines at up to 46% of its tier's size in the same height; the headliner does the same within its row. Sections open with generous top space (64px to 96px) and stack in 40px steps; inside groups, 6px, 8px and 12px steps dominate. The creator's board is a ruled list with a fixed 4.25rem day column. Dialogs become bottom sheets on phones and centered sheets from 640px.
+The lineup is a wrapping flow, not a grid: the headliner takes a full row ruled off by a hairline, in a height that follows the row's width alone (16.5% of it, up to 224px), and the other acts flow inline in the creator's order with 24px (36px from 640px) horizontal and 12px vertical gaps. Nothing moves when a name is revealed: once a day is out its artist is known, so its slot holds the name and its stand-in (Out now, Catch up) in one grid cell, as wide as the wider of the two, and only swaps which one shows; a stand-in revealed on the page stays behind as an invisible spacer. Only a TBA slot changes width, when its day comes out, since nothing about a locked day may be known. A long headliner breaks onto two balanced lines within its row. Sections open with generous top space (64px to 96px) and stack in 40px steps; inside groups, 6px, 8px and 12px steps dominate. The creator's board is a ruled list with a fixed 4.25rem day column. Dialogs become bottom sheets on phones and centered sheets from 640px.
 
 Every interactive target is at least 44px tall. Form fields are 16px on phones so mobile browsers never zoom into them, and 15.2px from 640px up.
 
@@ -280,7 +280,7 @@ Confident pills, sentence case, semibold 15.2px with -0.01em tracking, minimum 4
 - **Footer:** a hairline, then faint 0.75rem text.
 
 ### Lineup slot (signature)
-A button per day: zero-padded day number in mute, then the poster name in the slot's billing tier. States read as opened (artist in white, gold for the headliner), today ("Out now" in white on a holly sticker led by a pulsing white dot, under a warm pin spot that strikes once, flickering on like a lamp), missed ("Catch up" in solid pine), locked (outlined TBA: a song is waiting) and no song yet (outlined TBD, "A definir" in French, at 45% opacity, for a day the creator has not filled, open or not). Pressing a locked slot shakes it and shows a white "No peeking" pill; pressing a TBD slot shakes it and says "No song yet". The headliner keeps its "The Big Drop" label when it is still TBD, at 45% opacity. A name that changes while the poster is on screen fades in from a 10px blur and settles 0.14em; the name a friend has just revealed lands when the card closes, not under it. The accessible names "Day N, locked / ready to open / waiting for you / opened / no song yet" are a contract with the browser tests and must not change.
+A button per day: zero-padded day number in mute, then the poster name in the slot's billing tier. States read as opened (artist in white, gold for the headliner), today ("Out now" in gold after a pulsing gold dot, haloed in breathing gold light, under a gold pin spot that strikes once, flickering on like a lamp), missed ("Catch up" in solid pine), locked (outlined TBA: a song is waiting) and no song yet (outlined TBD, "A definir" in French, at 45% opacity, for a day the creator has not filled, open or not). Pressing a locked slot shakes it and shows a white "No peeking" pill; pressing a TBD slot shakes it and says "No song yet". The headliner keeps its "The Big Drop" label when it is still TBD, at 45% opacity. A name that changes while the poster is on screen fades in from a 10px blur and settles 0.14em; the name a friend has just revealed lands when the card closes, not under it. The accessible names "Day N, locked / ready to open / waiting for you / opened / no song yet" are a contract with the browser tests and must not change.
 
 ### Link marks (studio board)
 Each song shows one 12px line per platform whose weight encodes match quality: 2px solid white for exact, 1px 70% white for matched, 1px dashed 40% white for search, 1px 12% white for none.
@@ -311,7 +311,7 @@ A disclosure under the studio header, open by default once the calendar is publi
 
 ### Do:
 - **Do** set every page on pure black (#000000) and keep the stage rig and snow behind the lettering.
-- **Do** use holly only for today (the open pill and today's sticker), gold only for the headliner and the Publish pill, pine only for catch-up.
+- **Do** use holly only for the Open pill, gold only for today's drop, the headliner and the Publish pill, pine only for catch-up.
 - **Do** compose the rig: fixed stations, crossed beams, slow pans. Never scatter random rays.
 - **Do** keep the light smooth: no grain, texture or sparkles inside a beam.
 - **Do** outline unannounced names with the stroke-under-black-fill technique, 2.5px white at 62% or 3px gold.
@@ -325,7 +325,7 @@ A disclosure under the studio header, open by default once the calendar is publi
 - **Don't** use the stage light colors (#ff5a64, #4fd68c, #ffd479) as fills, borders or text.
 - **Don't** put white text on pine or gold.
 - **Don't** draw outlined type with a plain text stroke over a transparent fill.
-- **Don't** build the calendar as doors, gift boxes, boxed tiles or a plain list: its columns hold names, never cards.
+- **Don't** build the calendar as doors, gift boxes, a tile grid or a plain list.
 - **Don't** add resting shadows or cards; the only shadow is the drag lift.
 - **Don't** add a second type family or a tinted background.
 - **Don't** change the lineup slot accessible names without updating the browser tests.
