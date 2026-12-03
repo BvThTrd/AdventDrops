@@ -66,10 +66,11 @@ duration) before one is kept. The album and the length come from an exact Deezer
 match when there is one, from the pasted link otherwise.
 
 A song too new or too niche for that mapping is looked for on its artist's Spotify page instead.
-MusicBrainz (also run by MetaBrainz, no key) leads from the artist's Deezer page to its Spotify
-page, whose public player lists the artist's ten most played tracks, where a new single usually
-shows up. Each is checked the same way. This needs an exact Deezer match, so the artist is the
-right one.
+MusicBrainz (also run by MetaBrainz, no key) leads to that page from the artist's Deezer page,
+or else from the artist's exact name. The page's public player lists the artist's ten most
+played tracks, where a new single usually shows up, and each is checked the same way, so a
+namesake finds nothing. This needs an exact Deezer or Apple Music match, whose artist name is
+clean. Such a lookup can take 10 to 15 seconds: MusicBrainz answers one request a second.
 
 Below the match threshold a platform gets a search link instead: a friend may land on a search
 page, never on the wrong song. SoundCloud, TIDAL and Amazon Music get an exact link when the song

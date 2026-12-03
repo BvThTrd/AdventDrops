@@ -287,19 +287,16 @@ async def test_musicbrainz_leads_from_a_deezer_artist_to_its_spotify_page(
         ]
     }
     busy = httpx.Response(503)
-    with respx.mock() as mock:
+    with respx.mock(assert_all_called=False) as mock:
         lookup = mock.get(f"{musicbrainz.API}/url")
         mock.get(f"{musicbrainz.API}/artist/{AEREA_MBID}").respond(json=artist)
+        by_name = mock.get(f"{musicbrainz.API}/artist")
         # Busy twice: MusicBrainz is asked again after a pause, then once more.
         lookup.side_effect = [busy, busy, httpx.Response(200, json=url_page)]
-        ids = await musicbrainz.spotify_artists(http, "9512854")
+        ids = await musicbrainz.spotify_artists(http, "Aerea", "9512854")
         lookup.side_effect = [busy, busy, busy]
         with pytest.raises(safe_http.BlockedRequest):
-            await musicbrainz.spotify_artists(http, "9512854")
-        lookup.side_effect = None
-        lookup.respond(404, json={"error": "Not Found"})
-        unknown = await musicbrainz.spotify_artists(http, "1")
-        refused = await musicbrainz.spotify_artists(http, "../9512854")
+            await musicbrainz.spotify_artists(http, "Aerea", "9512854")
     assert ids == [AEREA_SPOTIFY]
     params = lookup.calls[2].request.url.params
     assert (params["resource"], params["inc"], params["fmt"]) == (
@@ -307,9 +304,60 @@ async def test_musicbrainz_leads_from_a_deezer_artist_to_its_spotify_page(
         "artist-rels",
         "json",
     )
-    assert unknown == []
-    assert refused == []
-    assert lookup.call_count == 7
+    # Found by its Deezer page: the name is never searched.
+    assert not by_name.called
+
+
+MISCHLUFT_MBID = "2a5813d4-03b8-4b14-871b-e1f5866ce31f"
+MISCHLUFT_SPOTIFY = "6IPWduBm255hSxmAcNoHjF"
+
+
+async def test_musicbrainz_finds_an_artist_by_exact_name_when_it_lacks_the_deezer_page(
+    http: SafeHttp,
+) -> None:
+    namesakes = {
+        "artists": [
+            {"id": MISCHLUFT_MBID, "name": "mischluft", "score": 100},
+            {"id": "11111111-2222-3333-4444-555555555555", "name": "Mischluft Kollektiv"},
+            {"id": "not-an-mbid", "name": "Mischluft"},
+        ]
+    }
+    links = {
+        "relations": [{"url": {"resource": f"https://open.spotify.com/artist/{MISCHLUFT_SPOTIFY}"}}]
+    }
+    with respx.mock(assert_all_called=False) as mock:
+        lookup = mock.get(f"{musicbrainz.API}/url").respond(404, json={"error": "Not Found"})
+        search = mock.get(f"{musicbrainz.API}/artist").respond(json=namesakes)
+        read = mock.get(f"{musicbrainz.API}/artist/{MISCHLUFT_MBID}").respond(json=links)
+        other = mock.get(f"{musicbrainz.API}/artist/11111111-2222-3333-4444-555555555555")
+        ids = await musicbrainz.spotify_artists(http, "mischluft", "164263457")
+        # A name with quotes or backslashes stays one quoted phrase.
+        await musicbrainz.spotify_artists(http, f'The "Best" {chr(92)} Band', None)
+    assert ids == [MISCHLUFT_SPOTIFY]
+    assert lookup.call_count == 1
+    assert search.calls[0].request.url.params["query"] == 'artist:"mischluft"'
+    assert search.calls[1].request.url.params["query"] == 'artist:"The Best Band"'
+    # Only the exact name is read, and only once.
+    assert read.call_count == 1
+    assert not other.called
+
+
+async def test_musicbrainz_reads_an_artist_once_across_both_ways(http: SafeHttp) -> None:
+    # Its Deezer page leads to an artist with no Spotify link; the name search finds it again.
+    url_page = {"relations": [{"artist": {"id": MISCHLUFT_MBID}}]}
+    with respx.mock() as mock:
+        mock.get(f"{musicbrainz.API}/url").respond(json=url_page)
+        mock.get(f"{musicbrainz.API}/artist").respond(
+            json={"artists": [{"id": MISCHLUFT_MBID, "name": "mischluft"}]}
+        )
+        read = mock.get(f"{musicbrainz.API}/artist/{MISCHLUFT_MBID}").respond(
+            json={"relations": []}
+        )
+        ids = await musicbrainz.spotify_artists(http, "mischluft", "164263457")
+        no_name = await musicbrainz.spotify_artists(http, " !? ", "not-a-number")
+    assert ids == []
+    assert read.call_count == 1
+    assert no_name == []
 
 
 async def test_spotify_artist_embed_lists_the_ten_most_played_tracks(http: SafeHttp) -> None:

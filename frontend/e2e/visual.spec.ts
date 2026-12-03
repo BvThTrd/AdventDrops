@@ -52,8 +52,18 @@ test('creator screens', async ({ page }, testInfo) => {
   await page.getByLabel('From').fill('Kiki')
   await page.getByLabel('Number of days').fill('12')
   await page.getByRole('button', { name: 'Create the calendar' }).click()
+  // Each lookup is held a moment, to see the paste box while it searches.
+  await page.route('**/api/calendars/*/tracks', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500))
+    await route.continue()
+  })
   await page.getByLabel('Add songs').fill(links.slice(0, 7).join('\n'))
   await page.getByRole('button', { name: 'Add songs' }).click()
+  await expect(page.getByRole('button', { name: 'Finding songs...' })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('form').filter({ has: page.getByLabel('Add songs') }).screenshot({ path: `${directory}/04b-paste-searching-${project}.png` })
+  // Lets the lookups already held finish before the rest go straight through.
+  await page.unrouteAll({ behavior: 'wait' })
   await expect(page.getByText('7/12 songs')).toBeVisible({ timeout: 120_000 })
   await page.reload()
   await expect(page.getByText('7/12 songs')).toBeVisible()

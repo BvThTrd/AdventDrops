@@ -84,3 +84,10 @@ export const PlayIcon = (props: IconProps) => (
     <path d="M8 5.5v13l10.5-6.5z" />
   </Icon>
 )
+/** Work in progress: a quarter arc turning on a faint ring. Under reduced motion it holds still. */
+export const SpinnerIcon = ({ className = '', ...props }: IconProps) => (
+  <Icon className={`shrink-0 animate-spin motion-reduce:animate-none ${className}`} strokeWidth={2} {...props}>
+    <circle cx="12" cy="12" r="8.5" strokeOpacity={0.25} />
+    <path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" />
+  </Icon>
+)

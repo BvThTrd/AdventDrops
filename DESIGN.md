@@ -242,7 +242,7 @@ Flat. Depth comes from light and from type weight, not from shadows: the rig's b
 
 ## Shapes
 
-Two languages that never mix. Actions are pills (9999px): every button, the segmented controls, the platform choices, the "No peeking" toast, the live dot. Containers are softly squared: fields and board rows at 8px, the drop tray and warning boxes at 12px, dialog sheets at 16px (top corners only on phones). Album artwork is a near-square sleeve at 3px. Lines are 1px hairlines; dashed hairlines mark empty drop targets. Icons are line icons with a 1.6 stroke and round caps.
+Two languages that never mix. Actions are pills (9999px): every button, the segmented controls, the platform choices, the "No peeking" toast, the live dot. Containers are softly squared: fields and board rows at 8px, the drop tray and warning boxes at 12px, dialog sheets at 16px (top corners only on phones). Album artwork is a near-square sleeve at 3px. Lines are 1px hairlines; dashed hairlines mark empty drop targets. Icons are line icons with a 1.6 stroke and round caps. The one that moves is the spinner: a quarter arc on a faint ring (2 stroke, in the color of the words beside it) turning once a second, and holding still under reduced motion. It shows while songs are searched, beside each "searching" row (every row keeps its place, so the words line up) and inside the busy "Finding songs..." pill, which stays bright: busy is working, not unavailable.
 
 ## Components
 
