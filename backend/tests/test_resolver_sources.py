@@ -6,7 +6,15 @@ import respx
 
 from app.resolver import safe_http
 from app.resolver.safe_http import SafeHttp
-from app.resolver.sources import deezer, itunes, oembed, page_meta, songlink_page, spotify_meta
+from app.resolver.sources import (
+    deezer,
+    itunes,
+    listenbrainz,
+    oembed,
+    page_meta,
+    songlink_page,
+    spotify_meta,
+)
 from app.resolver.types import SourceRef
 from tests.resolver_helpers import meta_page, next_data_page, public_dns
 
@@ -79,6 +87,26 @@ async def test_itunes_lookup_cleans_urls_and_artwork(http: SafeHttp) -> None:
     assert found is not None
     assert found.url == "https://music.apple.com/ca/album/hbfs/697194953?i=697195787"
     assert found.artwork_url == "https://is1-ssl.mzstatic.com/image/thumb/x/600x600bb.jpg"
+
+
+async def test_listenbrainz_names_spotify_tracks_for_a_song(http: SafeHttp) -> None:
+    rows = [
+        {
+            "artist_name": "Daft Punk",
+            "track_name": "Harder, Better, Faster, Stronger",
+            "spotify_track_ids": [SPOTIFY_ID, "not-an-id", SPOTIFY_ID, "5W3cjX2J3tjhG8zb6u0qHn"],
+        }
+    ]
+    with respx.mock() as mock:
+        route = mock.get(listenbrainz.SPOTIFY_IDS).respond(json=rows)
+        ids = await listenbrainz.spotify_ids(
+            http, "Daft Punk", "Harder, Better, Faster, Stronger", "Discovery"
+        )
+        mock.get(listenbrainz.SPOTIFY_IDS).respond(json={"error": "unexpected"})
+        nothing = await listenbrainz.spotify_ids(http, "Nobody", "Nothing")
+    assert ids == [SPOTIFY_ID, "5W3cjX2J3tjhG8zb6u0qHn"]
+    assert route.calls[0].request.url.params["release_name"] == "Discovery"
+    assert nothing == []
 
 
 async def test_spotify_reads_the_embed_data_then_falls_back_to_page_tags(http: SafeHttp) -> None:

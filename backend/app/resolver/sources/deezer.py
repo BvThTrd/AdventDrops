@@ -24,6 +24,7 @@ def _candidate(item: dict[str, Any]) -> Candidate | None:
         duration_ms=duration * 1000 if isinstance(duration, int) else None,
         artwork_url=album.get("cover_xl") or album.get("cover_big"),
         isrc=item.get("isrc") if isinstance(item.get("isrc"), str) else None,
+        album=str(album["title"]) if album.get("title") else None,
     )
 
 

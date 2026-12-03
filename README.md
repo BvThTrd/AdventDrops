@@ -56,14 +56,24 @@ cards and moderation of calendars.
 | TIDAL | public page tags |
 
 The song is then searched on Deezer, Apple Music, YouTube Music and YouTube, and matched by ISRC or
-by cleaned title, artist and duration (within 3 seconds). Below the match threshold the platform
-gets a search link instead: a friend may land on a search page, never on the wrong song. Spotify,
-SoundCloud, TIDAL and Amazon Music get an exact link when the song was pasted from them, a search
-link otherwise. Creators see a badge on every link (exact, matched or search) and can replace any
-of them by pasting the right one.
+by cleaned title, artist and duration: within 3 seconds, or 20 seconds when the pasted link is a
+music video, whose intro and outro run longer.
 
-ytmusicapi and the optional song.link page reader are unofficial and can break without notice.
-When one fails, only that platform falls back to a search link; calendars keep working.
+Spotify's own search needs an API key, so its link comes from ListenBrainz's public Spotify
+mapping (free, no key, run by the non-profit MetaBrainz). It names candidate tracks for the
+artist, title and album, and each is checked against Spotify's public embed page (title, artist,
+duration) before one is kept. The album and the length come from an exact Deezer or Apple Music
+match when there is one, from the pasted link otherwise.
+
+Below the match threshold a platform gets a search link instead: a friend may land on a search
+page, never on the wrong song. SoundCloud, TIDAL and Amazon Music get an exact link when the song
+was pasted from them, a search link otherwise. Creators see a badge on every link (exact, matched
+or search) and can replace any of them by pasting the right one.
+
+ytmusicapi, the ListenBrainz labs endpoint and the optional song.link page reader are unofficial
+or experimental and can break without notice. When one fails, only that platform falls back to a
+search link; calendars keep working. Songs added before the resolver improved keep their search
+links until `relink` looks them up again (see the everyday commands).
 
 ## Security and privacy
 
@@ -129,6 +139,7 @@ Everyday commands:
 |---|---|
 | Update to the latest code | `git pull`, then `docker compose up -d --build` |
 | Follow the logs | `docker compose logs -f app` |
+| Find links for songs still on search links | `docker compose exec app python -m app.cli relink --dry-run` to list, then without `--dry-run` to save. Links pasted by hand are kept |
 | Create, list or revoke invites | the admin console at `/admin/`, or `docker compose exec app python -m app.cli invite create --label "Work" --uses 5`, `... invite list`, `... invite revoke <id>` |
 | Copy the daily backups out | `docker compose cp backup:/backups ./backups` |
 | Change the port later | edit `PORT` in `.env` (and `PUBLIC_BASE_URL` too if you browse `http://127.0.0.1` directly), then `docker compose up -d` |

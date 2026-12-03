@@ -14,7 +14,7 @@ EXACT_DURATION_MS = 2000
 
 _NOISE_WORDS = (
     r"official|video|audio|lyrics?|visuali[sz]er|hd|4k|explicit|clean|m/?v|"
-    r"remaster(ed)?|clip officiel|audio officiel|music video"
+    r"remaster(ed)?|clip officiel|audio officiel|music video|edition"
 )
 _BRACKETED_NOISE = re.compile(rf"\s*[(\[][^)\]]*\b({_NOISE_WORDS})\b[^)\]]*[)\]]", re.IGNORECASE)
 _FEATURING = re.compile(r"\s*[(\[]?\b(feat\.?|ft\.?|featuring)\s[^)\]]*[)\]]?", re.IGNORECASE)
