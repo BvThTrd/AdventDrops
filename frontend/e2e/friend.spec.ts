@@ -45,6 +45,15 @@ test('a friend opens today, cannot peek, and keeps their drops', async ({ page, 
   await expect(friend).toHaveTitle('Calendar \u00b7 Friends 2026')
   await expect(friend.getByRole('button', { name: 'Day 5, no song yet' })).toBeVisible()
 
+  // The poster never reflows: a revealed name takes its own slot and nothing else moves. Measured on
+  // the page, not the viewport, since opening a day may scroll.
+  const place = (name: string) =>
+    friend.getByRole('button', { name }).evaluate((node) => {
+      const box = node.getBoundingClientRect()
+      return [box.left + window.scrollX, box.top + window.scrollY, box.width, box.height]
+    })
+  const slotsBefore = await Promise.all(['Day 3, ready to open', 'Day 4, locked', 'Day 5, no song yet'].map(place))
+
   await friend.getByRole('button', { name: 'Day 4, locked' }).click()
   await expect(friend.getByText('No peeking!')).toBeVisible()
 
@@ -55,6 +64,9 @@ test('a friend opens today, cannot peek, and keeps their drops', async ({ page, 
   await expect(friend.getByRole('link', { name: /Open in Deezer/ })).toHaveAttribute('href', 'https://www.deezer.com/track/303')
   await friend.keyboard.press('Escape')
   await expect(friend.getByRole('button', { name: 'Day 3, opened' })).toBeVisible()
+  await expect(friend.getByText('No peeking!')).toHaveCount(0)
+  const slotsAfter = await Promise.all(['Day 3, opened', 'Day 4, locked', 'Day 5, no song yet'].map(place))
+  expect(slotsAfter).toEqual(slotsBefore)
 
   await friend.getByRole('tab', { name: 'My Drops (1)' }).click()
   await expect(friend.getByText('E2E Song 303')).toBeVisible()

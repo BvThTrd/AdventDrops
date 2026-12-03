@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StageLights } from '../../shared/fx/StageLights'
 import { HyperText } from '../../shared/magic/HyperText'
-import { PixelImage } from '../../shared/magic/PixelImage'
 import type { PlatformKey, PublicTrack } from '../../shared/types'
 import type { RatingProps } from './RatingFaces'
 import { SongCard } from './SongCard'
@@ -22,6 +21,9 @@ type Props = {
 }
 
 const SNOWFALL = ['#ffffff', '#ffffff', '#f2c14e']
+const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const
+// Long enough for the cover to come into focus and the name to settle before the card fades in.
+const ANNOUNCE_MS = 2500
 
 function snowBurst() {
   for (const x of [0.2, 0.5, 0.8]) {
@@ -47,7 +49,7 @@ export function RevealOverlay({ track, day, date, finale, fromName, platform, an
 
   useEffect(() => {
     if (phase !== 'announce') return
-    const timers = [window.setTimeout(() => setPhase('card'), 2300)]
+    const timers = [window.setTimeout(() => setPhase('card'), ANNOUNCE_MS)]
     if (finale) timers.push(window.setTimeout(snowBurst, 1100))
     return () => timers.forEach((timer) => window.clearTimeout(timer))
     // The announcement runs once; a tap skips straight to the card.
@@ -73,16 +75,36 @@ export function RevealOverlay({ track, day, date, finale, fromName, platform, an
       aria-modal="true"
       aria-label={t('friend.dayLabel', { day })}
     >
-      <StageLights seed={`drop-${day}`} focus="center" tone={finale ? 'finale' : 'stage'} className="h-[90vh]" />
+      {/* Once the card is up the rig dims instead of cutting out: the show ends on a fade. */}
+      <motion.div
+        className="pointer-events-none absolute inset-0"
+        initial={false}
+        animate={{ opacity: phase === 'card' ? 0.4 : 1 }}
+        transition={{ duration: 1.6, ease: EASE_OUT_EXPO }}
+      >
+        <StageLights seed={`drop-${day}`} focus="center" tone={finale ? 'finale' : 'stage'} className="h-[90vh]" />
+      </motion.div>
       <div className="relative flex min-h-full items-center justify-center px-4 py-8 sm:px-8">
-        <AnimatePresence mode="wait">
+        {/* The announcement sits over the card's place, so the two cross-fade on the spot. popLayout would
+            do it by injecting a style tag, which the Content-Security-Policy refuses. */}
+        <AnimatePresence>
           {phase === 'announce' ? (
             <motion.div
               key="announce"
-              className="flex w-full flex-col items-center text-center"
-              exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.2 } }}
+              className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center sm:px-8"
+              exit={{ opacity: 0, scale: 1.03, filter: 'blur(8px)', transition: { duration: 0.75, ease: EASE_OUT_EXPO } }}
             >
-              {track.artwork_url && <PixelImage src={track.artwork_url} className="size-52 rounded-[3px] sm:size-64" />}
+              {track.artwork_url && (
+                <motion.img
+                  src={track.artwork_url}
+                  alt=""
+                  draggable={false}
+                  className="size-52 rounded-[3px] object-cover sm:size-64"
+                  initial={{ opacity: 0, scale: 1.08, filter: 'blur(18px) grayscale(1)' }}
+                  animate={{ opacity: 1, scale: 1, filter: 'blur(0px) grayscale(0)' }}
+                  transition={{ duration: 1.6, delay: 0.15, ease: EASE_OUT_EXPO }}
+                />
+              )}
               <HyperText
                 text={track.artist}
                 className="type-poster mt-8 max-w-full text-[clamp(2.6rem,12vw,6rem)] break-words text-ink"
@@ -95,9 +117,10 @@ export function RevealOverlay({ track, day, date, finale, fromName, platform, an
             <motion.div
               key="card"
               className="w-full"
-              initial={{ opacity: 0, y: 28 }}
+              initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              // After the announcement the card fades in over it; a day opened again shows its card at once.
+              transition={animate ? { duration: 0.9, delay: 0.2, ease: EASE_OUT_EXPO } : { duration: 0.45, ease: EASE_OUT_EXPO }}
             >
               <SongCard track={track} day={day} date={date} fromName={fromName} platform={platform} rating={rating} onClose={onClose} />
               <p className="mt-4 text-center text-xs text-faint">{t('friend.tapToClose')}</p>

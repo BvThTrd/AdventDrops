@@ -135,7 +135,7 @@ export function StageLights({ seed = 'stage', focus = 'title', tone = 'stage', c
     <div
       ref={wrapperRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-0 top-0 isolate overflow-hidden [mask-image:linear-gradient(to_bottom,black_58%,transparent)] ${className}`}
+      className={`stage-rig pointer-events-none absolute inset-x-0 top-0 isolate overflow-hidden ${className}`}
     >
       {size &&
         fixtures.map((fixture, index) => (

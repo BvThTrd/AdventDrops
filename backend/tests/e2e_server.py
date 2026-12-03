@@ -25,6 +25,24 @@ from app.models import InviteCode
 from app.resolver.service import ResolveError
 from app.routes import creator
 
+# The screenshot tour uses tracks 401 to 413. They bill real-looking names, long ones included, so
+# the poster is judged on the names it will carry; every other track is "Test Artist".
+TOUR_ARTISTS = {
+    "401": "Mariah Carey",
+    "402": "Bing Crosby & The Andrews Sisters",
+    "403": "Wham!",
+    "404": "Brenda Lee",
+    "405": "Kelly Clarkson",
+    "406": "Michael Bubl\u00e9",
+    "407": "Ariana Grande",
+    "408": "Pentatonix",
+    "409": "Jos\u00e9 Feliciano",
+    "410": "The Ronettes",
+    "411": "Darlene Love",
+    "412": "Frank Sinatra",
+    "413": "Nat King Cole",
+}
+
 
 async def fake_resolve(db: Any, resolver: Any, url: str, session_id: int, quota: int) -> Any:
     """Deterministic songs, so browser tests never depend on the live music platforms."""
@@ -37,7 +55,7 @@ async def fake_resolve(db: Any, resolver: Any, url: str, session_id: int, quota:
         "source_platform": "deezer",
         "source_url": deezer,
         "title": f"E2E Song {number}",
-        "artist": "Test Artist",
+        "artist": TOUR_ARTISTS.get(number, "Test Artist"),
         "duration_ms": 180_000,
         "artwork_url": None,
         "isrc": None,
