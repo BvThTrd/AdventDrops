@@ -37,6 +37,7 @@ function StatusLine({ tiles, opened, now, onOpen }: { tiles: Tile[]; opened: Set
   const next = tiles.find((tile) => tile.state === 'locked' && Date.parse(tile.unlock_at) === nextAt)
 
   return (
+    // Every item is as tall as the Open pill, so the line keeps its height when the pill gives way to text.
     <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[0.95rem] font-medium">
       {today && today.state === 'unlocked' && today.track && !opened.has(today.day) ? (
         <button type="button" className="btn-holly min-h-12 gap-3 pl-5 text-base" onClick={() => onOpen(today)}>
@@ -45,18 +46,18 @@ function StatusLine({ tiles, opened, now, onOpen }: { tiles: Tile[]; opened: Set
         </button>
       ) : (
         today && (
-          <span className="text-halo flex items-center gap-2.5 text-ink">
+          <span className="text-halo flex min-h-12 items-center gap-2.5 text-ink">
             <span className="live-dot" aria-hidden="true" />
             {t('friend.status.today', { day: today.day })}
           </span>
         )
       )}
       {next ? (
-        <span className="text-halo text-mute">
+        <span className="text-halo flex min-h-12 items-center gap-1 text-mute">
           {t('friend.status.nextDrop')} <TickingCountdown unlockAt={next.unlock_at} now={now} />
         </span>
       ) : (
-        <span className="text-halo text-mute">{t('friend.status.allOut')}</span>
+        <span className="text-halo flex min-h-12 items-center text-mute">{t('friend.status.allOut')}</span>
       )}
     </div>
   )
@@ -177,7 +178,7 @@ export function FriendView({ slug, preview }: Props) {
 
   if (!introSeen) {
     return (
-      <Layout wide stage={calendar.slug}>
+      <Layout poster stage={calendar.slug}>
         <IntroCard
           calendar={calendar}
           platform={platform}
@@ -191,12 +192,14 @@ export function FriendView({ slug, preview }: Props) {
     )
   }
 
+  // While a first reveal plays, the poster keeps that day as it was: the name lands once the card closes.
+  const posterOpened = reveal?.animate ? new Set([...opened].filter((day) => day !== reveal.tile.day)) : opened
   const icsUrl = `/api/c/${calendar.slug}/reminders.ics?tz=${encodeURIComponent(browserTimezone())}&lang=${i18n.resolvedLanguage === 'fr' ? 'fr' : 'en'}`
   const nextAt = nextUnlock(calendar.tiles)
   const nextDay = calendar.tiles.find((tile) => tile.state === 'locked' && Date.parse(tile.unlock_at) === nextAt)?.day ?? null
 
   return (
-    <Layout wide stage={calendar.slug}>
+    <Layout poster stage={calendar.slug}>
       {isPreview && previewId !== undefined && previewDate && (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-caution/40 px-4 py-2 text-sm text-caution">
           <span>{t('friend.preview', { date: formatDay(previewDate, i18n.language) })}</span>
@@ -233,7 +236,7 @@ export function FriendView({ slug, preview }: Props) {
             tiles={ordered}
             dayCount={calendar.day_count}
             startDate={calendar.start_date}
-            opened={opened}
+            opened={posterOpened}
             now={now}
             nextDay={nextDay}
             onOpen={openTile}

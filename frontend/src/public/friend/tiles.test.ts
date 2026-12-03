@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { PublicTrack, Tile } from '../../shared/types'
 import { seededRandom } from '../../shared/random'
-import { bestEmbed, countdown, nextUnlock, tileOrder, tileSize, tileStatus } from './tiles'
+import { balanced, bestEmbed, countdown, nextUnlock, tileOrder, tileSize, tileStatus } from './tiles'
 
 const TRACK: PublicTrack = {
   title: 'Song',
@@ -39,6 +39,12 @@ describe('friend tiles', () => {
     expect([21, 22, 23].map((day) => tileSize(day, 24))).toEqual(['wide', 'wide', 'wide'])
     expect(tileSize(20, 24)).toBe('normal')
     expect(tileSize(4, 5)).toBe('normal')
+  })
+
+  it('breaks a long name at the space nearest its middle', () => {
+    expect(balanced('Bing Crosby & The Andrews Sisters')).toBe('Bing Crosby & The\nAndrews Sisters')
+    expect(balanced('Out now')).toBe('Out\nnow')
+    expect(balanced('Pentatonix')).toBe('Pentatonix')
   })
 
   it('tells today from missed, opened and empty days', () => {

@@ -27,6 +27,19 @@ export function tileSize(day: number, dayCount: number): 'big' | 'wide' | 'norma
   return dayCount >= 8 && day >= dayCount - 3 ? 'wide' : 'normal'
 }
 
+/**
+ * Breaks a name at the space nearest its middle, for a slot too narrow to bill it on one line.
+ * Set on one line (white-space: nowrap) the break reads as an ordinary space.
+ */
+export function balanced(text: string): string {
+  const middle = text.length / 2
+  let best = -1
+  for (let index = text.indexOf(' '); index !== -1; index = text.indexOf(' ', index + 1)) {
+    if (best === -1 || Math.abs(index - middle) < Math.abs(best - middle)) best = index
+  }
+  return best === -1 ? text : `${text.slice(0, best)}\n${text.slice(best + 1)}`
+}
+
 export function tileStatus(tile: Tile, opened: Set<number>, now: number): TileStatus {
   if (tile.state === 'locked') return tile.booked ? 'locked' : 'unbooked'
   if (tile.track === null) return 'empty'

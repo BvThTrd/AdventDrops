@@ -57,6 +57,7 @@ test('creator screens', async ({ page }, testInfo) => {
   await expect(page.getByText('7/12 songs')).toBeVisible({ timeout: 120_000 })
   await page.reload()
   await expect(page.getByText('7/12 songs')).toBeVisible()
+  await shot(page, '04a-studio-header', project)
   await page.getByRole('button', { name: /Test Artist|Mariah Carey/ }).first().click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await shot(page, '05-track-editor', project)
@@ -124,6 +125,11 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
   }
   await expect(friend.getByRole('button', { name: 'Day 8, ready to open' })).toBeVisible()
   await shot(friend, '09-friend-grid', project, true)
+  if (project === 'desktop') {
+    await friend.setViewportSize({ width: 1680, height: 1050 })
+    await shot(friend, '09b-friend-grid-wide', project, true)
+    await friend.setViewportSize({ width: 1280, height: 720 })
+  }
 
   await friend.getByRole('button', { name: 'Day 12, locked' }).click()
   await friend.waitForTimeout(150)
@@ -132,6 +138,9 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
   await friend.getByRole('button', { name: 'Day 8, ready to open' }).click()
   await friend.waitForTimeout(1000)
   await friend.screenshot({ path: `${directory}/11-friend-reveal-${project}.png` })
+  // Mid fade: the announcement dissolves while the card rises and the rig dims.
+  await friend.waitForTimeout(1750)
+  await friend.screenshot({ path: `${directory}/11b-friend-reveal-fade-${project}.png` })
   await expect(friend.getByRole('link', { name: /Open in Deezer|Search on Deezer/ })).toBeVisible({ timeout: 10_000 })
   await shot(friend, '12-friend-song-card', project)
   const faces = friend.locator('fieldset.rating')
@@ -165,6 +174,27 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
     }
     await listener.close()
   }
+  // A finale whose name is long: the headliner keeps its height and breaks onto two lines.
+  const finale = await page.request.post('/api/calendars', {
+    headers,
+    data: { title: 'Two nights', from_name: 'Kiki', message: '', start_date: montrealDate(1), day_count: 2 },
+  })
+  const finaleId = (await finale.json()).id as number
+  for (const url of ['https://www.deezer.com/track/401', 'https://www.deezer.com/track/402']) {
+    expect((await page.request.post(`/api/calendars/${finaleId}/tracks`, { headers, data: { url } })).status()).toBe(201)
+  }
+  const finaleSlug = (await (await page.request.post(`/api/calendars/${finaleId}/publish`, { headers })).json()).calendar.slug as string
+  await friend.goto(`/c/${finaleSlug}`)
+  await friend.getByRole('button', { name: 'Open the calendar' }).click()
+  await expect(friend.getByRole('button', { name: 'Day 2, ready to open' })).toBeVisible()
+  await shot(friend, '09c-headliner-today', project)
+  await friend.getByRole('button', { name: 'Day 2, ready to open' }).click()
+  await friend.getByRole('dialog').click()
+  await expect(friend.getByRole('link', { name: /Open in Spotify|Search on Spotify/ })).toBeVisible({ timeout: 10_000 })
+  await friend.keyboard.press('Escape')
+  await expect(friend.getByRole('button', { name: 'Day 2, opened' })).toBeVisible()
+  await shot(friend, '09d-headliner-long', project)
+
   await page.goto(`/studio/${id}`)
   await expect(page.getByRole('heading', { name: /Friends' ratings/ })).toBeVisible()
   await shot(page, '17-studio-ratings', project, true)
