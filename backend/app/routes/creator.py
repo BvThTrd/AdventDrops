@@ -22,6 +22,7 @@ from app.errors import AppError
 from app.invites import service as invites
 from app.models import Calendar, CalendarAccess, CreatorSession, InviteCode, Track, utcnow
 from app.ratings import service as ratings
+from app.resolver.learned import remember
 from app.resolver.links import search_link
 from app.resolver.parse import UnsupportedUrl, is_amazon_music_url, parse_music_url
 from app.resolver.service import ResolveError, resolve_for_creator
@@ -95,10 +96,14 @@ async def assign_days(db: AsyncSession, tracks: list[Track], days: dict[int, int
     await db.flush()
 
 
-def manual_link(platform: Platform, url: str, country: str) -> dict[str, str]:
+def manual_link(
+    platform: Platform, url: str, country: str
+) -> tuple[dict[str, str], SourceRef | None]:
+    """The link as stored on the track, and the song it names when it can be read (Amazon Music
+    links cannot, so they are kept for this calendar only)."""
     if platform == "amazon_music":
         if is_amazon_music_url(url):
-            return Link(url, "exact", "manual").to_dict()
+            return Link(url, "exact", "manual").to_dict(), None
         raise AppError(400, "bad_link", "This is not an Amazon Music link.")
     try:
         parsed = parse_music_url(url, country)
@@ -106,7 +111,7 @@ def manual_link(platform: Platform, url: str, country: str) -> dict[str, str]:
         raise AppError(400, "bad_link", "This link is not a song on that platform.") from exc
     if not isinstance(parsed, SourceRef) or parsed.platform != platform:
         raise AppError(400, "bad_link", "This link is not a song on that platform.")
-    return Link(parsed.url, "exact", "manual", parsed.id).to_dict()
+    return Link(parsed.url, "exact", "manual", parsed.id).to_dict(), parsed
 
 
 @router.get("/my/calendars")
@@ -267,6 +272,7 @@ async def update_track(
     db: Db,
     settings: SettingsDep,
     session: Creator,
+    resolver: ResolverDep,
 ) -> TrackOut:
     calendar = await owned_calendar(db, session, calendar_id)
     track = await db.get(Track, track_id)
@@ -276,20 +282,25 @@ async def update_track(
         value = getattr(body, key)
         if value is not None:
             setattr(track, key, value)
+    pasted: list[tuple[Platform, SourceRef]] = []
     if body.links:
         links = dict(track.links)
         for platform, url in body.links.items():
-            links[platform] = (
-                manual_link(platform, url, settings.itunes_country)
-                if url
-                else Link(
+            if url:
+                links[platform], ref = manual_link(platform, url, settings.itunes_country)
+                if ref is not None:
+                    pasted.append((platform, ref))
+            else:
+                links[platform] = Link(
                     search_link(platform, track.title, track.artist, settings.itunes_country),
                     "search",
                     "search",
                 ).to_dict()
-            )
         track.links = links
     await db.commit()
+    # Saved first: a link that is not the very song stays on this calendar, unshared.
+    for platform, ref in pasted:
+        await remember(db, resolver, track, platform, ref)
     return track_out(track)
 
 

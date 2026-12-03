@@ -44,6 +44,11 @@ TOUR_ARTISTS = {
 }
 
 
+async def fake_remember(db: Any, resolver: Any, track: Any, platform: str, ref: Any) -> bool:
+    """Pasted links stay on their calendar: checking them would read the live platforms."""
+    return False
+
+
 async def fake_resolve(db: Any, resolver: Any, url: str, session_id: int, quota: int) -> Any:
     """Deterministic songs, so browser tests never depend on the live music platforms."""
     numbers = re.findall(r"\d+", url)
@@ -112,6 +117,7 @@ def main() -> None:
     asyncio.run(seed_invite(settings, os.environ["E2E_INVITE_CODE"]))
     if os.environ.get("E2E_LIVE_RESOLVER") != "1":
         creator.resolve_for_creator = fake_resolve
+        creator.remember = fake_remember
     uvicorn.run(
         create_app(settings), host="127.0.0.1", port=port, server_header=False, log_level="warning"
     )

@@ -186,7 +186,7 @@
       "pinned": "Pinned",
       "moveTo": "Move to",
       "links": "Platforms",
-      "linksHint": "Exact and matched links open the song itself; search links open a search. Paste a link to replace one.",
+      "linksHint": "Exact and matched links open the song itself; search links open a search. Paste a link to replace one: if it checks out as the very song, other calendars with this song get it too.",
       "pasteExact": "Paste the exact link",
       "linkFor": "Link for {{platform}}",
       "openOn": "Open on {{platform}}"

@@ -202,6 +202,7 @@ async def relink(settings: Settings, dry_run: bool) -> None:
     from app.db import create_engine, create_sessionmaker
     from app.main import build_resolver
     from app.models import Track
+    from app.resolver.learned import with_learned_links
     from app.resolver.service import ResolveError, store_resolved, upgraded_links
 
     engine = create_engine(settings.database_path)
@@ -218,7 +219,9 @@ async def relink(settings: Settings, dry_run: bool) -> None:
                 except ResolveError:
                     print(f"Song {track.id} ({track.artist} - {track.title}): not found again")
                     continue
-                links, found = upgraded_links(track.links, payload["links"])
+                # Links creators pasted and that proved to be the song count too.
+                learned = await with_learned_links(db, payload)
+                links, found = upgraded_links(track.links, learned["links"])
                 if found:
                     songs += 1
                     gained += len(found)

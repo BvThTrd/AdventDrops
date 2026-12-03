@@ -177,6 +177,20 @@ class ResolveCache(Base):
     fetched_at: Mapped[datetime] = mapped_column(index=True)
 
 
+class LearnedLink(Base):
+    """A link a creator pasted by hand that proved to be the very song (same title, artist and
+    length), kept for every calendar. Found again by the song's ISRC ("isrc:...") or by one of
+    its automatically found exact links ("deezer:123"). Holds no one's identity."""
+
+    __tablename__ = "learned_links"
+
+    key: Mapped[str] = mapped_column(String(120), primary_key=True)
+    platform: Mapped[str] = mapped_column(String(20), primary_key=True)
+    url: Mapped[str] = mapped_column(String(500))
+    item_id: Mapped[str | None] = mapped_column(String(120))
+    learned_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
 class LookupUsage(Base):
     __tablename__ = "lookup_usage"
 
