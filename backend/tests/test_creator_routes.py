@@ -167,6 +167,76 @@ async def test_songs_fill_the_next_free_day_even_in_parallel(
     assert amazon.json()["error"] == "resolve_amazon_source"
 
 
+async def test_a_song_lands_once_however_often_it_is_pasted(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    """A slow lookup invites a second paste, and the two adds of one song can even race."""
+    http = await creator_client(app, db, keys, "198.51.100.8")
+    calendar = await new_calendar(http, day_count=3)
+    path = f"/api/calendars/{calendar['id']}/tracks"
+    racing = await asyncio.gather(
+        http.post(path, json={"url": "https://www.deezer.com/track/7"}),
+        http.post(path, json={"url": "https://www.deezer.com/track/7?utm_source=share"}),
+    )
+    assert sorted(response.status_code for response in racing) == [201, 409]
+    first = next(response.json() for response in racing if response.status_code == 201)
+    again = await http.post(path, json={"url": "https://www.deezer.com/en/track/7"})
+    assert again.status_code == 409
+    assert again.json()["error"] == "already_added"
+    assert again.json()["track"] == first
+    tracks = (await http.get(f"/api/calendars/{calendar['id']}")).json()["tracks"]
+    assert [track["id"] for track in tracks] == [first["id"]]
+
+
+async def test_the_same_song_from_another_platform_is_already_there(
+    app: FastAPI,
+    client: AsyncClient,
+    db: AsyncSession,
+    keys: Keys,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Only a link the lookup is sure of makes two pastes one song: a likely match does not."""
+
+    def from_spotify(item: str, deezer_badge: str) -> dict[str, Any]:
+        url = f"https://open.spotify.com/track/{item}"
+        return {
+            **payload(7),
+            "source_platform": "spotify",
+            "source_url": url,
+            "links": {
+                "spotify": {"url": url, "badge": "exact", "method": "source", "id": item},
+                "deezer": {
+                    "url": "https://www.deezer.com/track/7",
+                    "badge": deezer_badge,
+                    "method": "name match",
+                    "id": "7",
+                },
+            },
+        }
+
+    songs = {
+        "https://www.deezer.com/track/7": payload(7),
+        "https://open.spotify.com/track/sp7": from_spotify("sp7", "exact"),
+        "https://open.spotify.com/track/live7": from_spotify("live7", "matched"),
+    }
+
+    async def resolve(db: Any, resolver: Any, url: str, session_id: int, quota: int) -> Any:
+        return songs[url]
+
+    monkeypatch.setattr(creator, "resolve_for_creator", resolve)
+    http = await creator_client(app, db, keys, "198.51.100.9")
+    calendar = await new_calendar(http)
+    path = f"/api/calendars/{calendar['id']}/tracks"
+    first = (await http.post(path, json={"url": "https://www.deezer.com/track/7"})).json()
+    same = await http.post(path, json={"url": "https://open.spotify.com/track/sp7"})
+    assert same.status_code == 409
+    assert same.json()["track"]["id"] == first["id"]
+    look_alike = await http.post(path, json={"url": "https://open.spotify.com/track/live7"})
+    assert look_alike.status_code == 201
+    tracks = (await http.get(f"/api/calendars/{calendar['id']}")).json()["tracks"]
+    assert [track["id"] for track in tracks] == [first["id"], look_alike.json()["id"]]
+
+
 async def test_editing_a_song_and_its_links(
     app: FastAPI,
     client: AsyncClient,

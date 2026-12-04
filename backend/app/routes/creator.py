@@ -23,7 +23,7 @@ from app.invites import service as invites
 from app.models import Calendar, CalendarAccess, CreatorSession, InviteCode, Track, utcnow
 from app.ratings import service as ratings
 from app.resolver.learned import remember
-from app.resolver.links import search_link
+from app.resolver.links import exact_items, search_link
 from app.resolver.parse import UnsupportedUrl, is_amazon_music_url, parse_music_url
 from app.resolver.service import ResolveError, resolve_for_creator
 from app.resolver.types import Link, Platform, SourceRef
@@ -94,6 +94,13 @@ async def assign_days(db: AsyncSession, tracks: list[Track], days: dict[int, int
     for track in tracks:
         track.day = days[track.id]
     await db.flush()
+
+
+def already_added(tracks: list[Track], links: dict[str, Any]) -> Track | None:
+    """The calendar's song that a pasted one is: both name the same platform item for certain
+    (the same link pasted again, or the song already added from another platform)."""
+    pasted = exact_items(links)
+    return next((track for track in tracks if exact_items(track.links) & pasted), None)
 
 
 def manual_link(
@@ -245,7 +252,17 @@ async def add_track(
         status, message = RESOLVE_ERRORS.get(exc.code, (400, "This link cannot be used."))
         raise AppError(status, f"resolve_{exc.code}", message) from exc
     async with _calendar_locks[calendar.id]:
-        taken = {track.day for track in await tracks_of(db, calendar.id)}
+        tracks = await tracks_of(db, calendar.id)
+        # Under the lock: a slow lookup invites a second paste, and two adds of one song can race.
+        twin = already_added(tracks, payload["links"])
+        if twin is not None:
+            raise AppError(
+                409,
+                "already_added",
+                "This song is already in the calendar.",
+                extra={"track": track_out(twin).model_dump(mode="json")},
+            )
+        taken = {track.day for track in tracks}
         free_day = next((day for day in range(1, calendar.day_count + 1) if day not in taken), None)
         track = Track(
             calendar_id=calendar.id,

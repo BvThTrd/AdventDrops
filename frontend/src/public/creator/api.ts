@@ -1,4 +1,4 @@
-import { api } from '../../shared/api'
+import { api, ApiError } from '../../shared/api'
 import type {
   CalendarDetail,
   CalendarInput,
@@ -13,6 +13,18 @@ export type TrackChanges = Partial<Pick<Track, 'note' | 'pinned' | 'title' | 'ar
   links?: Partial<Record<PlatformKey, string>>
 }
 export type DayAssignment = { track_id: number; day: number | null }
+/** A pasted song, and whether the calendar already held it (pasted again, or from another platform). */
+export type AddedTrack = { track: Track; already: boolean }
+
+async function addTrack(id: number, url: string): Promise<AddedTrack> {
+  try {
+    return { track: await api<Track>(`/calendars/${id}/tracks`, { method: 'POST', json: { url } }), already: false }
+  } catch (caught) {
+    const track = caught instanceof ApiError && caught.code === 'already_added' ? caught.body.track : undefined
+    if (track && typeof track === 'object') return { track: track as Track, already: true }
+    throw caught
+  }
+}
 
 export const creatorApi = {
   list: () => api<CalendarSummary[]>('/my/calendars'),
@@ -21,8 +33,7 @@ export const creatorApi = {
   update: (id: number, body: Partial<CalendarInput>) =>
     api<CalendarDetail>(`/calendars/${id}`, { method: 'PATCH', json: body }),
   remove: (id: number) => api<unknown>(`/calendars/${id}`, { method: 'DELETE' }),
-  addTrack: (id: number, url: string) =>
-    api<Track>(`/calendars/${id}/tracks`, { method: 'POST', json: { url } }),
+  addTrack,
   updateTrack: (id: number, trackId: number, body: TrackChanges) =>
     api<Track>(`/calendars/${id}/tracks/${trackId}`, { method: 'PATCH', json: body }),
   removeTrack: (id: number, trackId: number) =>

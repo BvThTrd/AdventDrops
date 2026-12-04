@@ -57,6 +57,16 @@ def embed_url(platform: str, link: dict[str, Any]) -> str | None:
     return None
 
 
+def exact_items(links: dict[str, Any]) -> set[tuple[str, str]]:
+    """The platform items a song's links name for certain, as (platform, item id): the pasted
+    link itself, and every other link the lookup is sure is the very song."""
+    return {
+        (platform, str(link["id"]))
+        for platform, link in links.items()
+        if isinstance(link, dict) and link.get("badge") == "exact" and link.get("id")
+    }
+
+
 def songlink_url(links: dict[str, dict[str, Any]]) -> str | None:
     for platform, prefix in SONGLINK_PREFIXES:
         link = links.get(platform) or {}

@@ -46,6 +46,7 @@
       "resolve_not_found": "Chanson introuvable. V\u00e9rifie le lien.",
       "resolve_quota": "Tu as atteint la limite de nouvelles chansons pour aujourd'hui. R\u00e9essaie demain.",
       "too_many_tracks": "Ce calendrier est plein.",
+      "already_added": "Cette chanson est d\u00e9j\u00e0 dans le calendrier.",
       "invite_used_up": "Cette invitation ne permet plus de cr\u00e9er de calendrier.",
       "no_invite": "Ouvre ton lien d'invitation pour cr\u00e9er un calendrier.",
       "no_session": "Ta session a expir\u00e9. Rouvre ton lien d'invitation ou de modification.",
@@ -160,6 +161,7 @@
         "waiting": "en attente",
         "working": "recherche",
         "done": "ajout\u00e9e",
+        "already": "d\u00e9j\u00e0 l\u00e0",
         "failed": "\u00e9chec"
       }
     },

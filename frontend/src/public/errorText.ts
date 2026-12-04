@@ -9,6 +9,7 @@ const KNOWN_CODES = new Set([
   'resolve_not_found',
   'resolve_quota',
   'too_many_tracks',
+  'already_added',
   'invite_used_up',
   'no_invite',
   'no_session',
