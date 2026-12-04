@@ -169,6 +169,18 @@ class Rating(Base):
     rated_at: Mapped[datetime] = mapped_column(default=utcnow)
 
 
+class OpenCount(Base):
+    """How many browsers opened a song: a bare number, with no cookie, address or identity behind
+    it. The friend's page reports each day once per browser."""
+
+    __tablename__ = "open_counts"
+
+    track_id: Mapped[int] = mapped_column(
+        ForeignKey("tracks.id", ondelete="CASCADE"), primary_key=True
+    )
+    opens: Mapped[int] = mapped_column(default=0)
+
+
 class ResolveCache(Base):
     __tablename__ = "resolve_cache"
 

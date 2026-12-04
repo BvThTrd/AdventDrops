@@ -19,6 +19,7 @@ import { ReportDialog } from './ReportDialog'
 import { RevealOverlay } from './RevealOverlay'
 import { loadIntroSeen, loadOpened, loadPlatform, saveIntroSeen, saveOpened, savePlatform } from './storage'
 import { nextUnlock, tileOrder } from './tiles'
+import { useOpenCounter } from './useOpenCounter'
 import { useRatings } from './useRatings'
 
 type Props = { slug?: string; preview?: { calendarId: number; asOf: string } }
@@ -82,6 +83,7 @@ export function FriendView({ slug, preview }: Props) {
   const previewId = preview?.calendarId
   const previewDate = preview?.asOf
   const { ratings, ratingFor } = useRatings(isPreview ? undefined : slug)
+  useOpenCounter(isPreview ? undefined : slug, opened)
 
   useEffect(() => {
     let cancelled = false

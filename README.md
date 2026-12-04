@@ -20,9 +20,10 @@ will see. Drafts save as you go: a calendar can be published with empty days (fr
 TBD) and finished later. An invite belongs to one person, so every device signed in with the same
 code (the QR code in My calendars moves it to a phone) sees the same calendars, drafts included.
 Publishing gives a share link (with a QR code) for friends and a private edit link that also
-works without the invite. Once friends start rating, the studio shows the overall
-score, how the votes split, an average per day and a song-by-song table (running order or top
-rated): averages and counts only, never who gave which score.
+works without the invite. Once a calendar is published, a Stats button (in the studio and in My
+calendars) opens its stats page: how many times each day was opened, the overall score, how the
+votes split, an average per day and a song-by-song table (by day, most opened or top rated):
+counts and averages only, never who opened or rated what.
 
 **Friends** open the share link, choose where they listen (Spotify, Apple Music, YouTube Music,
 YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
@@ -113,6 +114,9 @@ links until `relink` looks them up again (see the everyday commands).
 - Rating a song sets one random cookie so the friend can change the score later. The database keeps
   the score with a keyed hash of that cookie, different for every calendar, and no IP address. New
   raters per IP address and rating writes per minute are capped.
+- Opening a day for the first time in a browser adds one to that day's open count. The friend's
+  page sends only day numbers: no cookie is set, no IP address or anything else about the friend
+  is stored, the creator's own visits are left out, and reports per IP address are capped.
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
@@ -391,7 +395,7 @@ frontend/   React pages (public bundle and a separate admin bundle), Playwright 
 
 - Done: invite codes and brute-force protection, creator sessions and edit links, song links
   without API keys, the creator studio, the friends' calendar with its reveal animation, My Drops,
-  song ratings with the creator's ratings view, reminders and reports, Docker install with a setup
+  song ratings, the creator's stats page (opens and ratings), reminders and reports, Docker install with a setup
   wizard and daily backups
 - Next: admin panel, prebuilt images published on each release
 - Later: "Big Drop" finale for the last tile, sound effects, installable app, optional YouTube

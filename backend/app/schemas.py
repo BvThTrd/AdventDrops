@@ -177,6 +177,12 @@ class RatingIn(RequestModel):
     score: int = Field(ge=1, le=5, strict=True)
 
 
+class OpensIn(RequestModel):
+    """Days this browser opened that were not counted yet."""
+
+    days: list[Annotated[int, Field(ge=1, le=31, strict=True)]] = Field(min_length=1, max_length=31)
+
+
 class OrderItem(RequestModel):
     track_id: int
     day: int | None = Field(default=None, ge=1, le=31)
@@ -300,13 +306,15 @@ class ScoreStats(BaseModel):
     distribution: list[int]
 
 
-class TrackRatingsOut(ScoreStats):
+class TrackStatsOut(ScoreStats):
     track_id: int
+    opens: int
 
 
-class CalendarRatingsOut(BaseModel):
-    """What the creator sees: counts and averages, never who gave which score."""
+class CalendarStatsOut(BaseModel):
+    """What the creator sees: how often each song was opened, counts and averages, never who."""
 
+    opens: int
     listeners: int
     overall: ScoreStats
-    tracks: list[TrackRatingsOut]
+    tracks: list[TrackStatsOut]

@@ -37,6 +37,11 @@ export const LockIcon = (props: IconProps) => (
     <path d="M8 11V8a4 4 0 0 1 8 0v3" />
   </Icon>
 )
+export const ChartIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M6 20v-7M12 20V5M18 20v-10" />
+  </Icon>
+)
 export const ShuffleIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />

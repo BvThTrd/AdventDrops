@@ -32,7 +32,7 @@ from app.schemas import (
     CalendarIn,
     CalendarOut,
     CalendarPatch,
-    CalendarRatingsOut,
+    CalendarStatsOut,
     EditLinkOut,
     FriendCalendarOut,
     InviteCodeOut,
@@ -394,8 +394,8 @@ async def preview(
     return friend_view(calendar, await tracks_of(db, calendar.id), zone, now)
 
 
-@router.get("/calendars/{calendar_id}/ratings")
-async def calendar_ratings(calendar_id: int, db: Db, session: Creator) -> CalendarRatingsOut:
+@router.get("/calendars/{calendar_id}/stats")
+async def calendar_stats(calendar_id: int, db: Db, session: Creator) -> CalendarStatsOut:
     calendar = await owned_calendar(db, session, calendar_id)
     return await ratings.summary(db, calendar.id)
 

@@ -3,14 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { CalendarDetail, Track } from '../../shared/types'
 import { useDocumentTitle } from '../../shared/useDocumentTitle'
-import { ShuffleIcon, TrashIcon } from '../../shared/ui/icons'
+import { ChartIcon, ShuffleIcon, TrashIcon } from '../../shared/ui/icons'
 import { Layout } from '../Layout'
 import { CalendarForm } from './CalendarForm'
 import { DayBoard } from './DayBoard'
 import { PasteBox } from './PasteBox'
 import { PreviewPanel } from './PreviewPanel'
 import { PublishDialog } from './PublishDialog'
-import { RatingsPanel } from './RatingsPanel'
 import { StatusMark } from './StatusMark'
 import { TrackEditor } from './TrackEditor'
 import { addDays, creatorApi, formatRange } from './api'
@@ -87,6 +86,12 @@ export function Studio() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            {calendar.published_at !== null && (
+              <Link to={`/studio/${calendar.id}/stats`} className="btn-ghost">
+                <ChartIcon size={16} />
+                {t('stats.button')}
+              </Link>
+            )}
             {calendar.status === 'published' ? (
               <>
                 <button type="button" className="btn-ghost" onClick={() => void unpublish()}>
@@ -116,7 +121,6 @@ export function Studio() {
           </p>
         )}
       </header>
-      <RatingsPanel calendar={calendar} />
       <div className="mt-10 grid grid-cols-1 gap-14 border-t border-rule pt-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-0">
         <div className="space-y-14 lg:pr-10">
           <PasteBox calendarId={calendar.id} onAdded={studio.trackAdded} />

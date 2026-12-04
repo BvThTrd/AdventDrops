@@ -84,5 +84,5 @@ export type FriendCalendar = {
 }
 
 export type ScoreStats = { count: number; average: number | null; distribution: number[] }
-export type TrackRatings = ScoreStats & { track_id: number }
-export type CalendarRatings = { listeners: number; overall: ScoreStats; tracks: TrackRatings[] }
+export type TrackStats = ScoreStats & { track_id: number; opens: number }
+export type CalendarStats = { opens: number; listeners: number; overall: ScoreStats; tracks: TrackStats[] }

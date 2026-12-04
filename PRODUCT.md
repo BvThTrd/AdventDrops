@@ -86,7 +86,8 @@ to a shareable link in minutes.
 - Logo, decided by the user (2026-12-02): "The Wave Bow", one holly line that beats like a pulse and
   ties a gift bow in the middle, redrawn as vector from the user's own generated reference. It
   replaced the gold star, then the Drop note, everywhere (favicon, header, Apple icon, link
-  preview). The browser tab names the current view (Calendar, My Drops, the open day, Studio).
+  preview). The browser tab names the current view (Calendar, My Drops, the open day, Studio,
+  Stats).
 - An invite belongs to one person (user, 2026-12-02): every device signed in with the same code sees
   and edits the calendars made with it, drafts included, so a calendar can be started anywhere and
   finished later anywhere. The code is kept in the browser to sign its owner back in, a QR in My
@@ -97,6 +98,10 @@ to a shareable link in minutes.
 - Song ratings, asked for by the user (2026-12-02): friends rate each song from 1 to 5 with animated
   SVG faces (never yellow emoji faces), 5 being a moving flame. Ratings are saved, anonymous, and
   only the creator sees them, as averages and counts per song and for the whole calendar.
+- Stats page and open counts, asked for by the user (2026-12-04): a Stats button in the studio and
+  in My calendars opens a page with opens and ratings, per day and per song. An open is a bare
+  number per song: each browser reports a day once, with no cookie and no identity, and the
+  creator's own visits are left out. "No tracking" still holds: nothing follows a person.
 
 ## Evidence on Hand
 
