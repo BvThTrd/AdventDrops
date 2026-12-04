@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { CalendarDetail, Track } from '../../shared/types'
+import type { CalendarDetail, CalendarSummary, Track } from '../../shared/types'
 import { errorText } from '../errorText'
 import { creatorApi } from './api'
 import { applyAssignment, moveTrack, TRAY } from './board'
@@ -14,6 +14,16 @@ function withTracks(calendar: CalendarDetail, tracks: Track[]): CalendarDetail {
   }
 }
 
+/** A reply about the calendar alone lands on the songs as they are now, not as they were when it left. */
+function withSummary(calendar: CalendarDetail, summary: CalendarSummary): CalendarDetail {
+  return withTracks({ ...calendar, ...summary }, calendar.tracks)
+}
+
+/**
+ * Replies can land in any order while songs are still being added, so every change applies to the
+ * list as it is now: a song a newer reply already brought in is not listed twice, and no song is lost
+ * to an older copy of the list.
+ */
 export function useStudio(calendarId: number) {
   const { t } = useTranslation()
   const [calendar, setCalendar] = useState<CalendarDetail | null>(null)
@@ -47,8 +57,13 @@ export function useStudio(calendarId: number) {
     [t],
   )
 
+  /** A shuffle or a move can bring the song in before its own reply does: that copy is the newer one. */
   const trackAdded = useCallback((track: Track) => {
-    setCalendar((current) => current && withTracks(current, [...current.tracks, track]))
+    setCalendar((current) =>
+      current && !current.tracks.some((item) => item.id === track.id)
+        ? withTracks(current, [...current.tracks, track])
+        : current,
+    )
   }, [])
 
   const trackSaved = useCallback((track: Track) => {
@@ -70,12 +85,14 @@ export function useStudio(calendarId: number) {
     (trackId: number, target: number | typeof TRAY) =>
       run(async () => {
         if (!calendar) return
+        const before = calendar.tracks.map((track) => ({ track_id: track.id, day: track.day }))
         const assignment = moveTrack(calendar.tracks, trackId, target)
-        setCalendar(withTracks(calendar, applyAssignment(calendar.tracks, assignment)))
+        setCalendar((current) => current && withTracks(current, applyAssignment(current.tracks, assignment)))
         try {
           setCalendar(await creatorApi.order(calendarId, assignment))
         } catch (caught) {
-          setCalendar(calendar)
+          // The songs go back to their days; a song added in the meantime stays.
+          setCalendar((current) => current && withTracks(current, applyAssignment(current.tracks, before)))
           throw caught
         }
       }),
@@ -87,5 +104,37 @@ export function useStudio(calendarId: number) {
     [calendarId, run],
   )
 
-  return { calendar, setCalendar, error, setError, run, trackAdded, trackSaved, trackRemoved, move, shuffle }
+  const publish = useCallback(
+    (onPublished: (editUrl: string | null) => void) =>
+      run(async () => {
+        const result = await creatorApi.publish(calendarId)
+        setCalendar((current) => current && withSummary(current, result.calendar))
+        onPublished(result.edit_url)
+      }),
+    [calendarId, run],
+  )
+
+  const unpublish = useCallback(
+    () =>
+      run(async () => {
+        const summary = await creatorApi.unpublish(calendarId)
+        setCalendar((current) => current && withSummary(current, summary))
+      }),
+    [calendarId, run],
+  )
+
+  return {
+    calendar,
+    setCalendar,
+    error,
+    setError,
+    run,
+    trackAdded,
+    trackSaved,
+    trackRemoved,
+    move,
+    shuffle,
+    publish,
+    unpublish,
+  }
 }

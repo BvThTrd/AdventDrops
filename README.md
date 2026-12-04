@@ -14,7 +14,8 @@ friends open one tile a day, at midnight where they live, and listen on the plat
 
 **Creators** open an invite link (or type the code on the home page) and create a calendar. They
 paste song links, one per line, and every link becomes a card with its cover, title, artist and
-the song on every platform. They order the days by drag and drop, shuffle (pinned songs keep their
+the song on every platform. A song already in the calendar is never added twice: pasting it again,
+even from another platform, says it is already in. They order the days by drag and drop, shuffle (pinned songs keep their
 day), add a personal note per song, and preview any date with a slider to see exactly what friends
 will see. Drafts save as you go: a calendar can be published with empty days (friends see them as
 TBD) and finished later. An invite belongs to one person, so every device signed in with the same

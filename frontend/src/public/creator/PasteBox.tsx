@@ -6,13 +6,14 @@ import { errorText } from '../errorText'
 import { creatorApi } from './api'
 import { splitLinks } from './board'
 
-type Item = { url: string; status: 'waiting' | 'working' | 'done' | 'failed'; detail?: string }
+type Item = { url: string; status: 'waiting' | 'working' | 'done' | 'already' | 'failed'; detail?: string }
 const PARALLEL_LOOKUPS = 2
 
 const STATUS_COLOR: Record<Item['status'], string> = {
   waiting: 'text-faint',
   working: 'text-mute',
   done: 'text-ink',
+  already: 'text-mute',
   failed: 'text-alert',
 }
 
@@ -38,9 +39,10 @@ export function PasteBox({ calendarId, onAdded }: { calendarId: number; onAdded:
         const url = urls[index] ?? ''
         update(index, { status: 'working' })
         try {
-          const track = await creatorApi.addTrack(calendarId, url)
+          // A song already in the calendar comes back as it is, so a list that lost it shows it again.
+          const { track, already } = await creatorApi.addTrack(calendarId, url)
           onAdded(track)
-          update(index, { status: 'done', detail: `${track.artist} - ${track.title}` })
+          update(index, { status: already ? 'already' : 'done', detail: `${track.artist} - ${track.title}` })
         } catch (caught) {
           update(index, { status: 'failed', detail: errorText(caught, t) })
         }

@@ -51,16 +51,6 @@ export function Studio() {
     )
   }
 
-  const publish = () =>
-    run(async () => {
-      const result = await creatorApi.publish(calendar.id)
-      setCalendar({ ...calendar, ...result.calendar })
-      setPublishedEditUrl(result.edit_url)
-    })
-
-  const unpublish = () =>
-    run(async () => setCalendar({ ...calendar, ...(await creatorApi.unpublish(calendar.id)) }))
-
   const remove = () =>
     run(async () => {
       await creatorApi.remove(calendar.id)
@@ -94,7 +84,7 @@ export function Studio() {
             )}
             {calendar.status === 'published' ? (
               <>
-                <button type="button" className="btn-ghost" onClick={() => void unpublish()}>
+                <button type="button" className="btn-ghost" onClick={() => void studio.unpublish()}>
                   {t('studio.unpublish')}
                 </button>
                 <button type="button" className="btn-primary min-w-28" onClick={() => setPublishedEditUrl(null)}>
@@ -102,7 +92,7 @@ export function Studio() {
                 </button>
               </>
             ) : (
-              <button type="button" className="btn-gold min-w-32" onClick={() => void publish()}>
+              <button type="button" className="btn-gold min-w-32" onClick={() => void studio.publish(setPublishedEditUrl)}>
                 {t('studio.publish')}
               </button>
             )}

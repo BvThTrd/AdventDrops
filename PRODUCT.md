@@ -102,6 +102,10 @@ to a shareable link in minutes.
   in My calendars opens a page with opens and ratings, per day and per song. An open is a bare
   number per song: each browser reports a day once, with no cookie and no identity, and the
   creator's own visits are left out. "No tracking" still holds: nothing follows a person.
+- A song goes into a calendar once (user report of duplicates, 2026-12-04): pasting it again, from
+  the same link written another way or from a platform where the lookup is sure it is the same
+  song, says "already in" and adds nothing. A slow lookup pasted a second time no longer doubles a
+  song, and the studio list stays right whatever order the server's replies come back in.
 
 ## Evidence on Hand
 

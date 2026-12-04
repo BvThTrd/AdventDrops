@@ -46,6 +46,7 @@
       "resolve_not_found": "This song could not be found. Check the link.",
       "resolve_quota": "You reached today's limit of new songs. Try again tomorrow.",
       "too_many_tracks": "This calendar is full.",
+      "already_added": "This song is already in the calendar.",
       "invite_used_up": "This invite has no calendars left.",
       "no_invite": "Open your invite link to create a calendar.",
       "no_session": "Your session ended. Open your invite or edit link again.",
@@ -160,6 +161,7 @@
         "waiting": "waiting",
         "working": "searching",
         "done": "added",
+        "already": "already in",
         "failed": "failed"
       }
     },

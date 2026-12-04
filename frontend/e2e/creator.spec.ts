@@ -80,3 +80,52 @@ test('a long pasted link never widens the page while it is looked up', async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   await expect(page.getByText('1/24 songs')).toBeVisible()
 })
+
+test('a song shows once, however late its reply comes and however often it is pasted', async ({ page, baseURL }) => {
+  await page.goto(`/join#${state().inviteCode}`)
+  await page.getByRole('link', { name: 'Create a calendar' }).click()
+  await page.getByLabel('Title').fill('Slow replies')
+  await page.getByLabel('From').fill('Kiki')
+  await page.getByLabel('Number of days').fill('5')
+  await page.getByRole('button', { name: 'Create the calendar' }).click()
+  await expect(page.getByText('0/5 songs')).toBeVisible()
+  const id = page.url().split('/studio/')[1]
+  await page.getByLabel('Add songs').fill(['https://www.deezer.com/track/201', 'https://www.deezer.com/track/202'].join('\n'))
+  await page.getByRole('button', { name: 'Add songs' }).click()
+  await expect(page.getByText('2/5 songs')).toBeVisible()
+
+  // The server stores the song at once; its reply to the studio comes late.
+  let release = () => {}
+  const released = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/api/calendars/*/tracks', async (route) => {
+    const response = await route.fetch()
+    await released
+    await route.fulfill({ response })
+  })
+  await page.getByLabel('Add songs').fill('https://www.deezer.com/track/203')
+  await page.getByRole('button', { name: 'Add songs' }).click()
+  await expect
+    .poll(async () => (await (await page.request.get(`/api/calendars/${id}`, { headers: { origin: baseURL ?? '' } })).json()).track_count)
+    .toBe(3)
+  // The shuffle's reply already holds the song when its own reply lands.
+  await page.getByRole('button', { name: 'Shuffle' }).click()
+  const song = page.getByRole('button', { name: /^E2E Song 203 Test Artist/ })
+  await expect(song).toHaveCount(1)
+  release()
+  await expect(page.getByText('added')).toHaveCount(1)
+  await expect(song).toHaveCount(1)
+  await expect(page.getByText('3/5 songs')).toBeVisible()
+  await page.unroute('**/api/calendars/*/tracks')
+
+  // Pasted again, any way the link is written: the song is already there.
+  await page.getByLabel('Add songs').fill('https://www.deezer.com/en/track/203?utm_source=share')
+  await page.getByRole('button', { name: 'Add songs' }).click()
+  await expect(page.getByText('already in')).toBeVisible()
+  await expect(song).toHaveCount(1)
+  await expect(page.getByText('3/5 songs')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('3/5 songs')).toBeVisible()
+  await expect(song).toHaveCount(1)
+})
