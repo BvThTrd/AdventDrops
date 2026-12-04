@@ -193,8 +193,9 @@ async def test_creators_see_counts_and_averages_that_follow_the_song(
     calendar = await seed(db)
     creator = await creator_of(app, db, calendar, "198.51.100.20")
     stranger = await creator_of(app, db, await seed(db, "Rated0000003"), "198.51.100.21")
-    empty = await creator.get(f"/api/calendars/{calendar.id}/ratings")
+    empty = await creator.get(f"/api/calendars/{calendar.id}/stats")
     assert empty.json() == {
+        "opens": 0,
         "listeners": 0,
         "overall": {"count": 0, "average": None, "distribution": [0, 0, 0, 0, 0]},
         "tracks": [],
@@ -206,15 +207,27 @@ async def test_creators_see_counts_and_averages_that_follow_the_song(
             if score is not None:
                 assert (await rate(friend, day, score)).status_code == 204
 
-    body = (await creator.get(f"/api/calendars/{calendar.id}/ratings")).json()
+    body = (await creator.get(f"/api/calendars/{calendar.id}/stats")).json()
     first, second = await track_on(db, calendar, 1), await track_on(db, calendar, 2)
     assert body["listeners"] == 3
     assert body["overall"] == {"count": 5, "average": 4.0, "distribution": [0, 1, 0, 2, 2]}
     assert body["tracks"] == [
-        {"track_id": first.id, "count": 3, "average": 4.67, "distribution": [0, 0, 0, 1, 2]},
-        {"track_id": second.id, "count": 2, "average": 3.0, "distribution": [0, 1, 0, 1, 0]},
+        {
+            "track_id": first.id,
+            "opens": 0,
+            "count": 3,
+            "average": 4.67,
+            "distribution": [0, 0, 0, 1, 2],
+        },
+        {
+            "track_id": second.id,
+            "opens": 0,
+            "count": 2,
+            "average": 3.0,
+            "distribution": [0, 1, 0, 1, 0],
+        },
     ]
-    assert (await stranger.get(f"/api/calendars/{calendar.id}/ratings")).status_code == 404
+    assert (await stranger.get(f"/api/calendars/{calendar.id}/stats")).status_code == 404
 
     await db.execute(update(Track).where(Track.id == first.id).values(day=5))
     await db.commit()
@@ -223,6 +236,6 @@ async def test_creators_see_counts_and_averages_that_follow_the_song(
 
     await db.execute(delete(Track).where(Track.id == first.id))
     await db.commit()
-    after = (await creator.get(f"/api/calendars/{calendar.id}/ratings")).json()
+    after = (await creator.get(f"/api/calendars/{calendar.id}/stats")).json()
     assert after["overall"]["count"] == 2
     assert [row["track_id"] for row in after["tracks"]] == [second.id]

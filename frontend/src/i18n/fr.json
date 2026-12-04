@@ -66,6 +66,7 @@
     "securityLogs": "Pour prot\u00e9ger les codes d'invitation et l'espace d'administration, le serveur enregistre l'adresse IP et le navigateur des tentatives de connexion. Ces journaux de s\u00e9curit\u00e9 sont effac\u00e9s apr\u00e8s 30 jours.",
     "cookies": "Les personnes qui cr\u00e9ent un calendrier re\u00e7oivent un cookie de session qui les garde connect\u00e9es tant qu'elles utilisent le site. Leur code d'invitation est aussi gard\u00e9 dans ce navigateur (stockage local) pour les reconnecter ; \u00ab Oublier ce navigateur \u00bb efface les deux. Les amis ne re\u00e7oivent aucun cookie, sauf s'ils notent un son (voir plus bas). Les cases ouvertes et la plateforme pr\u00e9f\u00e9r\u00e9e restent dans ce navigateur (stockage local).",
     "ratings": "Quand tu notes un son, ton navigateur garde un jeton al\u00e9atoire dans un cookie (jusqu'\u00e0 400 jours) pour que tu puisses changer ta note plus tard. Le serveur enregistre ta note avec une empreinte de ce jeton, diff\u00e9rente pour chaque calendrier, et jamais ton adresse IP. La personne qui a cr\u00e9\u00e9 le calendrier voit des moyennes et des totaux, jamais qui a donn\u00e9 quelle note.",
+    "opens": "Quand tu ouvres un jour pour la premi\u00e8re fois dans un navigateur, la page le signale au serveur, qui ajoute un \u00e0 son compteur. Aucun cookie n'est pos\u00e9 et rien sur toi n'est gard\u00e9 : la personne qui a cr\u00e9\u00e9 le calendrier voit seulement combien de fois chaque jour a \u00e9t\u00e9 ouvert.",
     "players": "Les chansons s'ouvrent sur les plateformes de musique de ton choix. Leurs lecteurs ne se chargent que quand tu appuies sur lecture, et ces plateformes appliquent alors leurs propres r\u00e8gles de confidentialit\u00e9.",
     "report": "Pour signaler un calendrier, utilise le lien en bas de sa page."
   },
@@ -197,36 +198,6 @@
       "hint": "Voici ce que tes amis voient ce jour-l\u00e0. Les cases ferm\u00e9es ne r\u00e9v\u00e8lent rien.",
       "full": "Ouvrir l'aper\u00e7u complet"
     },
-    "ratings": {
-      "title": "Notes des amis",
-      "summary_one": "{{average}} sur 5, {{count}} note",
-      "summary_other": "{{average}} sur 5, {{count}} notes",
-      "empty": "Pas encore de notes. Tes amis notent chaque son depuis sa carte, du visage qui grelotte \u00e0 la flamme. Tu verras les notes ici, jamais qui les a donn\u00e9es.",
-      "votes_one": "{{count}} note",
-      "votes_other": "{{count}} notes",
-      "friends_one": "{{count}} ami",
-      "friends_other": "{{count}} amis",
-      "byFriends": "{{ratings}} de {{friends}}",
-      "distribution": "R\u00e9partition",
-      "share": "{{label}} : {{count}} ({{percent}} %)",
-      "perDay": "Moyenne par jour",
-      "chartLabel": "Note moyenne de chaque jour, de 1 \u00e0 5. Les fl\u00e8ches du clavier passent d'un jour \u00e0 l'autre. Le tableau dessous donne toutes les valeurs.",
-      "chartHint": "Survole ou touche un jour",
-      "dayDetail": "Jour {{day}}, {{artist}} : {{average}} sur 5, {{votes}}",
-      "songs": "Son par son",
-      "songsCaption": "Note moyenne et nombre de notes de chaque son",
-      "sort": {
-        "order": "Ordre des jours",
-        "best": "Mieux not\u00e9s"
-      },
-      "columns": {
-        "day": "Jour",
-        "song": "Son",
-        "average": "Moyenne",
-        "count": "Notes"
-      },
-      "notRated": "Pas encore not\u00e9"
-    },
     "draftHint": "Tout est enregistr\u00e9 au fil de l'eau. Reviens quand tu veux pour le terminer, ici ou sur n'importe quel appareil connect\u00e9 avec ton invitation.",
     "missingHint_one": "{{count}} jour n'a pas encore de son : tes amis y voient \u00ab \u00c0 d\u00e9finir \u00bb jusqu'\u00e0 ce que tu en ajoutes un.",
     "missingHint_other": "{{count}} jours n'ont pas encore de son : tes amis y voient \u00ab \u00c0 d\u00e9finir \u00bb jusqu'\u00e0 ce que tu en ajoutes."
@@ -345,6 +316,58 @@
   "titles": {
     "studio": "Studio",
     "preview": "Aper\u00e7u",
-    "unavailable": "Indisponible"
+    "unavailable": "Indisponible",
+    "stats": "Stats"
+  },
+  "stats": {
+    "button": "Stats",
+    "notPublished": "Les stats commencent quand le calendrier est publi\u00e9 : combien de fois chaque jour est ouvert et comment tes amis notent les sons.",
+    "chartHint": "Survole ou touche un jour",
+    "opens": {
+      "title": "Ouvertures",
+      "unit_one": "ouverture",
+      "unit_other": "ouvertures",
+      "days_one": "Sur {{count}} jour.",
+      "days_other": "Sur {{count}} jours.",
+      "how": "Chaque navigateur compte une fois par jour et tes propres visites ne comptent pas. Rien ne dit qui a ouvert quoi.",
+      "empty": "Pas encore d'ouvertures. Chaque fois qu'un ami ouvre un jour pour la premi\u00e8re fois, \u00e7a compte ici.",
+      "perDay": "Ouvertures par jour",
+      "chartLabel": "Ouvertures de chaque jour. Les fl\u00e8ches du clavier passent d'un jour \u00e0 l'autre. Le tableau dessous donne toutes les valeurs.",
+      "count_one": "{{count}} ouverture",
+      "count_other": "{{count}} ouvertures",
+      "dayDetail": "Jour {{day}}, {{artist}} : {{opens}}"
+    },
+    "ratings": {
+      "title": "Notes des amis",
+      "empty": "Pas encore de notes. Tes amis notent chaque son depuis sa carte, du visage qui grelotte \u00e0 la flamme. Tu verras les notes ici, jamais qui les a donn\u00e9es.",
+      "votes_one": "{{count}} note",
+      "votes_other": "{{count}} notes",
+      "friends_one": "{{count}} ami",
+      "friends_other": "{{count}} amis",
+      "byFriends": "{{ratings}} de {{friends}}",
+      "distribution": "R\u00e9partition",
+      "share": "{{label}} : {{count}} ({{percent}} %)",
+      "perDay": "Moyenne par jour",
+      "chartLabel": "Note moyenne de chaque jour, de 1 \u00e0 5. Les fl\u00e8ches du clavier passent d'un jour \u00e0 l'autre. Le tableau dessous donne toutes les valeurs.",
+      "dayDetail": "Jour {{day}}, {{artist}} : {{average}} sur 5, {{votes}}"
+    },
+    "songs": {
+      "title": "Son par son",
+      "caption": "Ouvertures, note moyenne et nombre de notes de chaque son",
+      "sort": {
+        "order": "Par jour",
+        "opened": "Plus ouverts",
+        "best": "Mieux not\u00e9s"
+      },
+      "columns": {
+        "day": "Jour",
+        "song": "Son",
+        "opens": "Ouvertures",
+        "average": "Moyenne",
+        "count": "Notes"
+      },
+      "notRated": "Pas encore not\u00e9",
+      "notOpen": "Pas encore ouvert"
+    }
   }
 }

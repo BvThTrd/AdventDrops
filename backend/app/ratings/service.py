@@ -6,7 +6,8 @@ from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Rating, Track
-from app.schemas import CalendarRatingsOut, ScoreStats, TrackRatingsOut
+from app.ratings import opens
+from app.schemas import CalendarStatsOut, ScoreStats, TrackStatsOut
 
 SCORES = 5
 
@@ -43,7 +44,8 @@ def stats(distribution: list[int]) -> ScoreStats:
     return ScoreStats(count=count, average=average, distribution=distribution)
 
 
-async def summary(db: AsyncSession, calendar_id: int) -> CalendarRatingsOut:
+async def summary(db: AsyncSession, calendar_id: int) -> CalendarStatsOut:
+    """Every song that was opened or rated, with its opens and its scores."""
     rows = await db.execute(
         select(Rating.track_id, Rating.score, func.count())
         .join(Track, Track.id == Rating.track_id)
@@ -58,12 +60,18 @@ async def summary(db: AsyncSession, calendar_id: int) -> CalendarRatingsOut:
         .join(Track, Track.id == Rating.track_id)
         .where(Track.calendar_id == calendar_id)
     )
+    opened = await opens.per_track(db, calendar_id)
     overall = [sum(scores[index] for scores in per_track.values()) for index in range(SCORES)]
-    return CalendarRatingsOut(
+    return CalendarStatsOut(
+        opens=sum(opened.values()),
         listeners=listeners or 0,
         overall=stats(overall),
         tracks=[
-            TrackRatingsOut(track_id=track_id, **stats(scores).model_dump())
-            for track_id, scores in sorted(per_track.items())
+            TrackStatsOut(
+                track_id=track_id,
+                opens=opened.get(track_id, 0),
+                **stats(per_track.get(track_id, [0] * SCORES)).model_dump(),
+            )
+            for track_id in sorted(per_track.keys() | opened.keys())
         ],
     )

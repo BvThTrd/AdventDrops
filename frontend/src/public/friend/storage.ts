@@ -20,13 +20,26 @@ function write(key: string, value: unknown): void {
   }
 }
 
-export function loadOpened(slug: string): Set<number> {
-  const days = read<unknown>(`ad:opened:${slug}`, [])
+function readDays(key: string): Set<number> {
+  const days = read<unknown>(key, [])
   return new Set(Array.isArray(days) ? days.filter((day): day is number => Number.isInteger(day)) : [])
+}
+
+export function loadOpened(slug: string): Set<number> {
+  return readDays(`ad:opened:${slug}`)
 }
 
 export function saveOpened(slug: string, opened: Set<number>): void {
   write(`ad:opened:${slug}`, [...opened])
+}
+
+/** Opened days the server already counted, so each browser counts once per day. */
+export function loadCounted(slug: string): Set<number> {
+  return readDays(`ad:counted:${slug}`)
+}
+
+export function saveCounted(slug: string, counted: Set<number>): void {
+  write(`ad:counted:${slug}`, [...counted])
 }
 
 export function loadIntroSeen(slug: string): boolean {

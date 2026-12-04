@@ -66,6 +66,7 @@
     "securityLogs": "To protect invite codes and the admin area, the server records the IP address and browser name of sign-in attempts. These security logs are deleted after 30 days.",
     "cookies": "People who create a calendar get a session cookie that keeps them signed in while they use the site. Their invite code is also kept in this browser (local storage) so it can sign them back in; \"Forget this browser\" removes both. Friends get no cookie unless they rate a song (see below). The tiles you opened and your favorite platform stay in this browser (local storage).",
     "ratings": "When you rate a song, your browser keeps a random token in a cookie (up to 400 days) so you can change your rating later. The server stores your score with a fingerprint of that token, a different one for each calendar, and never your IP address. The person who made the calendar sees averages and counts, never who gave which score.",
+    "opens": "When you open a day for the first time in a browser, the page tells the server, which adds one to that day's count. No cookie is set and nothing about you is kept: the person who made the calendar only sees how many times each day was opened.",
     "players": "Songs open on the music platforms you choose. Their players load only when you press play, and those platforms then apply their own privacy rules.",
     "report": "To report a calendar, use the link at the bottom of its page."
   },
@@ -197,36 +198,6 @@
       "hint": "This is what your friends see that day. Locked tiles reveal nothing.",
       "full": "Open the full preview"
     },
-    "ratings": {
-      "title": "Friends' ratings",
-      "summary_one": "{{average}} out of 5, {{count}} rating",
-      "summary_other": "{{average}} out of 5, {{count}} ratings",
-      "empty": "No ratings yet. Friends rate each song from its card, from a shivering face to a flame. You will see the scores here, never who gave them.",
-      "votes_one": "{{count}} rating",
-      "votes_other": "{{count}} ratings",
-      "friends_one": "{{count}} friend",
-      "friends_other": "{{count}} friends",
-      "byFriends": "{{ratings}} from {{friends}}",
-      "distribution": "How they rated",
-      "share": "{{label}}: {{count}} ({{percent}}%)",
-      "perDay": "Average by day",
-      "chartLabel": "Average rating of each day, from 1 to 5. Use the arrow keys to move between days. The table below lists every value.",
-      "chartHint": "Hover or tap a day",
-      "dayDetail": "Day {{day}}, {{artist}}: {{average}} out of 5, {{votes}}",
-      "songs": "Song by song",
-      "songsCaption": "Average rating and number of ratings for each song",
-      "sort": {
-        "order": "Running order",
-        "best": "Top rated"
-      },
-      "columns": {
-        "day": "Day",
-        "song": "Song",
-        "average": "Average",
-        "count": "Ratings"
-      },
-      "notRated": "Not rated yet"
-    },
     "draftHint": "Saved as you go. Come back anytime to finish it, here or on any device signed in with your invite.",
     "missingHint_one": "{{count}} day has no song yet: friends see TBD there until you add one.",
     "missingHint_other": "{{count}} days have no song yet: friends see TBD there until you add them."
@@ -345,6 +316,58 @@
   "titles": {
     "studio": "Studio",
     "preview": "Preview",
-    "unavailable": "Unavailable"
+    "unavailable": "Unavailable",
+    "stats": "Stats"
+  },
+  "stats": {
+    "button": "Stats",
+    "notPublished": "Stats start once the calendar is published: how often each day is opened and how friends rate the songs.",
+    "chartHint": "Hover or tap a day",
+    "opens": {
+      "title": "Opens",
+      "unit_one": "open",
+      "unit_other": "opens",
+      "days_one": "Across {{count}} day.",
+      "days_other": "Across {{count}} days.",
+      "how": "Each browser counts once per day and your own visits are left out. Nothing says who opened what.",
+      "empty": "No opens yet. Each time a friend opens a day for the first time, it counts here.",
+      "perDay": "Opens by day",
+      "chartLabel": "Opens of each day. Use the arrow keys to move between days. The table below lists every value.",
+      "count_one": "{{count}} open",
+      "count_other": "{{count}} opens",
+      "dayDetail": "Day {{day}}, {{artist}}: {{opens}}"
+    },
+    "ratings": {
+      "title": "Friends' ratings",
+      "empty": "No ratings yet. Friends rate each song from its card, from a shivering face to a flame. You will see the scores here, never who gave them.",
+      "votes_one": "{{count}} rating",
+      "votes_other": "{{count}} ratings",
+      "friends_one": "{{count}} friend",
+      "friends_other": "{{count}} friends",
+      "byFriends": "{{ratings}} from {{friends}}",
+      "distribution": "How they rated",
+      "share": "{{label}}: {{count}} ({{percent}}%)",
+      "perDay": "Average by day",
+      "chartLabel": "Average rating of each day, from 1 to 5. Use the arrow keys to move between days. The table below lists every value.",
+      "dayDetail": "Day {{day}}, {{artist}}: {{average}} out of 5, {{votes}}"
+    },
+    "songs": {
+      "title": "Song by song",
+      "caption": "Opens, average rating and number of ratings for each song",
+      "sort": {
+        "order": "By day",
+        "opened": "Most opened",
+        "best": "Top rated"
+      },
+      "columns": {
+        "day": "Day",
+        "song": "Song",
+        "opens": "Opens",
+        "average": "Average",
+        "count": "Ratings"
+      },
+      "notRated": "Not rated yet",
+      "notOpen": "Not open yet"
+    }
   }
 }

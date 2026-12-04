@@ -1,6 +1,6 @@
 export function Segmented<T extends string>({ name, options, value, label, onChange }: { name: string; options: readonly T[]; value: T; label: (option: T) => string; onChange: (option: T) => void }) {
   return (
-    <div className="grid grid-cols-2 gap-1 rounded-full border border-rule-strong p-1">
+    <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-full border border-rule-strong p-1">
       {options.map((option) => (
         <label
           key={option}

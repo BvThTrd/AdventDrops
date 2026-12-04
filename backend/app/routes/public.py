@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.client_ip import client_ip
+from app.auth.creator_sessions import can_manage, load_session
 from app.auth.origin import require_same_origin
 from app.core import ics
 from app.core.rate_limit import SlidingWindowLimiter
@@ -17,6 +18,7 @@ from app.core.views import friend_view, share_url
 from app.deps import Db, KeysDep, SettingsDep
 from app.errors import AppError
 from app.models import Calendar, Report, Track, utcnow
+from app.ratings import opens
 from app.ratings import service as ratings
 from app.ratings.listeners import (
     listener_key,
@@ -24,7 +26,7 @@ from app.ratings.listeners import (
     new_listener_token,
     set_listener_cookie,
 )
-from app.schemas import FriendCalendarOut, MyRatingsOut, RatingIn, ReportIn
+from app.schemas import FriendCalendarOut, MyRatingsOut, OpensIn, RatingIn, ReportIn
 
 router = APIRouter(prefix="/api/c", dependencies=[Depends(require_same_origin)])
 TimezoneQuery = Annotated[str | None, Query(max_length=64)]
@@ -101,6 +103,22 @@ async def rate(
         token = new_listener_token()
         set_listener_cookie(response, token)
     await ratings.save(db, track.id, listener_key(keys, token, calendar.id), body.score, now)
+    await db.commit()
+
+
+@router.post("/{slug}/opens", status_code=204)
+async def opened(
+    slug: str, body: OpensIn, request: Request, db: Db, tz: TimezoneQuery = None
+) -> None:
+    """The friend's page reports each day once per browser. Nothing about the friend is kept:
+    no cookie is set, and the address only feeds the rate limiter, in memory."""
+    limit(request, "open_limiter")
+    calendar = await published(db, slug)
+    session = await load_session(db, request)
+    if session is not None and await can_manage(db, session, calendar):
+        # The creator checking their own calendar is not a friend opening it.
+        return
+    await opens.count(db, calendar, body.days, calendar_zone(calendar, tz), utcnow())
     await db.commit()
 
 

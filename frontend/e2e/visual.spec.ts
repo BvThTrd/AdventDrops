@@ -20,6 +20,15 @@ const CROWD: Record<number, number>[] = [
   { 1: 3, 2: 5, 4: 4, 5: 1, 6: 5, 7: 3 },
   { 2: 4, 3: 3, 5: 2, 7: 5, 8: 4 },
 ]
+// Days opened by friends who listened without rating, so opens outnumber ratings like in a real week.
+const LISTENERS: number[][] = [
+  [1, 2, 3, 4, 5, 6, 7, 8],
+  [1, 2, 3, 4, 6, 7, 8],
+  [1, 2, 4, 5, 8],
+  [1, 2, 3],
+  [1, 8],
+  [2, 3, 4, 5, 6, 7, 8],
+]
 
 function montrealDate(daysAgo: number): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montreal' }).format(new Date(Date.now() - daysAgo * 86_400_000))
@@ -84,6 +93,9 @@ test('creator screens', async ({ page }, testInfo) => {
   await page.goto('/my')
   await expect(page.getByText('Noel chez Kiki').first()).toBeVisible()
   await shot(page, '07-my-calendars', project)
+  await page.getByRole('listitem').filter({ hasText: 'Noel chez Kiki' }).first().getByRole('link', { name: 'Stats' }).click()
+  await expect(page.getByText('No opens yet.', { exact: false })).toBeVisible()
+  await shot(page, '07b-stats-empty', project)
 
   await page.goto('/privacy')
   await shot(page, '15-privacy', project)
@@ -176,12 +188,20 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
   await friend.getByText('Spotify', { exact: true }).click()
   await expect(friend.getByRole('dialog')).toHaveCount(0)
 
+  const opensUrl = `/api/c/${slug}/opens?tz=America/Montreal`
   for (const scores of CROWD) {
     const listener = await browser.newContext({ baseURL })
+    const opened = await listener.request.post(opensUrl, { headers, data: { days: Object.keys(scores).map(Number) } })
+    expect(opened.status()).toBe(204)
     for (const [day, score] of Object.entries(scores)) {
       const rated = await listener.request.put(`/api/c/${slug}/ratings/${day}?tz=America/Montreal`, { headers, data: { score } })
       expect(rated.status()).toBe(204)
     }
+    await listener.close()
+  }
+  for (const days of LISTENERS) {
+    const listener = await browser.newContext({ baseURL })
+    expect((await listener.request.post(opensUrl, { headers, data: { days } })).status()).toBe(204)
     await listener.close()
   }
   // A finale whose name is long: the headliner keeps its height and breaks onto two lines.
@@ -206,14 +226,25 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
   await shot(friend, '09d-headliner-long', project)
 
   await page.goto(`/studio/${id}`)
-  await expect(page.getByRole('heading', { name: /Friends' ratings/ })).toBeVisible()
-  await shot(page, '17-studio-ratings', project, true)
-  await page.locator('section').filter({ has: page.getByRole('heading', { name: /Friends' ratings/ }) }).screenshot({ path: `${directory}/17c-studio-panel-${project}.png` })
+  await page.getByRole('link', { name: 'Stats' }).click()
+  await expect(page.getByRole('region', { name: "Friends' ratings" })).toBeVisible()
+  await shot(page, '17-stats', project, true)
+  const opens = page.getByRole('region', { name: 'Opens' })
+  await opens.screenshot({ path: `${directory}/17a-stats-opens-${project}.png` })
+  await page.getByRole('region', { name: "Friends' ratings" }).screenshot({ path: `${directory}/17c-stats-ratings-${project}.png` })
   const chart = page.getByRole('group', { name: /Average rating of each day/ })
   const box = await chart.boundingBox()
   if (box) await page.mouse.move(box.x + (box.width * 5.5) / 24, box.y + box.height * 0.7)
   await page.waitForTimeout(200)
-  await page.locator('figure').filter({ hasText: 'Average by day' }).screenshot({ path: `${directory}/17b-studio-chart-hover-${project}.png` })
+  await page.locator('figure').filter({ hasText: 'Average by day' }).screenshot({ path: `${directory}/17b-stats-chart-hover-${project}.png` })
+  const opensChart = page.getByRole('group', { name: /Opens of each day/ })
+  const opensBox = await opensChart.boundingBox()
+  if (opensBox) await page.mouse.move(opensBox.x + (opensBox.width * 0.5) / 24, opensBox.y + opensBox.height * 0.8)
+  await page.waitForTimeout(200)
+  await page.locator('figure').filter({ hasText: 'Opens by day' }).screenshot({ path: `${directory}/17d-stats-opens-hover-${project}.png` })
+  await page.mouse.move(1, 1)
+  await page.getByRole('region', { name: 'Song by song' }).getByText('Most opened').click()
+  await page.getByRole('region', { name: 'Song by song' }).screenshot({ path: `${directory}/17e-stats-songs-${project}.png` })
 
   await page.goto(`/studio/${id}/preview?as_of=${montrealDate(3)}`)
   await expect(page.getByRole('heading', { name: 'Les 24 jours de Camille' })).toBeVisible()

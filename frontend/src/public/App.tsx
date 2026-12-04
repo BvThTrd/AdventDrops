@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { Backdrop } from '../shared/fx/Backdrop'
 import { MyCalendars } from './creator/MyCalendars'
 import { NewCalendar } from './creator/NewCalendar'
+import { StatsPage } from './creator/StatsPage'
 import { Studio } from './creator/Studio'
 import { FriendPage, PreviewPage } from './friend/pages'
 import { EditExchange } from './pages/EditExchange'
@@ -22,6 +23,7 @@ export function App() {
         <Route path="/new" element={<NewCalendar />} />
         <Route path="/studio/:id" element={<Studio />} />
         <Route path="/studio/:id/preview" element={<PreviewPage />} />
+        <Route path="/studio/:id/stats" element={<StatsPage />} />
         <Route path="/c/:slug" element={<FriendPage />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="*" element={<NotFound />} />

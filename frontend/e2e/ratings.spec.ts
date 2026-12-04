@@ -27,6 +27,10 @@ test('a friend rates a song, keeps the score, and the creator sees it', async ({
   const slug = (await published.json()).calendar.slug as string
 
   await page.goto(`/studio/${id}`)
+  await page.getByRole('link', { name: 'Stats' }).click()
+  await expect(page).toHaveURL(new RegExp(`/studio/${id}/stats$`))
+  await expect(page).toHaveTitle('Stats \u00b7 Rated 2026')
+  await expect(page.getByText('No opens yet.', { exact: false })).toBeVisible()
   await expect(page.getByText('No ratings yet.', { exact: false })).toBeVisible()
 
   const context = await browser.newContext({ locale: 'en-US', timezoneId: 'America/Montreal' })
@@ -52,12 +56,21 @@ test('a friend rates a song, keeps the score, and the creator sees it', async ({
   await expect(friend.getByText('Your rating: Fire')).toBeAttached()
   await context.close()
 
-  await page.reload()
-  const panel = page.getByRole('heading', { name: /Friends' ratings/ })
-  await expect(panel).toContainText('5.0 out of 5, 1 rating')
-  await expect(page.getByText('1 rating from 1 friend')).toBeVisible()
-  const songs = page.getByRole('table', { name: 'Average rating and number of ratings for each song' })
-  await expect(songs.getByRole('row').filter({ hasText: 'E2E Song 503' })).toContainText('5.0')
+  await page.goto('/my')
+  await page.getByRole('listitem').filter({ hasText: 'Rated 2026' }).first().getByRole('link', { name: 'Stats' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Rated 2026' })).toBeVisible()
+  // Opened twice in the same browser, counted once.
+  await expect(page.getByRole('region', { name: 'Opens' })).toContainText('1 open')
+  await expect(page.getByText('Across 1 day.')).toBeVisible()
+  await expect(page.getByRole('region', { name: "Friends' ratings" })).toContainText('1 rating from 1 friend')
+  const songs = page.getByRole('table', { name: 'Opens, average rating and number of ratings for each song' })
+  const rated = songs.getByRole('row').filter({ hasText: 'E2E Song 503' })
+  await expect(rated).toContainText('5.0')
+  await expect(rated.getByRole('cell').nth(2)).toHaveText('1')
   await songs.locator('..').getByText('Top rated').click()
+  await expect(songs.locator('tbody tr').first()).toContainText('E2E Song 503')
+  await songs.locator('..').getByText('By day').click()
+  await expect(songs.locator('tbody tr').first()).toContainText('E2E Song 501')
+  await songs.locator('..').getByText('Most opened').click()
   await expect(songs.locator('tbody tr').first()).toContainText('E2E Song 503')
 })

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../../shared/api'
 import type { CalendarSummary } from '../../shared/types'
+import { ChartIcon } from '../../shared/ui/icons'
 import { Modal } from '../../shared/ui/Modal'
 import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { InviteForm } from '../components/InviteForm'
@@ -104,7 +105,13 @@ export function MyCalendars() {
                 <span className="tabular-nums">{t('my.songs', { placed: calendar.placed_count, total: calendar.day_count })}</span>
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              {calendar.published_at !== null && (
+                <Link to={`/studio/${calendar.id}/stats`} className="btn-ghost">
+                  <ChartIcon size={16} />
+                  {t('stats.button')}
+                </Link>
+              )}
               {calendar.status === 'published' && (
                 <a className="btn-ghost" href={calendar.share_url}>
                   {t('my.view')}
