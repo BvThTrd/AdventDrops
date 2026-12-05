@@ -63,39 +63,39 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {/* On a phone the controls take a row of their own, so Sign out never leaves the screen. */}
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:px-8">
-        <span className="flex min-h-11 flex-wrap items-center gap-x-2 text-base font-bold tracking-[-0.02em] text-ink [font-stretch:88%]">
+      {/* A phone puts the brand and the language on the first row and Sign out alone below, right
+          under the language, so nothing leaves the screen. From sm up, it is all one row. */}
+      <header className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:flex sm:px-8">
+        <span className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-2 text-base font-bold tracking-[-0.02em] text-ink [font-stretch:88%] sm:mr-auto">
           <LogoMark className="h-5 w-auto shrink-0" />
           <span className="whitespace-nowrap">Advent Drops</span>
           <span className="font-semibold whitespace-nowrap text-mute [font-stretch:100%]">{t('console.title')}</span>
         </span>
-        <div className="ml-auto flex items-center gap-4">
-          <div className="flex items-center" role="group" aria-label={t('nav.language')}>
-            {LANGUAGES.map((lng, index) => (
-              <span key={lng} className="flex items-center">
-                {index > 0 && (
-                  <span className="text-faint" aria-hidden="true">
-                    /
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void i18n.changeLanguage(lng)}
-                  aria-pressed={current === lng}
-                  className={`min-h-11 px-2 text-xs font-semibold tracking-[0.08em] uppercase transition ${current === lng ? 'text-ink' : 'text-faint hover:text-ink'}`}
-                >
-                  {lng}
-                </button>
-              </span>
-            ))}
-          </div>
-          {signedIn && (
-            <button type="button" className="btn-ghost whitespace-nowrap" onClick={() => void signOut()}>
-              {t('console.signOut')}
-            </button>
-          )}
+        {/* -mr-2 lines the letters up with the edge, like the button below them. */}
+        <div className="-mr-2 flex items-center" role="group" aria-label={t('nav.language')}>
+          {LANGUAGES.map((lng, index) => (
+            <span key={lng} className="flex items-center">
+              {index > 0 && (
+                <span className="text-faint" aria-hidden="true">
+                  /
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => void i18n.changeLanguage(lng)}
+                aria-pressed={current === lng}
+                className={`min-h-11 px-2 text-xs font-semibold tracking-[0.08em] uppercase transition ${current === lng ? 'text-ink' : 'text-faint hover:text-ink'}`}
+              >
+                {lng}
+              </button>
+            </span>
+          ))}
         </div>
+        {signedIn && (
+          <button type="button" className="btn-ghost col-span-2 justify-self-end whitespace-nowrap" onClick={() => void signOut()}>
+            {t('console.signOut')}
+          </button>
+        )}
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 sm:px-8">
         {unreachable && (
