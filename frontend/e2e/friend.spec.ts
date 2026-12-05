@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, state, test } from './fixtures'
+import { expect, overflowOf, state, test } from './fixtures'
 
 function montrealDate(daysAgo: number): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montreal' }).format(
@@ -86,4 +86,40 @@ test('a friend opens today, cannot peek, and keeps their drops', async ({ page, 
 test('an unknown calendar is simply unavailable', async ({ page }) => {
   await page.goto('/c/NoSuchCal123')
   await expect(page.getByText('This calendar is not available.')).toBeVisible()
+})
+
+test('a creator sent a calendar finds it under Received in My calendars, apart from their own', async ({ page, browser, baseURL }) => {
+  // John publishes with the shared test invite, in a browser of his own.
+  const johnContext = await browser.newContext()
+  const john = await johnContext.newPage()
+  const slug = await publishedCalendar(john, baseURL ?? '')
+  // Checking his own share link does not make it a calendar he received.
+  await john.goto(`/c/${slug}`)
+  await expect(john.getByRole('heading', { name: 'Friends 2026' })).toBeVisible()
+  await john.goto('/my?tab=received')
+  await expect(john.getByRole('tab', { name: 'Received (0)' })).toHaveAttribute('aria-selected', 'true')
+  await expect(john.getByRole('tabpanel')).not.toContainText('Friends 2026')
+  await johnContext.close()
+
+  // Michelle has an invite of her own and opens the link John sent her.
+  await page.goto(`/join#${state().friendInviteCode}`)
+  await expect(page.getByText("You're in!")).toBeVisible()
+  await page.goto(`/c/${slug}`)
+  await expect(page.getByRole('heading', { name: 'Friends 2026' })).toBeVisible()
+  await page.goto('/my')
+  await expect(page.getByRole('tab', { name: 'Created (0)' })).toHaveAttribute('aria-selected', 'true')
+  await page.getByRole('tab', { name: 'Received (1)' }).click()
+  await expect(page).toHaveURL(/\/my\?tab=received$/)
+  await expect(page).toHaveTitle('Received \u00b7 My calendars')
+  const row = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Friends 2026' }) })
+  await expect(row.getByText('From John')).toBeVisible()
+  await expect(row.getByText('0/5 days opened')).toBeVisible()
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0)
+
+  await row.getByRole('link', { name: 'Open' }).click()
+  await expect(page).toHaveURL(new RegExp(`/c/${slug}$`))
+  await expect(page.getByRole('heading', { name: 'Friends 2026' })).toBeVisible()
+  // Back from the calendar, the received list is still the one on screen.
+  await page.goBack()
+  await expect(page.getByRole('tab', { name: 'Received (1)' })).toHaveAttribute('aria-selected', 'true')
 })

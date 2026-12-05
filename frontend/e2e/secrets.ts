@@ -33,10 +33,12 @@ export function ensureE2ESecrets(port: number): Record<string, string> {
   env.E2E_ADMIN_PASSWORD ??= randomBytes(12).toString('base64url')
   env.E2E_TOTP_SECRET ??= base32(randomBytes(20))
   env.E2E_INVITE_CODE ??= randomInviteCode()
+  env.E2E_FRIEND_INVITE_CODE ??= randomInviteCode()
   return {
     E2E_PORT: env.E2E_PORT,
     E2E_ADMIN_PASSWORD: env.E2E_ADMIN_PASSWORD,
     E2E_TOTP_SECRET: env.E2E_TOTP_SECRET,
     E2E_INVITE_CODE: env.E2E_INVITE_CODE,
+    E2E_FRIEND_INVITE_CODE: env.E2E_FRIEND_INVITE_CODE,
   }
 }

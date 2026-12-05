@@ -105,6 +105,20 @@
     "title": "My calendars",
     "noSession": "This browser is not linked to an invite yet. Open your invite link or your private edit link.",
     "empty": "No calendar yet.",
+    "tabs": {
+      "created": "Created",
+      "received": "Received",
+      "count": "{{label}} ({{count}})"
+    },
+    "received": {
+      "from": "From {{name}}",
+      "opened": "{{opened}}/{{total}} days opened",
+      "open": "Open",
+      "remove": "Remove",
+      "removeLabel": "Remove {{title}} from this list",
+      "empty": "Calendars friends send you show up here once you open their link in this browser.",
+      "hint": "This list stays in this browser: on another device, open the links you received there. Removing a calendar only takes it off the list; its link brings it back."
+    },
     "songs": "{{placed}}/{{total}} songs",
     "view": "View",
     "edit": "Edit",

@@ -105,6 +105,20 @@
     "title": "Mes calendriers",
     "noSession": "Ce navigateur n'est li\u00e9 \u00e0 aucune invitation. Ouvre ton lien d'invitation ou ton lien de modification priv\u00e9.",
     "empty": "Aucun calendrier pour l'instant.",
+    "tabs": {
+      "created": "Cr\u00e9\u00e9s",
+      "received": "Re\u00e7us",
+      "count": "{{label}} ({{count}})"
+    },
+    "received": {
+      "from": "De la part de {{name}}",
+      "opened": "{{opened}}/{{total}} jours ouverts",
+      "open": "Ouvrir",
+      "remove": "Retirer",
+      "removeLabel": "Retirer {{title}} de la liste",
+      "empty": "Les calendriers que tes amis t'envoient apparaissent ici d\u00e8s que tu ouvres leur lien dans ce navigateur.",
+      "hint": "Cette liste reste dans ce navigateur : sur un autre appareil, rouvre les liens re\u00e7us. Retirer un calendrier l'enl\u00e8ve seulement de la liste ; son lien le ram\u00e8ne."
+    },
     "songs": "{{placed}}/{{total}} chansons",
     "view": "Voir",
     "edit": "Modifier",

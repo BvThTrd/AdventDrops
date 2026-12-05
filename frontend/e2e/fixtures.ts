@@ -4,6 +4,8 @@ export type E2EState = {
   adminPassword: string
   totpSecret: string
   inviteCode: string
+  /** A second person's invite, for calendars that one creator sends another. */
+  friendInviteCode: string
 }
 
 export function state(): E2EState {
@@ -12,6 +14,7 @@ export function state(): E2EState {
     adminPassword: env.E2E_ADMIN_PASSWORD ?? '',
     totpSecret: env.E2E_TOTP_SECRET ?? '',
     inviteCode: env.E2E_INVITE_CODE ?? '',
+    friendInviteCode: env.E2E_FRIEND_INVITE_CODE ?? '',
   }
 }
 
