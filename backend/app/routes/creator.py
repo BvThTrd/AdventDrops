@@ -6,10 +6,11 @@ from datetime import UTC, date, datetime, time
 from typing import Annotated, Any
 
 import segno
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Path, Query, Response
 from sqlalchemy import ColumnElement, delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import received
 from app.auth.creator_sessions import can_manage, grant_access, live_invite, require_creator
 from app.auth.edit_links import edit_link, new_edit_token, rotate
 from app.auth.origin import require_same_origin
@@ -40,6 +41,7 @@ from app.schemas import (
     InviteCodeOut,
     OrderIn,
     PublishOut,
+    ReceivedCalendarOut,
     TrackAddIn,
     TrackOut,
     TrackPatch,
@@ -47,6 +49,7 @@ from app.schemas import (
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_same_origin)])
 Creator = Annotated[CreatorSession, Depends(require_creator)]
+SlugPath = Annotated[str, Path(min_length=1, max_length=16)]
 
 MAX_TRACKS_PER_CALENDAR = 60
 RESOLVE_ERRORS: dict[str, tuple[int, str]] = {
@@ -147,6 +150,26 @@ async def my_calendars(db: Db, settings: SettingsDep, session: Creator) -> list[
     for track in tracks:
         by_calendar[track.calendar_id].append(track)
     return [calendar_out(settings, c, by_calendar[c.id]) for c in calendars]
+
+
+@router.get("/my/received")
+async def my_received(db: Db, session: Creator) -> list[ReceivedCalendarOut]:
+    return [
+        ReceivedCalendarOut(
+            slug=calendar.slug,
+            title=calendar.title,
+            from_name=calendar.from_name,
+            start_date=calendar.start_date,
+            day_count=calendar.day_count,
+            opened_at=opened_at,
+        )
+        for calendar, opened_at in await received.listed(db, session)
+    ]
+
+
+@router.delete("/my/received/{slug}", status_code=204)
+async def forget_received(slug: SlugPath, db: Db, session: Creator) -> None:
+    await received.forget(db, session, slug)
 
 
 async def own_invite(db: AsyncSession, session: CreatorSession) -> InviteCode:

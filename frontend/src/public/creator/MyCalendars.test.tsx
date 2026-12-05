@@ -2,14 +2,19 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '../../shared/i18n'
-import type { CalendarSummary } from '../../shared/types'
-import { loadReceived, rememberReceived, saveOpened } from '../friend/storage'
+import type { CalendarSummary, ReceivedCalendar } from '../../shared/types'
 import { MyCalendars } from './MyCalendars'
 
 const SESSION = { active: true, can_create: true, uses_left: 1, has_invite: true }
-// John made this calendar, then opened its share link himself.
 const OWN = { slug: 'JohnOwn00001', title: 'Christmas songs', from_name: 'John', start_date: '2026-12-01', day_count: 24 }
-const FROM_MICHELLE = { slug: 'Michelle0002', title: 'Winter mix', from_name: 'Michelle', start_date: '2026-12-01', day_count: 12 }
+const FROM_MICHELLE: ReceivedCalendar = {
+  slug: 'Michelle0002',
+  title: 'Winter mix',
+  from_name: 'Michelle',
+  start_date: '2026-12-01',
+  day_count: 12,
+  opened_at: '2026-12-05T09:00:00Z',
+}
 const CREATED: CalendarSummary = {
   ...OWN,
   id: 1,
@@ -46,8 +51,8 @@ function renderAt(path: string) {
 beforeAll(async () => {
   await i18n.changeLanguage('en')
 })
-/** The server: one calendar made with the invite, and the copies asked for. */
-function serve(session = SESSION) {
+/** The server: one calendar made with the invite, the calendars it received, and the copies asked for. */
+function serve(session = SESSION, received: ReceivedCalendar[] = []) {
   const calls: string[] = []
   vi.stubGlobal(
     'fetch',
@@ -55,6 +60,8 @@ function serve(session = SESSION) {
       const url = String(input)
       calls.push(`${init?.method ?? 'GET'} ${url}`)
       if (url === '/api/session') return Response.json(session)
+      if (url === '/api/my/received') return Response.json(received)
+      if (url.startsWith('/api/my/received/')) return new Response(null, { status: 204 })
       if (url === `/api/calendars/${CREATED.id}/duplicate`) {
         return Response.json(
           { ...CREATED, id: 2, slug: 'JohnCopy0001', title: 'Christmas songs (1)', status: 'draft', published_at: null, tracks: [] },
@@ -77,14 +84,11 @@ afterEach(() => {
 })
 
 describe('my calendars', () => {
-  it('lists the calendars made with the invite and, in their own tab, those friends sent', async () => {
-    rememberReceived(OWN)
-    rememberReceived(FROM_MICHELLE)
-    saveOpened(FROM_MICHELLE.slug, new Set([1, 2, 3]))
+  it('lists the calendars made with the invite and, in their own tab, those the invite received', async () => {
+    serve(SESSION, [FROM_MICHELLE])
     renderAt('/my')
 
     const created = await screen.findByRole('tab', { name: 'Created (1)' })
-    // The creator's own share link is not a calendar received.
     const received = screen.getByRole('tab', { name: 'Received (1)' })
     expect(created.getAttribute('aria-selected')).toBe('true')
     expect(screen.getByRole('tabpanel', { name: 'Created (1)' }).textContent).toContain('Christmas songs')
@@ -93,7 +97,7 @@ describe('my calendars', () => {
     const panel = screen.getByRole('tabpanel', { name: 'Received (1)' })
     expect(panel.textContent).toContain('Winter mix')
     expect(panel.textContent).toContain('From Michelle')
-    expect(panel.textContent).toContain('3/12 days opened')
+    expect(panel.textContent).toContain('every device signed in with it sees the same one')
     expect(panel.textContent).not.toContain('Christmas songs')
     expect(screen.getByTestId('address').textContent).toBe('/my?tab=received')
     expect(document.title).toBe('Received \u00b7 My calendars')
@@ -106,7 +110,7 @@ describe('my calendars', () => {
     renderAt('/my?tab=received')
     const received = await screen.findByRole('tab', { name: 'Received (0)' })
     expect(received.getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByRole('tabpanel').textContent).toContain('once you open their link in this browser')
+    expect(screen.getByRole('tabpanel').textContent).toContain('once you open their link while signed in with your invite')
 
     fireEvent.keyDown(received, { key: 'ArrowLeft' })
     const created = screen.getByRole('tab', { name: 'Created (1)' })
@@ -117,14 +121,14 @@ describe('my calendars', () => {
     expect(screen.getByTestId('address').textContent).toBe('/my')
   })
 
-  it('takes a calendar off the list and keeps the keyboard on the tab', async () => {
-    rememberReceived(FROM_MICHELLE)
+  it('takes a calendar off the list of the invite and keeps the keyboard on the tab', async () => {
+    const calls = serve(SESSION, [FROM_MICHELLE])
     renderAt('/my?tab=received')
     fireEvent.click(await screen.findByRole('button', { name: 'Remove Winter mix from this list' }))
 
-    expect(loadReceived()).toEqual([])
     const received = screen.getByRole('tab', { name: 'Received (0)' })
     expect(document.activeElement).toBe(received)
+    expect(calls).toContain(`DELETE /api/my/received/${FROM_MICHELLE.slug}`)
   })
 
   it('duplicates a calendar after saying what the copy costs, and lists the copy first', async () => {

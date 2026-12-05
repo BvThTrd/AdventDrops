@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { Layout } from '../Layout'
 
-const PARAGRAPHS = ['noAccounts', 'securityLogs', 'cookies', 'ratings', 'players', 'report'] as const
+const PARAGRAPHS = ['noAccounts', 'securityLogs', 'cookies', 'ratings', 'opens', 'received', 'players', 'report'] as const
 
 export function Privacy() {
   const { t } = useTranslation()

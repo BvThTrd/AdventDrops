@@ -74,6 +74,7 @@
     "cookies": "People who create a calendar get a session cookie that keeps them signed in while they use the site. Their invite code is also kept in this browser (local storage) so it can sign them back in; \"Forget this browser\" removes both. Friends get no cookie unless they rate a song (see below). The tiles you opened and your favorite platform stay in this browser (local storage).",
     "ratings": "When you rate a song, your browser keeps a random token in a cookie (up to 400 days) so you can change your rating later. The server stores your score with a fingerprint of that token, a different one for each calendar, and never your IP address. The person who made the calendar sees averages and counts, never who gave which score.",
     "opens": "When you open a day for the first time in a browser, the page tells the server, which adds one to that day's count. No cookie is set and nothing about you is kept: the person who made the calendar only sees how many times each day was opened.",
+    "received": "If you have an invite and open a calendar someone shared, the server remembers that your invite opened it, so it is listed under Received in My calendars on all your devices. Only you see this list: it is not shown to the person who made the calendar or in the admin console. Remove takes a calendar off it.",
     "players": "Songs open on the music platforms you choose. Their players load only when you press play, and those platforms then apply their own privacy rules.",
     "report": "To report a calendar, use the link at the bottom of its page."
   },
@@ -112,12 +113,11 @@
     },
     "received": {
       "from": "From {{name}}",
-      "opened": "{{opened}}/{{total}} days opened",
       "open": "Open",
       "remove": "Remove",
       "removeLabel": "Remove {{title}} from this list",
-      "empty": "Calendars friends send you show up here once you open their link in this browser.",
-      "hint": "This list stays in this browser: on another device, open the links you received there. Removing a calendar only takes it off the list; its link brings it back."
+      "empty": "Calendars friends send you show up here once you open their link while signed in with your invite, on any device.",
+      "hint": "This list follows your invite: every device signed in with it sees the same one. Removing a calendar only takes it off the list; its link brings it back."
     },
     "songs": "{{placed}}/{{total}} songs",
     "view": "View",

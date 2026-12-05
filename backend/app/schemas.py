@@ -214,6 +214,15 @@ class TrackOut(BaseModel):
     links: dict[str, LinkOut]
 
 
+class ReceivedCalendarOut(BaseModel):
+    slug: str
+    title: str
+    from_name: str
+    start_date: date
+    day_count: int
+    opened_at: datetime
+
+
 class CalendarOut(BaseModel):
     id: int
     slug: str

@@ -74,6 +74,7 @@
     "cookies": "Les personnes qui cr\u00e9ent un calendrier re\u00e7oivent un cookie de session qui les garde connect\u00e9es tant qu'elles utilisent le site. Leur code d'invitation est aussi gard\u00e9 dans ce navigateur (stockage local) pour les reconnecter ; \u00ab Oublier ce navigateur \u00bb efface les deux. Les amis ne re\u00e7oivent aucun cookie, sauf s'ils notent un son (voir plus bas). Les cases ouvertes et la plateforme pr\u00e9f\u00e9r\u00e9e restent dans ce navigateur (stockage local).",
     "ratings": "Quand tu notes un son, ton navigateur garde un jeton al\u00e9atoire dans un cookie (jusqu'\u00e0 400 jours) pour que tu puisses changer ta note plus tard. Le serveur enregistre ta note avec une empreinte de ce jeton, diff\u00e9rente pour chaque calendrier, et jamais ton adresse IP. La personne qui a cr\u00e9\u00e9 le calendrier voit des moyennes et des totaux, jamais qui a donn\u00e9 quelle note.",
     "opens": "Quand tu ouvres un jour pour la premi\u00e8re fois dans un navigateur, la page le signale au serveur, qui ajoute un \u00e0 son compteur. Aucun cookie n'est pos\u00e9 et rien sur toi n'est gard\u00e9 : la personne qui a cr\u00e9\u00e9 le calendrier voit seulement combien de fois chaque jour a \u00e9t\u00e9 ouvert.",
+    "received": "Si tu as une invitation et que tu ouvres un calendrier qu'on t'a partag\u00e9, le serveur retient que ton invitation l'a ouvert, pour le ranger dans Re\u00e7us, dans Mes calendriers, sur tous tes appareils. Elle n'est affich\u00e9e que pour toi : ni la personne qui a fait le calendrier ni la console d'administration ne la voient. Retirer enl\u00e8ve un calendrier de la liste.",
     "players": "Les chansons s'ouvrent sur les plateformes de musique de ton choix. Leurs lecteurs ne se chargent que quand tu appuies sur lecture, et ces plateformes appliquent alors leurs propres r\u00e8gles de confidentialit\u00e9.",
     "report": "Pour signaler un calendrier, utilise le lien en bas de sa page."
   },
@@ -112,12 +113,11 @@
     },
     "received": {
       "from": "De la part de {{name}}",
-      "opened": "{{opened}}/{{total}} jours ouverts",
       "open": "Ouvrir",
       "remove": "Retirer",
       "removeLabel": "Retirer {{title}} de la liste",
-      "empty": "Les calendriers que tes amis t'envoient apparaissent ici d\u00e8s que tu ouvres leur lien dans ce navigateur.",
-      "hint": "Cette liste reste dans ce navigateur : sur un autre appareil, rouvre les liens re\u00e7us. Retirer un calendrier l'enl\u00e8ve seulement de la liste ; son lien le ram\u00e8ne."
+      "empty": "Les calendriers que tes amis t'envoient apparaissent ici d\u00e8s que tu ouvres leur lien avec ton invitation, sur n'importe quel appareil.",
+      "hint": "Cette liste suit ton invitation : chaque appareil connect\u00e9 avec elle voit la m\u00eame. Retirer un calendrier l'enl\u00e8ve seulement de la liste ; son lien le ram\u00e8ne."
     },
     "songs": "{{placed}}/{{total}} chansons",
     "view": "Voir",

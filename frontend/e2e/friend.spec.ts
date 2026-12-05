@@ -7,13 +7,13 @@ function montrealDate(daysAgo: number): string {
   )
 }
 
-async function publishedCalendar(page: Page, baseURL: string): Promise<string> {
+async function publishedCalendar(page: Page, baseURL: string, title = 'Friends 2026'): Promise<string> {
   await page.goto(`/join#${state().inviteCode}`)
   await expect(page.getByText("You're in!")).toBeVisible()
   const headers = { origin: baseURL }
   const created = await page.request.post('/api/calendars', {
     headers,
-    data: { title: 'Friends 2026', from_name: 'John', message: 'Merry everything!', start_date: montrealDate(2), day_count: 5 },
+    data: { title, from_name: 'John', message: 'Merry everything!', start_date: montrealDate(2), day_count: 5 },
   })
   expect(created.status()).toBe(201)
   const { id } = await created.json()
@@ -88,38 +88,50 @@ test('an unknown calendar is simply unavailable', async ({ page }) => {
   await expect(page.getByText('This calendar is not available.')).toBeVisible()
 })
 
-test('a creator sent a calendar finds it under Received in My calendars, apart from their own', async ({ page, browser, baseURL }) => {
+test('a calendar received with an invite is under Received on every browser of that invite', async ({ page, browser, baseURL }, testInfo) => {
+  const title = `Friends 2026 ${testInfo.project.name}`
   // John publishes with the shared test invite, in a browser of his own.
   const johnContext = await browser.newContext()
   const john = await johnContext.newPage()
-  const slug = await publishedCalendar(john, baseURL ?? '')
+  const slug = await publishedCalendar(john, baseURL ?? '', title)
   // Checking his own share link does not make it a calendar he received.
   await john.goto(`/c/${slug}`)
-  await expect(john.getByRole('heading', { name: 'Friends 2026' })).toBeVisible()
+  await expect(john.getByRole('heading', { name: title })).toBeVisible()
   await john.goto('/my?tab=received')
   await expect(john.getByRole('tab', { name: 'Received (0)' })).toHaveAttribute('aria-selected', 'true')
-  await expect(john.getByRole('tabpanel')).not.toContainText('Friends 2026')
   await johnContext.close()
 
-  // Michelle has an invite of her own and opens the link John sent her.
+  // Michelle opens the link John sent her on one browser, signed in with her own invite...
+  const phoneContext = await browser.newContext()
+  const phone = await phoneContext.newPage()
+  await phone.goto(`/join#${state().friendInviteCode}`)
+  await expect(phone.getByText("You're in!")).toBeVisible()
+  await phone.goto(`/c/${slug}`)
+  await expect(phone.getByRole('heading', { name: title })).toBeVisible()
+  await phoneContext.close()
+
+  // ...and finds it on another browser signed in with the same invite.
   await page.goto(`/join#${state().friendInviteCode}`)
   await expect(page.getByText("You're in!")).toBeVisible()
-  await page.goto(`/c/${slug}`)
-  await expect(page.getByRole('heading', { name: 'Friends 2026' })).toBeVisible()
   await page.goto('/my')
   await expect(page.getByRole('tab', { name: 'Created (0)' })).toHaveAttribute('aria-selected', 'true')
-  await page.getByRole('tab', { name: 'Received (1)' }).click()
+  await page.getByRole('tab', { name: /^Received \(\d+\)$/ }).click()
   await expect(page).toHaveURL(/\/my\?tab=received$/)
   await expect(page).toHaveTitle('Received \u00b7 My calendars')
-  const row = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Friends 2026' }) })
+  const row = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
   await expect(row.getByText('From John')).toBeVisible()
-  await expect(row.getByText('0/5 days opened')).toBeVisible()
   expect(await overflowOf(page)).toBeLessThanOrEqual(0)
 
   await row.getByRole('link', { name: 'Open' }).click()
   await expect(page).toHaveURL(new RegExp(`/c/${slug}$`))
-  await expect(page.getByRole('heading', { name: 'Friends 2026' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: title })).toBeVisible()
   // Back from the calendar, the received list is still the one on screen.
   await page.goBack()
-  await expect(page.getByRole('tab', { name: 'Received (1)' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('tab', { name: /^Received/ })).toHaveAttribute('aria-selected', 'true')
+
+  // Remove takes it off the list for the invite, not only in this browser.
+  await row.getByRole('button', { name: `Remove ${title} from this list` }).click()
+  await expect(row).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(0)
 })

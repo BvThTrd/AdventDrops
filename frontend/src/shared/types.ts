@@ -70,6 +70,16 @@ export type LockedTile = { day: number; state: 'locked'; unlock_at: string; book
 export type UnlockedTile = { day: number; state: 'unlocked'; unlock_at: string; track: PublicTrack | null }
 export type Tile = LockedTile | UnlockedTile
 
+/** A calendar someone shared, opened with this invite on any of its devices. */
+export type ReceivedCalendar = {
+  slug: string
+  title: string
+  from_name: string
+  start_date: string
+  day_count: number
+  opened_at: string
+}
+
 export type FriendCalendar = {
   slug: string
   title: string
