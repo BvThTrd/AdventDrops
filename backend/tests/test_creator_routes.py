@@ -410,3 +410,88 @@ async def test_qr_code_and_delete(
     assert qr.text.startswith("<svg")
     assert (await http.delete(f"/api/calendars/{calendar['id']}")).status_code == 204
     assert (await http.get(f"/api/calendars/{calendar['id']}")).status_code == 404
+
+
+async def test_duplicating_copies_the_calendar_and_its_songs_into_a_new_draft(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    http = await creator_client(app, db, keys, "198.51.100.40", uses=4)
+    source = await new_calendar(
+        http,
+        title="Christmas songs",
+        message="For Michelle",
+        day_count=5,
+        layout="ordered",
+        unlock_mode="fixed",
+        fixed_tz="Europe/Paris",
+    )
+    base = f"/api/calendars/{source['id']}"
+    first, second = [await add(http, source["id"], number) for number in (1, 2)]
+    await http.patch(f"{base}/tracks/{first['id']}", json={"pinned": True, "note": "Our song"})
+    assert (await http.post(f"{base}/publish")).status_code == 200
+
+    response = await http.post(f"{base}/duplicate")
+    assert response.status_code == 201, response.text
+    copy = response.json()
+    assert copy["id"] != source["id"]
+    assert copy["slug"] != source["slug"]
+    assert copy["title"] == "Christmas songs (1)"
+    assert copy["status"] == "draft"
+    assert copy["published_at"] is None
+    assert copy["has_edit_link"] is False
+    settings = ("from_name", "message", "start_date", "day_count", "layout", "unlock_mode")
+    for field in (*settings, "fixed_tz"):
+        assert copy[field] == source[field], field
+    assert copy["fixed_tz"] == "Europe/Paris"
+
+    def songs(calendar: dict[str, Any]) -> list[tuple[Any, ...]]:
+        return sorted(
+            (track["day"], track["pinned"], track["title"], track["note"], track["source_url"])
+            for track in calendar["tracks"]
+        )
+
+    stored = (await http.get(base)).json()
+    assert songs(copy) == songs(stored)
+    assert {track["id"] for track in copy["tracks"]}.isdisjoint({first["id"], second["id"]})
+    assert (await http.get("/api/session")).json()["uses_left"] == 2
+
+    again = (await http.post(f"{base}/duplicate")).json()
+    of_copy = (await http.post(f"/api/calendars/{copy['id']}/duplicate")).json()
+    assert again["title"] == "Christmas songs (2)"
+    assert of_copy["title"] == "Christmas songs (3)"
+    mine = (await http.get("/api/my/calendars")).json()
+    assert [item["title"] for item in mine][:3] == [
+        "Christmas songs (3)",
+        "Christmas songs (2)",
+        "Christmas songs (1)",
+    ]
+
+    # The source keeps its songs: editing the copy leaves it alone.
+    copied_first = next(track for track in copy["tracks"] if track["title"] == first["title"])
+    await http.patch(
+        f"/api/calendars/{copy['id']}/tracks/{copied_first['id']}", json={"note": "Changed"}
+    )
+    assert songs((await http.get(base)).json()) == songs(stored)
+
+
+async def test_duplicating_needs_a_use_left_and_a_calendar_of_mine(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    http = await creator_client(app, db, keys, "198.51.100.41", uses=1)
+    source = await new_calendar(http)
+    base = f"/api/calendars/{source['id']}"
+    used_up = await http.post(f"{base}/duplicate")
+    assert used_up.status_code == 409
+    assert used_up.json()["error"] == "invite_used_up"
+    assert len((await http.get("/api/my/calendars")).json()) == 1
+
+    intruder = await creator_client(app, db, keys, "198.51.100.42")
+    assert (await intruder.post(f"{base}/duplicate")).status_code == 404
+    assert (await intruder.get("/api/session")).json()["uses_left"] == 3
+
+    stored = await db.get(Calendar, source["id"])
+    assert stored is not None
+    stored.status = "disabled"
+    await db.commit()
+    # A calendar the admin disabled is not copied out from under the moderation.
+    assert (await http.post(f"{base}/duplicate")).status_code == 403

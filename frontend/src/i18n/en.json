@@ -122,6 +122,12 @@
     "songs": "{{placed}}/{{total}} songs",
     "view": "View",
     "edit": "Edit",
+    "duplicate": "Duplicate",
+    "duplicateLabel": "Duplicate {{title}}",
+    "duplicateTitle": "Duplicate \u201c{{title}}\u201d?",
+    "duplicateBody": "The copy keeps the songs, their days, your notes and the settings. It starts as a draft with a number in its title, and gets its own share link once published. Friends' ratings and opens stay with the original.",
+    "duplicateCost": "It uses 1 calendar from your invite, leaving {{count}}.",
+    "duplicated": "\u201c{{title}}\u201d is ready, as a draft.",
     "forget": "Forget this browser",
     "signingBack": "This browser kept your invite: signing you back in.",
     "device": {

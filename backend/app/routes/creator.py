@@ -1,6 +1,7 @@
 import asyncio
 import io
 from collections import defaultdict
+from copy import deepcopy
 from datetime import UTC, date, datetime, time
 from typing import Annotated, Any
 
@@ -15,6 +16,7 @@ from app.auth.origin import require_same_origin
 from app.config import Settings
 from app.core.shuffle import shuffled_days
 from app.core.slugs import new_slug
+from app.core.titles import copy_title
 from app.core.unlock import calendar_zone, zone_or_none
 from app.core.views import calendar_out, editor_out, friend_view, share_url, track_out
 from app.deps import Db, KeysDep, ResolverDep, SettingsDep
@@ -121,15 +123,22 @@ def manual_link(
     return Link(parsed.url, "exact", "manual", parsed.id).to_dict(), parsed
 
 
-@router.get("/my/calendars")
-async def my_calendars(db: Db, settings: SettingsDep, session: Creator) -> list[CalendarOut]:
+async def mine(db: AsyncSession, session: CreatorSession) -> ColumnElement[bool]:
+    """The calendars My calendars lists: those of the invite, and those an edit link opened."""
     granted = select(CalendarAccess.calendar_id).where(CalendarAccess.session_id == session.id)
-    mine: list[ColumnElement[bool]] = [Calendar.id.in_(granted)]
+    conditions: list[ColumnElement[bool]] = [Calendar.id.in_(granted)]
     invite = await live_invite(db, session)
     if invite is not None:
-        mine.append(Calendar.invite_id == invite.id)
+        conditions.append(Calendar.invite_id == invite.id)
+    return or_(*conditions)
+
+
+@router.get("/my/calendars")
+async def my_calendars(db: Db, settings: SettingsDep, session: Creator) -> list[CalendarOut]:
     calendars = (
-        await db.scalars(select(Calendar).where(or_(*mine)).order_by(Calendar.created_at.desc()))
+        await db.scalars(
+            select(Calendar).where(await mine(db, session)).order_by(Calendar.created_at.desc())
+        )
     ).all()
     tracks = (
         await db.scalars(select(Track).where(Track.calendar_id.in_([c.id for c in calendars])))
@@ -185,6 +194,61 @@ async def create_calendar(
     await grant_access(db, session.id, calendar.id)
     await db.commit()
     return editor_out(settings, calendar, [])
+
+
+@router.post("/calendars/{calendar_id}/duplicate", status_code=201)
+async def duplicate_calendar(
+    calendar_id: int, db: Db, settings: SettingsDep, session: Creator
+) -> CalendarEditorOut:
+    """A draft copy with the same settings, songs, days, pins and notes, made with the signed-in
+    invite: it takes one use, like any new calendar. Friends' ratings and opens stay with the
+    original, and the copy gets its own share link once published."""
+    source = await owned_calendar(db, session, calendar_id)
+    if session.invite_id is None:
+        raise AppError(403, "no_invite", "Open your invite link to create a calendar.")
+    async with _calendar_locks[source.id]:
+        songs = await tracks_of(db, source.id)
+        titles = (await db.scalars(select(Calendar.title).where(await mine(db, session)))).all()
+        if not await invites.consume_use(db, session.invite_id, utcnow()):
+            raise AppError(409, "invite_used_up", "This invite has no calendars left.")
+        copy = Calendar(
+            slug=new_slug(),
+            invite_id=session.invite_id,
+            creator_session_id=session.id,
+            title=copy_title(source.title, titles),
+            from_name=source.from_name,
+            message=source.message,
+            start_date=source.start_date,
+            day_count=source.day_count,
+            unlock_mode=source.unlock_mode,
+            fixed_tz=source.fixed_tz,
+            theme=source.theme,
+            layout=source.layout,
+        )
+        db.add(copy)
+        await db.flush()
+        db.add_all(
+            Track(
+                calendar_id=copy.id,
+                day=song.day,
+                pinned=song.pinned,
+                position=song.position,
+                source_url=song.source_url,
+                source_platform=song.source_platform,
+                title=song.title,
+                artist=song.artist,
+                artwork_url=song.artwork_url,
+                isrc=song.isrc,
+                duration_ms=song.duration_ms,
+                # Its own copy, so the two calendars never share a link.
+                links=deepcopy(song.links),
+                note=song.note,
+            )
+            for song in songs
+        )
+        await grant_access(db, session.id, copy.id)
+        await db.commit()
+    return await editor_view(db, settings, copy)
 
 
 @router.get("/calendars/{calendar_id}")

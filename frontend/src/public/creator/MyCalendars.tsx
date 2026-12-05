@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api } from '../../shared/api'
 import type { CalendarSummary } from '../../shared/types'
-import { ChartIcon } from '../../shared/ui/icons'
+import { ChartIcon, CheckIcon, CopyIcon } from '../../shared/ui/icons'
 import { Modal } from '../../shared/ui/Modal'
 import { tabId } from '../../shared/ui/tabIds'
 import { TabPanel, Tabs } from '../../shared/ui/Tabs'
@@ -15,6 +15,7 @@ import { forgetInvite, rememberedInvite } from '../inviteMemory'
 import { Layout } from '../Layout'
 import { useSession } from '../session'
 import { creatorApi, formatRange } from './api'
+import { DuplicateDialog } from './DuplicateDialog'
 import { OtherDevice } from './OtherDevice'
 import { StatusMark } from './StatusMark'
 
@@ -104,6 +105,16 @@ export function MyCalendars() {
   }, [])
 
   const [confirmForget, setConfirmForget] = useState(false)
+  const [duplicating, setDuplicating] = useState<CalendarSummary | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+
+  const duplicated = (copy: CalendarSummary) => {
+    setDuplicating(null)
+    // Newest first, like the server's list: the copy lands at the top.
+    setCalendars((current) => [copy, ...(current ?? [])])
+    setNotice(t('my.duplicated', { title: copy.title }))
+    refresh()
+  }
 
   // The tab lives in the address, so coming back from a received calendar lands on the same list.
   const choose = (next: Shelf) => setSearch(next === 'received' ? { tab: 'received' } : {}, { replace: true })
@@ -167,6 +178,14 @@ export function MyCalendars() {
           {error}
         </p>
       )}
+      <div role="status">
+        {notice && (
+          <p className="mt-6 flex items-center gap-2 text-ink">
+            <CheckIcon size={18} className="shrink-0 text-pine" />
+            {notice}
+          </p>
+        )}
+      </div>
       {(calendars !== null || error !== null) && (
         <Tabs
           id="my"
@@ -211,6 +230,18 @@ export function MyCalendars() {
                       {t('my.view')}
                     </a>
                   )}
+                  {session?.can_create && calendar.status !== 'disabled' && (
+                    <button
+                      type="button"
+                      // On a phone the icon alone keeps Edit on the same row; its name stays whole.
+                      className="btn-ghost max-sm:w-11 max-sm:px-0"
+                      aria-label={t('my.duplicateLabel', { title: calendar.title })}
+                      onClick={() => setDuplicating(calendar)}
+                    >
+                      <CopyIcon size={16} />
+                      <span className="max-sm:hidden">{t('my.duplicate')}</span>
+                    </button>
+                  )}
                   <Link to={`/studio/${calendar.id}`} className="btn-primary min-w-24">
                     {t('my.edit')}
                   </Link>
@@ -223,6 +254,14 @@ export function MyCalendars() {
             {t('my.forget')}
           </button>
         </TabPanel>
+      )}
+      {duplicating && session && (
+        <DuplicateDialog
+          calendar={duplicating}
+          usesLeft={session.uses_left}
+          onClose={() => setDuplicating(null)}
+          onDone={duplicated}
+        />
       )}
       {confirmForget && (
         <Modal title={t('my.forgetTitle')} closeLabel={t('common.close')} onClose={() => setConfirmForget(false)}>

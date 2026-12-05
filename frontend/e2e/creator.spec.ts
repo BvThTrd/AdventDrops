@@ -129,3 +129,38 @@ test('a song shows once, however late its reply comes and however often it is pa
   await expect(page.getByText('3/5 songs')).toBeVisible()
   await expect(song).toHaveCount(1)
 })
+
+test('a creator duplicates a calendar: same songs and settings, a numbered title, a new draft', async ({ page, baseURL }, testInfo) => {
+  const title = `Michelle mix ${testInfo.project.name}`
+  await page.goto(`/join#${state().inviteCode}`)
+  await expect(page.getByText("You're in!")).toBeVisible()
+  const headers = { origin: baseURL ?? '' }
+  const created = await page.request.post('/api/calendars', {
+    headers,
+    data: { title, from_name: 'John', message: 'For Michelle', start_date: '2026-12-01', day_count: 3 },
+  })
+  const { id } = await created.json()
+  for (const number of [501, 502]) {
+    await page.request.post(`/api/calendars/${id}/tracks`, { headers, data: { url: `https://www.deezer.com/track/${number}` } })
+  }
+  await page.request.post(`/api/calendars/${id}/publish`, { headers })
+
+  await page.goto('/my')
+  const left = Number((await page.getByText(/^This invite lets you create \d+ calendar/).textContent())?.match(/\d+/)?.[0])
+  await page.getByRole('button', { name: `Duplicate ${title}`, exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: `Duplicate \u201c${title}\u201d?` })
+  await expect(dialog.getByText(`leaving ${left - 1}.`)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Duplicate' }).click()
+  await expect(page.getByText(`\u201c${title} (1)\u201d is ready, as a draft.`)).toBeVisible()
+  await expect(page.getByText(new RegExp(`^This invite lets you create ${left - 1} calendar`))).toBeVisible()
+
+  const copy = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: `${title} (1)`, exact: true }) })
+  await expect(copy.getByText('Draft')).toBeVisible()
+  await expect(copy.getByText('2/3 songs')).toBeVisible()
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0)
+
+  await copy.getByRole('link', { name: 'Edit' }).click()
+  await expect(page.getByRole('heading', { name: `${title} (1)` })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^E2E Song 501 Test Artist/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^E2E Song 502 Test Artist/ })).toBeVisible()
+})

@@ -122,6 +122,12 @@
     "songs": "{{placed}}/{{total}} chansons",
     "view": "Voir",
     "edit": "Modifier",
+    "duplicate": "Dupliquer",
+    "duplicateLabel": "Dupliquer {{title}}",
+    "duplicateTitle": "Dupliquer \u00ab {{title}} \u00bb ?",
+    "duplicateBody": "La copie garde les chansons, leurs jours, tes mots et les r\u00e9glages. Elle commence en brouillon, avec un num\u00e9ro dans son titre, et aura son propre lien une fois publi\u00e9e. Les notes de tes amis et les ouvertures restent sur l'original.",
+    "duplicateCost": "Elle utilise 1 calendrier de ton invitation : il t'en restera {{count}}.",
+    "duplicated": "\u00ab {{title}} \u00bb est pr\u00eat, en brouillon.",
     "forget": "Oublier ce navigateur",
     "signingBack": "Ce navigateur a gard\u00e9 ton invitation : on te reconnecte.",
     "device": {
