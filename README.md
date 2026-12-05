@@ -36,7 +36,8 @@ counts and averages only, never who opened or rated what.
 YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
 
 - the calendar reads like a festival lineup: opened days show the artist, locked days say TBA,
-  the last day is the headliner, and the next drop counts down
+  the last day is the headliner, and the next drop counts down; the eight days before the
+  headliner are billed larger, and a calendar in order climbs from day 1 at the bottom up to it
 - tapping a locked day only says "No peeking!"; today's day is lit and has its own "Open" button;
   missed days can be opened any time
 - opening a day plays a short announcement (the cover assembles, the artist name decodes), then a

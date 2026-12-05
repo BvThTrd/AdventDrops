@@ -1,10 +1,10 @@
 import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Tile } from '../../shared/types'
 import { addDays, formatDay } from '../creator/api'
 import { Countdown } from './Countdown'
-import { balanced, tileSize, tileStatus, type TileStatus } from './tiles'
+import { balanced, tileSize, tileStatus, type Billing as TileBilling, type TileStatus } from './tiles'
 
 type Props = {
   tiles: Tile[]
@@ -13,14 +13,22 @@ type Props = {
   opened: Set<number>
   now: number
   nextDay: number | null
+  /** In order: day 1 at the bottom, climbing tier by tier to the big drop on top. */
+  climbing: boolean
   onOpen: (tile: Tile) => void
 }
 
-type Billing = 'wide' | 'normal'
+type Billing = Exclude<TileBilling, 'big'>
 
 const NAME_SIZES: Record<Billing, string> = {
   wide: 'text-[clamp(2.1rem,9.2vw,4.25rem)]',
+  mid: 'text-[clamp(1.85rem,7.8vw,3.4rem)]',
   normal: 'text-[clamp(1.6rem,6.6vw,2.75rem)]',
+}
+
+function billingOf(day: number, dayCount: number): Billing {
+  const size = tileSize(day, dayCount)
+  return size === 'big' ? 'wide' : size
 }
 
 const NAME_STYLES: Record<TileStatus, string> = {
@@ -269,12 +277,13 @@ function Headliner({ tile, status, isNext, now, startDate, onOpen }: { tile: Til
   )
 }
 
-export function Lineup({ tiles, dayCount, startDate, opened, now, nextDay, onOpen }: Props) {
+export function Lineup({ tiles, dayCount, startDate, opened, now, nextDay, climbing, onOpen }: Props) {
   const headliner = tiles.find((tile) => tile.day === dayCount)
   const rest = tiles.filter((tile) => tile.day !== dayCount)
 
   return (
-    <ol className="flex flex-wrap items-start gap-x-6 gap-y-3 sm:gap-x-9">
+    // Names of every size stand on one line, as on a printed bill.
+    <ol className="flex flex-wrap items-end gap-x-6 gap-y-3 sm:gap-x-9">
       {headliner && (
         <Headliner
           tile={headliner}
@@ -285,18 +294,20 @@ export function Lineup({ tiles, dayCount, startDate, opened, now, nextDay, onOpe
           onOpen={onOpen}
         />
       )}
-      {rest.map((tile) => (
-        <li key={tile.day} className="max-w-full">
-          <Act
-            tile={tile}
-            status={tileStatus(tile, opened, now)}
-            billing={tileSize(tile.day, dayCount) === 'wide' ? 'wide' : 'normal'}
-            isNext={tile.day === nextDay}
-            now={now}
-            onOpen={onOpen}
-          />
-        </li>
-      ))}
+      {rest.map((tile, index) => {
+        const billing = billingOf(tile.day, dayCount)
+        const above = rest[index - 1]
+        // Climbing, each tier starts its own line, so the acts grow line by line up to the big drop.
+        const newTier = climbing && above !== undefined && billingOf(above.day, dayCount) !== billing
+        return (
+          <Fragment key={tile.day}>
+            {newTier && <li aria-hidden="true" className="h-0 basis-full" />}
+            <li className="max-w-full">
+              <Act tile={tile} status={tileStatus(tile, opened, now)} billing={billing} isNext={tile.day === nextDay} now={now} onOpen={onOpen} />
+            </li>
+          </Fragment>
+        )
+      })}
     </ol>
   )
 }

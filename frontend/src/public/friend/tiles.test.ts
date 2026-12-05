@@ -31,14 +31,21 @@ describe('friend tiles', () => {
     expect(first).toEqual(again)
     expect(first).not.toEqual(other)
     expect([...first].sort((a, b) => a - b)).toEqual(Array.from({ length: 24 }, (_, index) => index + 1))
-    expect(tileOrder(tiles(3), 'x', false).map((tile) => tile.day)).toEqual([1, 2, 3])
   })
 
-  it('bills the last day as headliner and the three days before it next', () => {
-    expect(tileSize(24, 24)).toBe('big')
-    expect([21, 22, 23].map((day) => tileSize(day, 24))).toEqual(['wide', 'wide', 'wide'])
-    expect(tileSize(20, 24)).toBe('normal')
-    expect(tileSize(4, 5)).toBe('normal')
+  it('sets a calendar in order climbing, from day 1 at the bottom to the last day on top', () => {
+    expect(tileOrder(tiles(5), 'AbCdEfGh1234', false).map((tile) => tile.day)).toEqual([5, 4, 3, 2, 1])
+  })
+
+  it('bills the last day as headliner, the four days before it next, then the four before those', () => {
+    const billing = (dayCount: number) => Array.from({ length: dayCount }, (_, index) => tileSize(dayCount - index, dayCount))
+    expect(billing(24)).toEqual(['big', ...Array<string>(4).fill('wide'), ...Array<string>(4).fill('mid'), ...Array<string>(15).fill('normal')])
+    // A tier needs at least three acts under it.
+    expect(billing(12)).toEqual(['big', 'wide', 'wide', 'wide', 'wide', 'mid', 'mid', 'mid', 'mid', 'normal', 'normal', 'normal'])
+    expect(billing(11)).toEqual(['big', 'wide', 'wide', 'wide', 'wide', 'normal', 'normal', 'normal', 'normal', 'normal', 'normal'])
+    expect(billing(8)).toEqual(['big', 'wide', 'wide', 'wide', 'wide', 'normal', 'normal', 'normal'])
+    expect(billing(7)).toEqual(['big', 'normal', 'normal', 'normal', 'normal', 'normal', 'normal'])
+    expect(billing(1)).toEqual(['big'])
   })
 
   it('breaks a long name at the space nearest its middle', () => {

@@ -236,6 +236,7 @@ export function FriendView({ slug, preview }: Props) {
             opened={posterOpened}
             now={now}
             nextDay={nextDay}
+            climbing={calendar.layout === 'ordered'}
             onOpen={openTile}
           />
         ) : (
