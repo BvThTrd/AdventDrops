@@ -13,7 +13,7 @@ from app.resolver.service import ResolveError
 from app.routes import creator
 from tests.helpers import client_from, create_invite, join, pow_solution
 
-CALENDAR = {"title": "Noel 2026", "from_name": "Kiki", "start_date": "2026-12-01"}
+CALENDAR = {"title": "Noel 2026", "from_name": "John", "start_date": "2026-12-01"}
 
 
 def payload(number: int) -> dict[str, Any]:

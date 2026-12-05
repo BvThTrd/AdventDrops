@@ -3,6 +3,8 @@
 Invite-only musical advent calendars. You build a calendar of songs and share one link. Your
 friends open one tile a day, at midnight where they live, and listen on the platform they prefer.
 
+![A calendar as a friend sees it: the title and who it is from, an "Open day 4" button, day 24 as "The big drop", then the other days as a festival lineup of artist names, catch-up days and TBA](screenshots/calendar.png)
+
 - One song a day, from December 1 to 24 or any dates you pick (1 to 31 days)
 - Paste a link from any big platform: the site finds the same song everywhere else, with no API key
 - Tiles stay sealed until midnight: the server never sends a locked song to the browser

@@ -61,7 +61,7 @@ async def add_song(
     artist: str = "L.zwo",
 ) -> Track:
     calendar = Calendar(
-        slug=slug, title="Noel", from_name="Kiki", start_date=date(2026, 12, 1), day_count=24
+        slug=slug, title="Noel", from_name="John", start_date=date(2026, 12, 1), day_count=24
     )
     db.add(calendar)
     await db.flush()

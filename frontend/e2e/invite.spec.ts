@@ -8,7 +8,7 @@ test('an invite follows its owner to another device and signs back in by itself'
   await expect(desk.getByText("You're in!")).toBeVisible()
   await desk.getByRole('link', { name: 'Create a calendar' }).click()
   await desk.getByLabel('Title').fill(title)
-  await desk.getByLabel('From').fill('Kiki')
+  await desk.getByLabel('From').fill('John')
   await desk.getByRole('button', { name: 'Create the calendar' }).click()
   await expect(desk.getByText('Saved as you go.', { exact: false })).toBeVisible()
 

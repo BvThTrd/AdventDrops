@@ -30,7 +30,7 @@ async def seed(db: AsyncSession, slug: str = "Rated0000001", status: str = "publ
     calendar = Calendar(
         slug=slug,
         title="Noel",
-        from_name="Kiki",
+        from_name="John",
         start_date=date(2026, 12, 1),
         day_count=5,
         status=status,

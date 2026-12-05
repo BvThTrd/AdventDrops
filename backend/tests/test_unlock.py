@@ -17,7 +17,7 @@ def calendar(**overrides: object) -> Calendar:
         "id": 1,
         "slug": "AbCdEfGh1234",
         "title": "Noel",
-        "from_name": "Kiki",
+        "from_name": "John",
         "message": "",
         "start_date": DEC_1,
         "day_count": 24,
