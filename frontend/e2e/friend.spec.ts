@@ -7,13 +7,13 @@ function montrealDate(daysAgo: number): string {
   )
 }
 
-async function publishedCalendar(page: Page, baseURL: string, title = 'Friends 2026'): Promise<string> {
+async function publishedCalendar(page: Page, baseURL: string, title = 'Friends 2026', settings: Record<string, unknown> = {}): Promise<string> {
   await page.goto(`/join#${state().inviteCode}`)
   await expect(page.getByText("You're in!")).toBeVisible()
   const headers = { origin: baseURL }
   const created = await page.request.post('/api/calendars', {
     headers,
-    data: { title, from_name: 'John', message: 'Merry everything!', start_date: montrealDate(2), day_count: 5 },
+    data: { title, from_name: 'John', message: 'Merry everything!', start_date: montrealDate(2), day_count: 5, ...settings },
   })
   expect(created.status()).toBe(201)
   const { id } = await created.json()
@@ -81,6 +81,46 @@ test('a friend opens today, cannot peek, and keeps their drops', async ({ page, 
   await friend.getByRole('button', { name: 'Send the report' }).click()
   await expect(friend.getByText('Thank you. The site admin will look at it.')).toBeVisible()
   await context.close()
+})
+
+test('in order, the poster climbs from day 1 at the bottom to the big drop, the last acts billed larger', async ({ page, baseURL }, testInfo) => {
+  const title = `Running order ${testInfo.project.name}`
+  const slug = await publishedCalendar(page, baseURL ?? '', title, { day_count: 24, layout: 'ordered' })
+  await page.goto(`/c/${slug}`)
+  await page.getByText('Deezer', { exact: true }).click()
+  await page.getByRole('button', { name: 'Open the calendar' }).click()
+
+  const days = page.getByRole('button', { name: /^Day \d+,/ })
+  await expect(days).toHaveCount(24)
+  const order = await days.evaluateAll((nodes) => nodes.map((node) => Number(/^Day (\d+),/.exec(node.getAttribute('aria-label') ?? '')?.[1])))
+  expect(order).toEqual(Array.from({ length: 24 }, (_, index) => 24 - index))
+
+  const day = (number: number) => page.getByRole('button', { name: new RegExp(`^Day ${number},`) })
+  const size = (number: number) => day(number).locator('.type-poster').evaluate((node) => parseFloat(getComputedStyle(node).fontSize))
+  const top = await size(23)
+  const second = await size(19)
+  const rest = await size(15)
+  expect(top).toBeGreaterThan(second)
+  expect(second).toBeGreaterThan(rest)
+  expect(await Promise.all([20, 16, 1].map(size))).toEqual([top, second, rest])
+
+  // Each tier starts its own line, and day 1 closes the poster.
+  const box = async (number: number) => {
+    const found = await day(number).boundingBox()
+    if (!found) throw new Error(`day ${number} is not on screen`)
+    return found
+  }
+  const headliner = await box(24)
+  const lastWide = await box(20)
+  const firstMid = await box(19)
+  const lastMid = await box(16)
+  const firstNormal = await box(15)
+  const first = await box(1)
+  expect(lastWide.y).toBeGreaterThan(headliner.y + headliner.height - 1)
+  expect(firstMid.y).toBeGreaterThan(lastWide.y + lastWide.height - 1)
+  expect(firstNormal.y).toBeGreaterThan(lastMid.y + lastMid.height - 1)
+  expect(first.y).toBeGreaterThan(firstNormal.y)
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0)
 })
 
 test('an unknown calendar is simply unavailable', async ({ page }) => {

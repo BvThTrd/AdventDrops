@@ -208,7 +208,7 @@ A black-and-white poster with three rationed Christmas inks and a separate set o
 ### Hierarchy
 - **Display** (640, wdth 96%, clamp sizes from about 2.25rem to 7rem, line-height 0.95, -0.04em): calendar titles and page titles, top left, always white.
 - **Headliner** (820, wdth 76% to 125%, uppercase, up to 224px): the last day only. It is sized to the width of its row; a short name capped in height first widens its letters, then adds tracking up to 0.35em.
-- **Poster** (820, wdth 76%, uppercase, line-height 0.9, -0.005em): artist names in the lineup, reveal and song card. Three billing tiers: big (headliner), wide (clamp 2.1rem to 4.25rem), normal (clamp 1.6rem to 2.75rem).
+- **Poster** (820, wdth 76%, uppercase, line-height 0.9, -0.005em): artist names in the lineup, reveal and song card. Four billing tiers: big (headliner, the last day), wide (the four days before it, clamp 2.1rem to 4.25rem), mid (the four before those, clamp 1.85rem to 3.4rem), normal (clamp 1.6rem to 2.75rem). A tier is billed only with at least three days left under it. Names of every size on one line share their bottom edge, as on a printed bill.
 - **Title** (640, tight, 1.5rem to 2.1rem): dialog headings and song titles under the artist.
 - **Body** (400, 1rem, silver): running text; leads at 1.125rem with halo on stage.
 - **Label** (560, 0.75rem, 0.07em, uppercase, tabular numbers, mute): captions that follow a name, like "Day 3 . Dec 3" under the song card artist. Day numbers in the lineup are 0.7rem semibold mute, zero-padded.
@@ -280,7 +280,7 @@ Confident pills, sentence case, semibold 15.2px with -0.01em tracking, minimum 4
 - **Footer:** a hairline, then faint 0.75rem text.
 
 ### Lineup slot (signature)
-A button per day: zero-padded day number in mute, then the poster name in the slot's billing tier. States read as opened (artist in white, gold for the headliner), today ("Out now" in gold after a pulsing gold dot, haloed in breathing gold light, under a gold pin spot that strikes once, flickering on like a lamp), missed ("Catch up" in solid pine), locked (outlined TBA: a song is waiting) and no song yet (outlined TBD, "A definir" in French, at 45% opacity, for a day the creator has not filled, open or not). Pressing a locked slot shakes it and shows a white "No peeking" pill; pressing a TBD slot shakes it and says "No song yet". The headliner keeps its "The Big Drop" label when it is still TBD, at 45% opacity. A name that changes while the poster is on screen fades in from a 10px blur and settles 0.14em; the name a friend has just revealed lands when the card closes, not under it. The accessible names "Day N, locked / ready to open / waiting for you / opened / no song yet" are a contract with the browser tests and must not change.
+A button per day: zero-padded day number in mute, then the poster name in the slot's billing tier. A calendar in order climbs: day 1 sits at the bottom, each tier starts its own line, and the acts grow line by line up to the big drop on top; a scrambled one keeps each day's size wherever the shuffle puts it. States read as opened (artist in white, gold for the headliner), today ("Out now" in gold after a pulsing gold dot, haloed in breathing gold light, under a gold pin spot that strikes once, flickering on like a lamp), missed ("Catch up" in solid pine), locked (outlined TBA: a song is waiting) and no song yet (outlined TBD, "A definir" in French, at 45% opacity, for a day the creator has not filled, open or not). Pressing a locked slot shakes it and shows a white "No peeking" pill; pressing a TBD slot shakes it and says "No song yet". The headliner keeps its "The Big Drop" label when it is still TBD, at 45% opacity. A name that changes while the poster is on screen fades in from a 10px blur and settles 0.14em; the name a friend has just revealed lands when the card closes, not under it. The accessible names "Day N, locked / ready to open / waiting for you / opened / no song yet" are a contract with the browser tests and must not change.
 
 ### Link marks (studio board)
 Each song shows one 12px line per platform whose weight encodes match quality: 2px solid white for exact, 1px 70% white for matched, 1px dashed 40% white for search, 1px 12% white for none.
@@ -315,7 +315,7 @@ Its own page (`/studio/<id>/stats`), reached from a ghost "Stats" button with a 
 - **Do** compose the rig: fixed stations, crossed beams, slow pans. Never scatter random rays.
 - **Do** keep the light smooth: no grain, texture or sparkles inside a beam.
 - **Do** outline unannounced names with the stroke-under-black-fill technique, 2.5px white at 62% or 3px gold.
-- **Do** size the headliner to its row and bill other acts in the wide and normal tiers.
+- **Do** size the headliner to its row and bill other acts in the wide, mid and normal tiers.
 - **Do** separate tiers and sections with 1px hairlines (14% white, 30% for control borders).
 - **Do** keep every tap target at least 44px and form fields at 16px on phones.
 - **Do** give text over stage light the black halo.

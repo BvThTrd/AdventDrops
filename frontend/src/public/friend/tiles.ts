@@ -5,8 +5,12 @@ export type TileStatus = 'locked' | 'unbooked' | 'today' | 'missed' | 'opened' |
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+/**
+ * The running order of the poster: scrambled the same way for everyone, or in order, climbing from
+ * day 1 at the bottom to the last day on top.
+ */
 export function tileOrder(tiles: Tile[], slug: string, scrambled: boolean): Tile[] {
-  if (!scrambled) return tiles
+  if (!scrambled) return [...tiles].sort((a, b) => b.day - a.day)
   const random = seededRandom(slug)
   const order = [...tiles]
   for (let index = order.length - 1; index > 0; index--) {
@@ -21,10 +25,22 @@ export function tileOrder(tiles: Tile[], slug: string, scrambled: boolean): Tile
   return order
 }
 
-/** Billing, as on a lineup poster: the last day headlines and the three days before it come next. */
-export function tileSize(day: number, dayCount: number): 'big' | 'wide' | 'normal' {
-  if (day === dayCount) return 'big'
-  return dayCount >= 8 && day >= dayCount - 3 ? 'wide' : 'normal'
+export type Billing = 'big' | 'wide' | 'mid' | 'normal'
+
+/** Acts in each billing tier under the headliner. */
+const TIER = 4
+
+/**
+ * Billing, as on a lineup poster: the last day headlines, the four days before it come next, then
+ * the four before those a size down. A tier is billed only with at least three days left under it,
+ * so a short calendar does not set every act large.
+ */
+export function tileSize(day: number, dayCount: number): Billing {
+  const fromTop = dayCount - day
+  if (fromTop === 0) return 'big'
+  if (fromTop <= TIER && dayCount >= 2 * TIER) return 'wide'
+  if (fromTop <= 2 * TIER && dayCount >= 3 * TIER) return 'mid'
+  return 'normal'
 }
 
 /**

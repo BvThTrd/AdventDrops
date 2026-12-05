@@ -95,6 +95,11 @@ to a shareable link in minutes.
   revoking a code cuts the access it gave. A spent code still signs its owner in to manage.
 - Days the creator has not filled read TBD ("A definir" in French), apart from TBA, which means a
   song is waiting behind the date.
+- Billing and running order, asked for by the user (2026-12-05): the last day is the big drop, the
+  four days before it are billed a size down, and the four before those a size further down; the
+  rest share the base size. A calendar "In order" climbs: day 1 at the bottom, each tier on its own
+  line, growing up to the big drop on top. A scrambled calendar keeps the same sizes wherever the
+  shuffle puts each day.
 - Song ratings, asked for by the user (2026-12-02): friends rate each song from 1 to 5 with animated
   SVG faces (never yellow emoji faces), 5 being a moving flame. Ratings are saved, anonymous, and
   only the creator sees them, as averages and counts per song and for the whole calendar.
