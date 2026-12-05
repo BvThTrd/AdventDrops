@@ -117,6 +117,11 @@ to a shareable link in minutes.
   who follows which calendar, so "No tracking" holds. The creator's own share link is not listed,
   "Remove" only takes a calendar off the list (its link brings it back), and an unavailable one
   drops off by itself.
+- Duplicate, asked for by the user (2026-12-05): a button next to Edit copies a calendar into a
+  new draft (songs, days, pins, notes and settings), titled with the first free number, "Title
+  (1)", "(2)"; a copy of a copy counts on from the first title. The copy is a new calendar, so it
+  takes one use of the invite and a dialog says so before anything happens; the button is hidden
+  when no use is left. Friends' ratings and opens stay with the original.
 
 ## Evidence on Hand
 

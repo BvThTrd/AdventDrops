@@ -33,6 +33,8 @@ export const creatorApi = {
   update: (id: number, body: Partial<CalendarInput>) =>
     api<CalendarDetail>(`/calendars/${id}`, { method: 'PATCH', json: body }),
   remove: (id: number) => api<unknown>(`/calendars/${id}`, { method: 'DELETE' }),
+  /** A draft copy with the same songs and settings; it takes one use of the invite. */
+  duplicate: (id: number) => api<CalendarDetail>(`/calendars/${id}/duplicate`, { method: 'POST' }),
   addTrack,
   updateTrack: (id: number, trackId: number, body: TrackChanges) =>
     api<Track>(`/calendars/${id}/tracks/${trackId}`, { method: 'PATCH', json: body }),

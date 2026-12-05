@@ -24,6 +24,8 @@ TBD) and finished later. An invite belongs to one person, so every device signed
 code (the QR code in My calendars moves it to a phone) sees the same calendars, drafts included.
 A browser holds one invite at a time: opening another invite's link first asks whether to switch,
 naming both invites.
+A Duplicate button in My calendars copies a calendar into a new draft with the same songs, days,
+notes and settings, named "Title (1)", then "(2)" and so on; the copy takes one use of the invite.
 Publishing gives a share link (with a QR code) for friends and a private edit link that also
 works without the invite. Once a calendar is published, a Stats button (in the studio and in My
 calendars) opens its stats page: how many times each day was opened, the overall score, how the

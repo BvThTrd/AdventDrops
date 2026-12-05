@@ -42,6 +42,12 @@ export const ChartIcon = (props: IconProps) => (
     <path d="M6 20v-7M12 20V5M18 20v-10" />
   </Icon>
 )
+export const CopyIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <rect x="8" y="8" width="12" height="12" rx="2" />
+    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+  </Icon>
+)
 export const ShuffleIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />

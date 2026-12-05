@@ -46,12 +46,30 @@ function renderAt(path: string) {
 beforeAll(async () => {
   await i18n.changeLanguage('en')
 })
-beforeEach(() => {
-  window.localStorage.clear()
+/** The server: one calendar made with the invite, and the copies asked for. */
+function serve(session = SESSION) {
+  const calls: string[] = []
   vi.stubGlobal(
     'fetch',
-    vi.fn<typeof fetch>(async (input) => (String(input) === '/api/session' ? Response.json(SESSION) : Response.json([CREATED]))),
+    vi.fn<typeof fetch>(async (input, init) => {
+      const url = String(input)
+      calls.push(`${init?.method ?? 'GET'} ${url}`)
+      if (url === '/api/session') return Response.json(session)
+      if (url === `/api/calendars/${CREATED.id}/duplicate`) {
+        return Response.json(
+          { ...CREATED, id: 2, slug: 'JohnCopy0001', title: 'Christmas songs (1)', status: 'draft', published_at: null, tracks: [] },
+          { status: 201 },
+        )
+      }
+      return Response.json([CREATED])
+    }),
   )
+  return calls
+}
+
+beforeEach(() => {
+  window.localStorage.clear()
+  serve()
 })
 afterEach(() => {
   cleanup()
@@ -107,5 +125,32 @@ describe('my calendars', () => {
     expect(loadReceived()).toEqual([])
     const received = screen.getByRole('tab', { name: 'Received (0)' })
     expect(document.activeElement).toBe(received)
+  })
+
+  it('duplicates a calendar after saying what the copy costs, and lists the copy first', async () => {
+    const calls = serve({ ...SESSION, uses_left: 2 })
+    renderAt('/my')
+    fireEvent.click(await screen.findByRole('button', { name: 'Duplicate Christmas songs' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Duplicate \u201cChristmas songs\u201d?' })
+    expect(dialog.textContent).toContain('It uses 1 calendar from your invite, leaving 1.')
+    expect(calls).not.toContain(`POST /api/calendars/${CREATED.id}/duplicate`)
+    const confirm = Array.from(dialog.querySelectorAll('button')).find((button) => button.textContent === 'Duplicate')
+    if (!confirm) throw new Error('the dialog has no Duplicate button')
+    fireEvent.click(confirm)
+
+    expect(await screen.findByText('\u201cChristmas songs (1)\u201d is ready, as a draft.')).toBeTruthy()
+    expect(calls).toContain(`POST /api/calendars/${CREATED.id}/duplicate`)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    const titles = screen.getAllByRole('listitem').map((row) => row.querySelector('h2')?.textContent)
+    expect(titles).toEqual(['Christmas songs (1)', 'Christmas songs'])
+    expect(screen.getByRole('tab', { name: 'Created (2)' })).toBeTruthy()
+  })
+
+  it('offers no copy once the invite has no calendars left', async () => {
+    serve({ active: true, can_create: false, uses_left: 0, has_invite: true })
+    renderAt('/my')
+    await screen.findByRole('tab', { name: 'Created (1)' })
+    expect(screen.queryByRole('button', { name: /^Duplicate/ })).toBeNull()
   })
 })
