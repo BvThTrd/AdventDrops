@@ -63,13 +63,14 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:px-8">
-        <span className="flex min-h-11 items-center gap-2 text-base font-bold tracking-[-0.02em] text-ink [font-stretch:88%]">
+      {/* On a phone the controls take a row of their own, so Sign out never leaves the screen. */}
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:px-8">
+        <span className="flex min-h-11 flex-wrap items-center gap-x-2 text-base font-bold tracking-[-0.02em] text-ink [font-stretch:88%]">
           <LogoMark className="h-5 w-auto shrink-0" />
-          Advent Drops
-          <span className="font-semibold text-mute [font-stretch:100%]">{t('console.title')}</span>
+          <span className="whitespace-nowrap">Advent Drops</span>
+          <span className="font-semibold whitespace-nowrap text-mute [font-stretch:100%]">{t('console.title')}</span>
         </span>
-        <div className="flex items-center gap-4">
+        <div className="ml-auto flex items-center gap-4">
           <div className="flex items-center" role="group" aria-label={t('nav.language')}>
             {LANGUAGES.map((lng, index) => (
               <span key={lng} className="flex items-center">
@@ -90,7 +91,7 @@ export function App() {
             ))}
           </div>
           {signedIn && (
-            <button type="button" className="btn-ghost" onClick={() => void signOut()}>
+            <button type="button" className="btn-ghost whitespace-nowrap" onClick={() => void signOut()}>
               {t('console.signOut')}
             </button>
           )}

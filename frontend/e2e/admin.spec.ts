@@ -1,5 +1,5 @@
 import { signInToConsole } from './console'
-import { expect, test } from './fixtures'
+import { expect, overflowOf, test } from './fixtures'
 
 test('the admin signs in at /admin with a password and a code, then creates and revokes an invite', async ({ page }, testInfo) => {
   test.setTimeout(90_000)
@@ -25,7 +25,7 @@ test('the admin signs in at /admin with a password and a code, then creates and 
   await expect(page.getByRole('img', { name: 'QR code of the invite link' })).toBeVisible()
   await expect(page.getByLabel('Invite link')).toHaveValue(/\/join#NOEL-/)
   // Nothing in the console may push the page sideways, on a phone least of all.
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0)
 
   const row = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: label }) })
   await expect(row.getByText('Active')).toBeVisible()
@@ -36,6 +36,20 @@ test('the admin signs in at /admin with a password and a code, then creates and 
   await page.getByRole('dialog', { name: `Revoke ${label}?` }).getByRole('button', { name: 'Revoke the invite' }).click()
   await expect(row.getByText('Revoked')).toBeVisible()
   await expect(row.getByText(/^NOEL-/)).toBeHidden()
+
+  // On the smallest phone, in either language, the header keeps Sign out on the screen.
+  const screen = page.viewportSize()
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const [language, signOut] of [
+    ['fr', 'Se d\u00e9connecter'],
+    ['en', 'Sign out'],
+  ]) {
+    await page.getByRole('button', { name: language, exact: true }).click()
+    const box = await page.getByRole('button', { name: signOut }).boundingBox()
+    expect(box && box.x >= 0 && box.x + box.width <= 320, `${signOut} at ${JSON.stringify(box)}`).toBe(true)
+    expect(await overflowOf(page)).toBeLessThanOrEqual(0)
+  }
+  if (screen) await page.setViewportSize(screen)
 
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
