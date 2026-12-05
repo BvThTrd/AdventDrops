@@ -18,6 +18,15 @@ test('the admin signs in at /admin with a password and a code, then creates and 
   }
   await signInToConsole(page, testInfo.project.name)
 
+  // The new invite form has one field per row: the inputs start at the same edge, share a width
+  // and follow each other down.
+  const fields = await Promise.all(
+    ['Who is it for?', 'Calendars it can create', 'Prefix', 'Last valid day (optional)'].map((name) => page.getByLabel(name).boundingBox()),
+  )
+  expect(new Set(fields.map((box) => Math.round(box?.x ?? -1))).size, JSON.stringify(fields)).toBe(1)
+  expect(new Set(fields.map((box) => Math.round(box?.width ?? -1))).size, JSON.stringify(fields)).toBe(1)
+  expect(fields.every((box, index) => index === 0 || (box?.y ?? 0) > (fields[index - 1]?.y ?? 0))).toBe(true)
+
   await page.getByLabel('Who is it for?').fill(label)
   await page.getByLabel('Calendars it can create').fill('2')
   await page.getByRole('button', { name: 'Create the invite' }).click()
@@ -62,6 +71,14 @@ test('the admin signs in at /admin with a password and a code, then creates and 
     expect(box && box.x >= 0 && box.x + box.width <= 320, `${signOut} at ${JSON.stringify(box)}`).toBe(true)
     expect(await overflowOf(page)).toBeLessThanOrEqual(0)
   }
+  // On a phone the language stays beside the logo, and Sign out has the row below to itself.
+  await page.setViewportSize({ width: 360, height: 640 })
+  const logo = await page.locator('header svg').first().boundingBox()
+  const languages = await page.getByRole('group', { name: 'Language' }).boundingBox()
+  const leave = await page.getByRole('button', { name: 'Sign out' }).boundingBox()
+  if (!logo || !languages || !leave) throw new Error('the header lost its logo, language or Sign out')
+  expect(Math.abs(languages.y + languages.height / 2 - (logo.y + logo.height / 2))).toBeLessThan(8)
+  expect(leave.y).toBeGreaterThanOrEqual(languages.y + languages.height)
   if (screen) await page.setViewportSize(screen)
 
   await page.getByRole('button', { name: 'Sign out' }).click()
