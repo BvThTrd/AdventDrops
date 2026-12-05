@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api } from '../../shared/api'
-import type { CalendarSummary } from '../../shared/types'
+import type { CalendarSummary, ReceivedCalendar } from '../../shared/types'
 import { ChartIcon, CheckIcon, CopyIcon } from '../../shared/ui/icons'
 import { Modal } from '../../shared/ui/Modal'
 import { tabId } from '../../shared/ui/tabIds'
@@ -10,7 +10,6 @@ import { TabPanel, Tabs } from '../../shared/ui/Tabs'
 import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { InviteForm } from '../components/InviteForm'
 import { errorText } from '../errorText'
-import { forgetReceived, loadOpened, loadReceived, type ReceivedCalendar } from '../friend/storage'
 import { forgetInvite, rememberedInvite } from '../inviteMemory'
 import { Layout } from '../Layout'
 import { useSession } from '../session'
@@ -47,10 +46,6 @@ function ReceivedList({ calendars, onRemove }: { calendars: ReceivedCalendar[]; 
                   </>
                 )}
                 <span className="tabular-nums">{formatRange(calendar.start_date, calendar.day_count, i18n.language)}</span>
-                <Separator />
-                <span className="tabular-nums">
-                  {t('my.received.opened', { opened: loadOpened(calendar.slug).size, total: calendar.day_count })}
-                </span>
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -83,13 +78,15 @@ export function MyCalendars() {
   const { session, refresh } = useSession()
   const [calendars, setCalendars] = useState<CalendarSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [received, setReceived] = useState(loadReceived)
+  const [received, setReceived] = useState<ReceivedCalendar[] | null>(null)
 
   useEffect(() => {
     if (!session?.active) return
     const load = async () => {
       try {
-        setCalendars(await creatorApi.list())
+        const [made, sent] = await Promise.all([creatorApi.list(), creatorApi.received()])
+        setCalendars(made)
+        setReceived(sent)
       } catch (caught) {
         setError(errorText(caught, t))
       }
@@ -97,12 +94,15 @@ export function MyCalendars() {
     void load()
   }, [session?.active, t])
 
-  // A calendar opened in another tab joins the list without a reload.
+  // Back on this tab after opening a calendar in another one, or on another device: the list catches up.
   useEffect(() => {
-    const sync = () => setReceived(loadReceived())
-    window.addEventListener('storage', sync)
-    return () => window.removeEventListener('storage', sync)
-  }, [])
+    if (!session?.active) return
+    const sync = () => {
+      if (document.visibilityState === 'visible') creatorApi.received().then(setReceived, () => undefined)
+    }
+    document.addEventListener('visibilitychange', sync)
+    return () => document.removeEventListener('visibilitychange', sync)
+  }, [session?.active])
 
   const [confirmForget, setConfirmForget] = useState(false)
   const [duplicating, setDuplicating] = useState<CalendarSummary | null>(null)
@@ -118,14 +118,19 @@ export function MyCalendars() {
 
   // The tab lives in the address, so coming back from a received calendar lands on the same list.
   const choose = (next: Shelf) => setSearch(next === 'received' ? { tab: 'received' } : {}, { replace: true })
-  // The creator opening their own share link is not someone sending them a calendar.
-  const mine = new Set(calendars?.map((calendar) => calendar.slug))
-  const sent = received.filter((calendar) => !mine.has(calendar.slug))
-  const remove = (slug: string) => {
-    forgetReceived(slug)
-    setReceived(loadReceived())
+  // The server leaves out the invite's own calendars: opening your own share link is not receiving it.
+  const sent = received ?? []
+  const remove = async (slug: string) => {
+    const before = received
+    setReceived((current) => current?.filter((calendar) => calendar.slug !== slug) ?? null)
     // The row and its button are gone: keep the keyboard on the list's tab instead of the page top.
     document.getElementById(tabId('my', 'received'))?.focus()
+    try {
+      await creatorApi.forgetReceived(slug)
+    } catch (caught) {
+      setReceived(before)
+      setError(errorText(caught, t))
+    }
   }
 
   const forget = async () => {
@@ -200,7 +205,7 @@ export function MyCalendars() {
       )}
       {shelf === 'received' ? (
         <TabPanel id="my" value="received">
-          {(calendars !== null || error !== null) && <ReceivedList calendars={sent} onRemove={remove} />}
+          {(calendars !== null || error !== null) && <ReceivedList calendars={sent} onRemove={(slug) => void remove(slug)} />}
         </TabPanel>
       ) : (
         <TabPanel id="my" value="created">

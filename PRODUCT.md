@@ -112,11 +112,15 @@ to a shareable link in minutes.
   private to the admin: its holder sees it at that moment. `calendar move` fixes a calendar
   already made with the wrong invite.
 - My calendars has two tabs, asked for by the user (2026-12-05): "Created" (the invite's
-  calendars) and "Received" (calendars opened from a link someone sent), so everything is in one
-  place. The received list lives in the browser, never on the server: the server does not learn
-  who follows which calendar, so "No tracking" holds. The creator's own share link is not listed,
-  "Remove" only takes a calendar off the list (its link brings it back), and an unavailable one
-  drops off by itself.
+  calendars) and "Received" (calendars someone shared), so everything is in one place.
+- Received belongs to the invite, not the browser (user, 2026-12-05: "a calendar I open with
+  invite X must be there on another browser with invite X"). Opening a published calendar while
+  signed in with an invite records that pair on the server (invite, calendar, last opened); every
+  device of the invite lists it. Only that invite's holder sees the list: not the calendar's
+  creator, not the admin console, and the privacy page says so. Friends without an invite leave
+  nothing. The invite's own calendars are left out, "Remove" takes a calendar off the invite's
+  list (its link brings it back), and an unpublished or disabled one is hidden until it is back.
+  Opened days and ratings still stay per browser.
 - Duplicate, asked for by the user (2026-12-05): a button next to Edit copies a calendar into a
   new draft (songs, days, pins, notes and settings), titled with the first free number, "Title
   (1)", "(2)"; a copy of a copy counts on from the first title. The copy is a new calendar, so it

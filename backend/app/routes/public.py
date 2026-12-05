@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import received
 from app.auth.client_ip import client_ip
 from app.auth.creator_sessions import can_manage, load_session
 from app.auth.origin import require_same_origin
@@ -53,6 +54,12 @@ async def calendar_for_friends(
 ) -> FriendCalendarOut:
     limit(request, "public_limiter")
     calendar = await published(db, slug)
+    session = await load_session(db, request)
+    # Opened with an invite, from this site's own page: the calendar joins Received on every device
+    # of that invite. Another site sending a browser to this address cannot fill someone's list.
+    own_page = request.headers.get("sec-fetch-site", "same-origin") == "same-origin"
+    if session is not None and own_page:
+        await received.remember(db, session, calendar)
     tracks = (await db.scalars(select(Track).where(Track.calendar_id == calendar.id))).all()
     return friend_view(calendar, tracks, calendar_zone(calendar, tz), utcnow())
 

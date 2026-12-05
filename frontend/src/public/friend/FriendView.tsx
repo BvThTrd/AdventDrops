@@ -18,16 +18,7 @@ import { PlatformPicker } from './PlatformPicker'
 import { PosterTitle } from './PosterTitle'
 import { ReportDialog } from './ReportDialog'
 import { RevealOverlay } from './RevealOverlay'
-import {
-  forgetReceived,
-  loadIntroSeen,
-  loadOpened,
-  loadPlatform,
-  rememberReceived,
-  saveIntroSeen,
-  saveOpened,
-  savePlatform,
-} from './storage'
+import { loadIntroSeen, loadOpened, loadPlatform, saveIntroSeen, saveOpened, savePlatform } from './storage'
 import { nextUnlock, tileOrder } from './tiles'
 import { useOpenCounter } from './useOpenCounter'
 import { useRatings } from './useRatings'
@@ -107,14 +98,10 @@ export function FriendView({ slug, preview }: Props) {
         if (cancelled) return
         setCalendar(data)
         setOffset(Date.parse(data.server_now) - Date.now())
-        // My calendars lists what this browser was sent; the creator's preview is not a calendar received.
-        if (previewId === undefined) rememberReceived(data)
       } catch (caught) {
         if (cancelled) return
-        if (caught instanceof ApiError && caught.status === 404) {
-          setUnavailable(true)
-          if (slug && previewId === undefined) forgetReceived(slug)
-        } else setError(errorText(caught, t))
+        if (caught instanceof ApiError && caught.status === 404) setUnavailable(true)
+        else setError(errorText(caught, t))
       }
     }
     void load()

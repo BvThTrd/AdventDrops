@@ -4,6 +4,7 @@ import type {
   CalendarInput,
   CalendarStats,
   CalendarSummary,
+  ReceivedCalendar,
   FriendCalendar,
   PlatformKey,
   Track,
@@ -35,6 +36,9 @@ export const creatorApi = {
   remove: (id: number) => api<unknown>(`/calendars/${id}`, { method: 'DELETE' }),
   /** A draft copy with the same songs and settings; it takes one use of the invite. */
   duplicate: (id: number) => api<CalendarDetail>(`/calendars/${id}/duplicate`, { method: 'POST' }),
+  /** Calendars opened from a shared link with this invite, on any of its devices. */
+  received: () => api<ReceivedCalendar[]>('/my/received'),
+  forgetReceived: (slug: string) => api<unknown>(`/my/received/${encodeURIComponent(slug)}`, { method: 'DELETE' }),
   addTrack,
   updateTrack: (id: number, trackId: number, body: TrackChanges) =>
     api<Track>(`/calendars/${id}/tracks/${trackId}`, { method: 'PATCH', json: body }),

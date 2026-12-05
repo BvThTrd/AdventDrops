@@ -181,6 +181,21 @@ class OpenCount(Base):
     opens: Mapped[int] = mapped_column(default=0)
 
 
+class ReceivedCalendar(Base):
+    """A calendar someone shared, opened by a browser signed in with this invite: My calendars
+    lists it under Received on every device of the invite. Nobody else sees it."""
+
+    __tablename__ = "received_calendars"
+
+    invite_id: Mapped[int] = mapped_column(
+        ForeignKey("invite_codes.id", ondelete="CASCADE"), primary_key=True
+    )
+    calendar_id: Mapped[int] = mapped_column(
+        ForeignKey("calendars.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    opened_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
 class ResolveCache(Base):
     __tablename__ = "resolve_cache"
 

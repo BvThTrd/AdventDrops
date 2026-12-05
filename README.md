@@ -48,8 +48,9 @@ YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
 - opened songs are collected in "My Drops" with the rating given, and "Remind me" adds one daily
   reminder to their calendar app
 - a friend who also has an invite finds every calendar sent to them under "Received" in My
-  calendars, next to the ones they made ("Created"): who sent it, its dates and how many days they
-  opened. The list stays in that browser, like the opened days and ratings
+  calendars, next to the ones they made ("Created"), with who sent it and its dates. The list
+  belongs to the invite: a calendar opened on the phone is also on the laptop signed in with the
+  same invite
 
 **The admin** hands out invite codes. Each code has a number of uses (one use creates one
 calendar) and an optional expiry. The admin panel (in progress) adds revocation, printable QR

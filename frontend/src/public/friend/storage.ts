@@ -1,13 +1,7 @@
-import type { FriendCalendar, PlatformKey } from '../../shared/types'
+import type { PlatformKey } from '../../shared/types'
 import { PLATFORMS } from '../../shared/platforms'
 
 const PLATFORM_KEY = 'ad:platform'
-const RECEIVED_KEY = 'ad:received'
-// Enough for every calendar a person could follow in a season; the oldest drop off first.
-const RECEIVED_LIMIT = 50
-
-/** A calendar someone shared with this browser, kept so My calendars can list it. */
-export type ReceivedCalendar = Pick<FriendCalendar, 'slug' | 'title' | 'from_name' | 'start_date' | 'day_count'>
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -63,36 +57,4 @@ export function loadPlatform(): PlatformKey | null {
 
 export function savePlatform(platform: PlatformKey): void {
   write(PLATFORM_KEY, platform)
-}
-
-function isReceived(value: unknown): value is ReceivedCalendar {
-  if (typeof value !== 'object' || value === null) return false
-  const entry = value as Record<string, unknown>
-  return (
-    typeof entry.slug === 'string' &&
-    entry.slug !== '' &&
-    typeof entry.title === 'string' &&
-    typeof entry.from_name === 'string' &&
-    typeof entry.start_date === 'string' &&
-    Number.isInteger(entry.day_count)
-  )
-}
-
-/** Calendars opened from a shared link in this browser, the last one opened first. */
-export function loadReceived(): ReceivedCalendar[] {
-  const entries = read<unknown>(RECEIVED_KEY, [])
-  return Array.isArray(entries) ? entries.filter(isReceived) : []
-}
-
-/** Puts the calendar first, with its current title and dates; opening it again moves it back up. */
-export function rememberReceived(calendar: ReceivedCalendar): void {
-  const { slug, title, from_name, start_date, day_count } = calendar
-  const others = loadReceived().filter((entry) => entry.slug !== slug)
-  write(RECEIVED_KEY, [{ slug, title, from_name, start_date, day_count }, ...others].slice(0, RECEIVED_LIMIT))
-}
-
-/** Drops the calendar from the list only: its opened days and ratings stay, and its link brings it back. */
-export function forgetReceived(slug: string): void {
-  const entries = loadReceived()
-  if (entries.some((entry) => entry.slug === slug)) write(RECEIVED_KEY, entries.filter((entry) => entry.slug !== slug))
 }
