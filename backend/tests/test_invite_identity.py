@@ -11,7 +11,7 @@ from app.config import Keys
 from app.models import CreatorSession, utcnow
 from tests.helpers import client_from, create_invite, join, pow_solution
 
-CALENDAR = {"title": "Noel 2026", "from_name": "Kiki", "start_date": "2026-12-01"}
+CALENDAR = {"title": "Noel 2026", "from_name": "John", "start_date": "2026-12-01"}
 
 
 async def device(app: FastAPI, ip: str, code: str) -> AsyncClient:
@@ -39,6 +39,46 @@ async def test_calendars_follow_the_invite_to_another_device(
     stranger = await device(app, "192.0.2.30", other_code)
     assert (await stranger.get(f"/api/calendars/{draft['id']}")).status_code == 404
     assert (await stranger.get("/api/my/calendars")).json() == []
+
+
+async def test_another_invite_asks_before_it_replaces_the_one_in_use(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    john, john_code = await create_invite(db, keys, uses=3, label="John")
+    michelle, michelle_code = await create_invite(db, keys, uses=1, label="Michelle")
+    browser = await device(app, "203.0.113.38", john_code)
+
+    asked = await join(browser, michelle_code)
+    assert asked.status_code == 409
+    assert {key: asked.json()[key] for key in ("error", "current", "invite")} == {
+        "error": "invite_switch",
+        "current": "John",
+        "invite": "Michelle",
+    }
+    # Until the person says yes, the browser stays on John: a new calendar counts on John.
+    assert (await browser.post("/api/calendars", json=CALENDAR)).status_code == 201
+    await db.refresh(john)
+    await db.refresh(michelle)
+    assert (john.uses_left, michelle.uses_left) == (2, 1)
+    # Opening the invite already in use again asks nothing.
+    assert (await join(browser, john_code)).status_code == 200
+
+    switched = await join(browser, michelle_code, switch=True)
+    assert switched.status_code == 200, switched.text
+    assert (await browser.post("/api/calendars", json=CALENDAR)).status_code == 201
+    await db.refresh(michelle)
+    assert michelle.uses_left == 0
+
+
+async def test_a_revoked_invite_in_use_is_replaced_without_asking(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    old, old_code = await create_invite(db, keys, uses=1, label="Old")
+    _, new_code = await create_invite(db, keys, uses=1, label="New")
+    browser = await device(app, "203.0.113.39", old_code)
+    old.revoked_at = utcnow()
+    await db.commit()
+    assert (await join(browser, new_code)).status_code == 200
 
 
 async def test_a_spent_invite_still_signs_its_owner_back_in(

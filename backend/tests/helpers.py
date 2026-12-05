@@ -47,5 +47,8 @@ def client_from(app: FastAPI, ip: str, **headers: str) -> AsyncClient:
     )
 
 
-async def join(client: AsyncClient, code: str) -> Any:
-    return await client.post("/api/join", json={"code": code, "pow": await pow_solution(client)})
+async def join(client: AsyncClient, code: str, switch: bool = False) -> Any:
+    body: dict[str, Any] = {"code": code, "pow": await pow_solution(client)}
+    if switch:
+        body["switch"] = True
+    return await client.post("/api/join", json=body)

@@ -165,6 +165,68 @@ async def invite_revoke(settings: Settings, invite_id: int) -> None:
     )
 
 
+async def calendar_list(settings: Settings) -> None:
+    from sqlalchemy import select
+
+    from app.db import create_engine, create_sessionmaker
+    from app.models import Calendar, InviteCode
+
+    engine = create_engine(settings.database_path)
+    try:
+        async with create_sessionmaker(engine)() as db:
+            calendars = (await db.scalars(select(Calendar).order_by(Calendar.id))).all()
+            rows = (await db.execute(select(InviteCode.id, InviteCode.label))).all()
+    finally:
+        await engine.dispose()
+    labels = dict(rows)
+    for calendar in calendars:
+        invite = (
+            f"{labels.get(calendar.invite_id, '?')} (#{calendar.invite_id})"
+            if calendar.invite_id is not None
+            else "no invite"
+        )
+        row = f"#{calendar.id:<4} {calendar.title:<32} {invite:<28} {calendar.status:<9}"
+        print(f"{row} {calendar.slug}")
+
+
+async def calendar_move(settings: Settings, calendar_id: int, invite_id: int) -> None:
+    """Puts a calendar on another invite: the old invite gets its calendar back, the new one
+    counts it. For a calendar made while the browser was signed in with the wrong invite."""
+    from app.db import create_engine, create_sessionmaker
+    from app.models import Calendar, InviteCode
+
+    engine = create_engine(settings.database_path)
+    try:
+        async with create_sessionmaker(engine)() as db:
+            calendar = await db.get(Calendar, calendar_id)
+            if calendar is None:
+                raise SystemExit(f"No calendar #{calendar_id}. See: calendar list")
+            target = await db.get(InviteCode, invite_id)
+            if target is None:
+                raise SystemExit(f"No invite #{invite_id}. See: invite list")
+            if target.revoked_at is not None:
+                raise SystemExit(f"Invite #{target.id} ({target.label}) is revoked.")
+            if calendar.invite_id == target.id:
+                print(f"Calendar #{calendar.id} ({calendar.title}) is already on this invite.")
+                return
+            source = await db.get(InviteCode, calendar.invite_id) if calendar.invite_id else None
+            if source is not None:
+                source.uses_left = min(source.max_uses, source.uses_left + 1)
+            target.uses_left = max(0, target.uses_left - 1)
+            calendar.invite_id = target.id
+            await db.commit()
+    finally:
+        await engine.dispose()
+    origin = f"invite #{source.id} ({source.label})" if source is not None else "no invite"
+    destination = f"invite #{target.id} ({target.label})"
+    print(f"Calendar #{calendar.id} ({calendar.title}) moved from {origin} to {destination}.")
+    for invite in (source, target):
+        if invite is not None:
+            print(
+                f"  {invite.label}: {invite.uses_left}/{invite.max_uses} calendar(s) left to create"
+            )
+
+
 async def resolve_once(url: str, country: str) -> None:
     import json
 
@@ -275,6 +337,15 @@ def main(argv: list[str] | None = None) -> None:
     revoke = invite_commands.add_parser("revoke", help="revoke an invite code (see list for ids)")
     revoke.add_argument("id", type=int)
 
+    calendar = commands.add_parser("calendar", help="list calendars, move one to another invite")
+    calendar_commands = calendar.add_subparsers(dest="calendar_command", required=True)
+    calendar_commands.add_parser("list", help="list calendars with their invite")
+    move = calendar_commands.add_parser(
+        "move", help="put a calendar on another invite (see calendar list and invite list)"
+    )
+    move.add_argument("id", type=int, help="the calendar")
+    move.add_argument("--invite", type=int, required=True, help="the invite it should be on")
+
     resolve = commands.add_parser("resolve", help="resolve one song link and print every platform")
     resolve.add_argument("url")
     resolve.add_argument("--country", default="us")
@@ -315,6 +386,10 @@ def main(argv: list[str] | None = None) -> None:
             asyncio.run(invite_revoke(load_settings(), args.id))
         case "invite":
             asyncio.run(invite_list(load_settings()))
+        case "calendar" if args.calendar_command == "move":
+            asyncio.run(calendar_move(load_settings(), args.id, args.invite))
+        case "calendar":
+            asyncio.run(calendar_list(load_settings()))
         case "resolve":
             asyncio.run(resolve_once(args.url, args.country))
         case "relink":
