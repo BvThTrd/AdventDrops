@@ -1,4 +1,6 @@
+import asyncio
 import secrets
+from collections import defaultdict
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -16,6 +18,7 @@ from app.config import Keys, Settings
 from app.db import sqlite_url
 from app.main import create_app
 from app.models import Base
+from app.routes import creator
 
 ADMIN_PASSWORD = "correct horse battery staple"
 TOTP_SECRET = pyotp.random_base32()
@@ -47,6 +50,14 @@ def create_schema(settings: Settings) -> None:
 def fast_pow(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(pow, "BASE_DIFFICULTY", 200)
     monkeypatch.setattr(pow, "MAX_DIFFICULTY", 6400)
+
+
+@pytest.fixture(autouse=True)
+def fresh_calendar_locks(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The server keeps one lock per calendar for its whole life, on its one event loop. Each test
+    runs its own loop and numbers calendars from 1 again, so it starts with locks of its own: a
+    lock an earlier test had to wait on stays tied to that test's loop."""
+    monkeypatch.setattr(creator, "_calendar_locks", defaultdict(asyncio.Lock))
 
 
 @pytest.fixture

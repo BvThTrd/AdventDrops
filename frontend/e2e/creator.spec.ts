@@ -7,7 +7,7 @@ test('a creator builds, previews and publishes a calendar', async ({ page }, tes
   await page.getByRole('link', { name: 'Create a calendar' }).click()
 
   await page.getByLabel('Title').fill(title)
-  await page.getByLabel('From').fill('Kiki')
+  await page.getByLabel('From').fill('John')
   await page.getByLabel('Number of days').fill('5')
   await page.getByRole('button', { name: 'Create the calendar' }).click()
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
@@ -58,7 +58,7 @@ test('a long pasted link never widens the page while it is looked up', async ({ 
   await page.goto(`/join#${state().inviteCode}`)
   await page.getByRole('link', { name: 'Create a calendar' }).click()
   await page.getByLabel('Title').fill('Long links')
-  await page.getByLabel('From').fill('Kiki')
+  await page.getByLabel('From').fill('John')
   await page.getByRole('button', { name: 'Create the calendar' }).click()
   await expect(page.getByText('0/24 songs')).toBeVisible()
   await page.route('**/api/calendars/*/tracks', async (route) => {
@@ -85,7 +85,7 @@ test('a song shows once, however late its reply comes and however often it is pa
   await page.goto(`/join#${state().inviteCode}`)
   await page.getByRole('link', { name: 'Create a calendar' }).click()
   await page.getByLabel('Title').fill('Slow replies')
-  await page.getByLabel('From').fill('Kiki')
+  await page.getByLabel('From').fill('John')
   await page.getByLabel('Number of days').fill('5')
   await page.getByRole('button', { name: 'Create the calendar' }).click()
   await expect(page.getByText('0/5 songs')).toBeVisible()

@@ -34,7 +34,7 @@ function summaryWith(tracks: Track[], status: CalendarSummary['status'] = 'draft
     track_count: tracks.length,
     placed_count: tracks.filter((track) => track.day !== null).length,
     title: 'Noel',
-    from_name: 'Kiki',
+    from_name: 'John',
     message: '',
     start_date: '2026-12-01',
     day_count: 24,

@@ -57,8 +57,8 @@ test('creator screens', async ({ page }, testInfo) => {
 
   await page.getByRole('link', { name: 'Create a calendar' }).click()
   await shot(page, '03-new-calendar', project)
-  await page.getByLabel('Title').fill('Noel chez Kiki')
-  await page.getByLabel('From').fill('Kiki')
+  await page.getByLabel('Title').fill('Noel chez John')
+  await page.getByLabel('From').fill('John')
   await page.getByLabel('Number of days').fill('12')
   await page.getByRole('button', { name: 'Create the calendar' }).click()
   // Each lookup is held a moment, to see the paste box while it searches.
@@ -91,9 +91,9 @@ test('creator screens', async ({ page }, testInfo) => {
   await shot(page, '04-studio', project, true)
 
   await page.goto('/my')
-  await expect(page.getByText('Noel chez Kiki').first()).toBeVisible()
+  await expect(page.getByText('Noel chez John').first()).toBeVisible()
   await shot(page, '07-my-calendars', project)
-  await page.getByRole('listitem').filter({ hasText: 'Noel chez Kiki' }).first().getByRole('link', { name: 'Stats' }).click()
+  await page.getByRole('listitem').filter({ hasText: 'Noel chez John' }).first().getByRole('link', { name: 'Stats' }).click()
   await expect(page.getByText('No opens yet.', { exact: false })).toBeVisible()
   await shot(page, '07b-stats-empty', project)
 
@@ -112,8 +112,8 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
   const created = await page.request.post('/api/calendars', {
     headers,
     data: {
-      title: 'Les 24 jours de Camille',
-      from_name: 'Kiki',
+      title: 'Les 24 jours de Michelle',
+      from_name: 'John',
       message: 'One song a day until Christmas. Some are ours, some are new. Open them in order or catch up on the weekend.',
       start_date: montrealDate(7),
       day_count: 24,
@@ -132,7 +132,7 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
   const context = await browser.newContext({ baseURL, viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, locale: 'en-US', timezoneId: 'America/Montreal' })
   const friend = await context.newPage()
   await friend.goto(`/c/${slug}`)
-  await expect(friend.getByRole('heading', { name: 'Les 24 jours de Camille' })).toBeVisible()
+  await expect(friend.getByRole('heading', { name: 'Les 24 jours de Michelle' })).toBeVisible()
   await shot(friend, '08-friend-intro', project, true)
   await friend.getByText('Deezer', { exact: true }).click()
   await shot(friend, '08b-friend-intro-picked', project)
@@ -207,7 +207,7 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
   // A finale whose name is long: the headliner keeps its height and breaks onto two lines.
   const finale = await page.request.post('/api/calendars', {
     headers,
-    data: { title: 'Two nights', from_name: 'Kiki', message: '', start_date: montrealDate(1), day_count: 2 },
+    data: { title: 'Two nights', from_name: 'John', message: '', start_date: montrealDate(1), day_count: 2 },
   })
   const finaleId = (await finale.json()).id as number
   for (const url of ['https://www.deezer.com/track/401', 'https://www.deezer.com/track/402']) {
@@ -247,7 +247,7 @@ test('friend screens', async ({ page, browser, baseURL }, testInfo) => {
   await page.getByRole('region', { name: 'Song by song' }).screenshot({ path: `${directory}/17e-stats-songs-${project}.png` })
 
   await page.goto(`/studio/${id}/preview?as_of=${montrealDate(3)}`)
-  await expect(page.getByRole('heading', { name: 'Les 24 jours de Camille' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Les 24 jours de Michelle' })).toBeVisible()
   await shot(page, '14-studio-preview', project)
   await context.close()
 })
@@ -263,7 +263,7 @@ test('console screens', async ({ page }, testInfo) => {
   const invites: [string, string][] = [
     ['Family', '3'],
     ['Work team', '5'],
-    ['Alix', '1'],
+    ['Michelle', '1'],
   ]
   for (const [index, [label, uses]] of invites.entries()) {
     if (index > 0) await page.getByRole('button', { name: 'Create another invite' }).click()
@@ -279,10 +279,10 @@ test('console screens', async ({ page }, testInfo) => {
   await expect(row('Work team').getByRole('img', { name: 'QR code of the invite link' })).toBeVisible()
   await shot(page, 'console-code', project, true)
 
-  await row('Alix').getByRole('button', { name: 'Revoke' }).click()
+  await row('Michelle').getByRole('button', { name: 'Revoke' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await shot(page, 'console-revoke', project)
   await page.getByRole('dialog').getByRole('button', { name: 'Revoke the invite' }).click()
-  await expect(row('Alix').getByText('Revoked')).toBeVisible()
+  await expect(row('Michelle').getByText('Revoked')).toBeVisible()
   await shot(page, 'console-list', project, true)
 })

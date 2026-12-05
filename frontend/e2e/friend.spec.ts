@@ -13,7 +13,7 @@ async function publishedCalendar(page: Page, baseURL: string): Promise<string> {
   const headers = { origin: baseURL }
   const created = await page.request.post('/api/calendars', {
     headers,
-    data: { title: 'Friends 2026', from_name: 'Kiki', message: 'Merry everything!', start_date: montrealDate(2), day_count: 5 },
+    data: { title: 'Friends 2026', from_name: 'John', message: 'Merry everything!', start_date: montrealDate(2), day_count: 5 },
   })
   expect(created.status()).toBe(201)
   const { id } = await created.json()

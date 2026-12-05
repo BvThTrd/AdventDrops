@@ -12,7 +12,7 @@ test('a friend rates a song, keeps the score, and the creator sees it', async ({
   const headers = { origin: baseURL ?? '' }
   const created = await page.request.post('/api/calendars', {
     headers,
-    data: { title: 'Rated 2026', from_name: 'Kiki', start_date: montrealDate(2), day_count: 5 },
+    data: { title: 'Rated 2026', from_name: 'John', start_date: montrealDate(2), day_count: 5 },
   })
   expect(created.status()).toBe(201)
   const { id } = await created.json()

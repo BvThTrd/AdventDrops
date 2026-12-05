@@ -82,7 +82,7 @@ async def test_calendar_page_gets_escaped_open_graph_tags(
         Calendar(
             slug="AbCdEfGh1234",
             title='Noel "drops" <script>alert(1)</script>',
-            from_name="Kiki & co",
+            from_name="John & co",
             start_date=date(2026, 12, 1),
             day_count=24,
             status="published",
@@ -93,7 +93,7 @@ async def test_calendar_page_gets_escaped_open_graph_tags(
     assert response.status_code == 200
     assert "<script>alert(1)</script>" not in response.text
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in response.text
-    assert "A musical advent calendar from Kiki &amp; co" in response.text
+    assert "A musical advent calendar from John &amp; co" in response.text
     assert 'content="https://testserver/c/AbCdEfGh1234"' in response.text
 
 

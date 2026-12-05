@@ -78,7 +78,7 @@ async def test_the_admin_creates_reveals_and_revokes_invites(
         assert (await sign_in(admin)).status_code == 200
 
     created = await admin.post(
-        "/api/admin/invites", json={"label": "Alix", "uses": 3, "expires": "2099-12-31"}
+        "/api/admin/invites", json={"label": "Michelle", "uses": 3, "expires": "2099-12-31"}
     )
     assert created.status_code == 201, created.text
     body = created.json()
@@ -89,7 +89,7 @@ async def test_the_admin_creates_reveals_and_revokes_invites(
     invite_id = body["invite"]["id"]
 
     listed = (await admin.get("/api/admin/invites")).json()
-    assert [invite["label"] for invite in listed] == ["Alix"]
+    assert [invite["label"] for invite in listed] == ["Michelle"]
     assert (await admin.get(f"/api/admin/invites/{invite_id}/code")).json()["code"] == code
     qr = await admin.get(f"/api/admin/invites/{invite_id}/qr.svg")
     assert qr.headers["content-type"] == "image/svg+xml"
