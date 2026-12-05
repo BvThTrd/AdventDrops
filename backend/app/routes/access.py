@@ -37,12 +37,24 @@ async def join(
         await guard.fail_attempt(db, request, ip, "invite_failed", reason)
         raise AppError(400, "invite_invalid", "This code does not work.")
     session = await creator_sessions.load_session(db, request)
+    detail = f"invite={invite.id} {reason}"
     if session is None:
         session, token = await creator_sessions.create_session(db, request, invite.id)
         creator_sessions.set_session_cookie(response, token)
-    else:
+    elif session.invite_id != invite.id:
+        current = await db.get(InviteCode, session.invite_id) if session.invite_id else None
+        # A browser holds one invite: opening someone else's link must not swap it silently.
+        if current is not None and current.revoked_at is None:
+            if not body.switch:
+                raise AppError(
+                    409,
+                    "invite_switch",
+                    "This browser already uses another invite.",
+                    extra={"current": current.label, "invite": invite.label},
+                )
+            detail += f" switched from invite={current.id}"
         session.invite_id = invite.id
-    audit.record(db, request, "invite_ok", f"invite={invite.id} {reason}")
+    audit.record(db, request, "invite_ok", detail)
     await db.commit()
     if reason == "manage_only":
         return SessionOut(active=True, has_invite=True)

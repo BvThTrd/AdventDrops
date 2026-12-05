@@ -20,6 +20,8 @@ day), add a personal note per song, and preview any date with a slider to see ex
 will see. Drafts save as you go: a calendar can be published with empty days (friends see them as
 TBD) and finished later. An invite belongs to one person, so every device signed in with the same
 code (the QR code in My calendars moves it to a phone) sees the same calendars, drafts included.
+A browser holds one invite at a time: opening another invite's link first asks whether to switch,
+naming both invites.
 Publishing gives a share link (with a QR code) for friends and a private edit link that also
 works without the invite. Once a calendar is published, a Stats button (in the studio and in My
 calendars) opens its stats page: how many times each day was opened, the overall score, how the
@@ -168,6 +170,7 @@ Everyday commands:
 | Follow the logs | `docker compose logs -f app` |
 | Find links for songs still on search links | `docker compose exec app python -m app.cli relink --dry-run` to list, then without `--dry-run` to save. Links pasted by hand are kept |
 | Create, list or revoke invites | the admin console at `/admin/`, or `docker compose exec app python -m app.cli invite create --label "Work" --uses 5`, `... invite list`, `... invite revoke <id>` |
+| Put a calendar on another invite | `docker compose exec app python -m app.cli calendar list` and `... invite list` for the ids, then `... calendar move <calendar id> --invite <invite id>`. The old invite gets its calendar back, the new one counts it |
 | Copy the daily backups out | `docker compose cp backup:/backups ./backups` |
 | Change the port later | edit `PORT` in `.env` (and `PUBLIC_BASE_URL` too if you browse `http://127.0.0.1` directly), then `docker compose up -d` |
 | Stop everything | `docker compose down` (your data stays in the `data` volume) |
@@ -261,7 +264,11 @@ Good to know:
 uv run python -m app.cli invite create --label "Family" --uses 5 --prefix NOEL --expires 2026-12-31
 uv run python -m app.cli invite list
 uv run python -m app.cli invite revoke 3
+uv run python -m app.cli calendar list
+uv run python -m app.cli calendar move 7 --invite 1
 ```
+
+`calendar move` puts a calendar made with the wrong invite back on the right one.
 
 Or from the browser: the admin console at `https://<your-site>/admin/` lists every invite with its
 uses left and calendars, creates one (its link and QR code show at once), shows a code again and

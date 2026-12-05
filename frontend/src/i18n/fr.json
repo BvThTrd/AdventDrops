@@ -25,7 +25,13 @@
     "myCalendars": "Mes calendriers",
     "cookieBlocked": "Ton navigateur a refus\u00e9 le cookie de connexion : impossible de continuer depuis cette adresse. Ouvre le site en https://, ou \u00e0 l'adresse http://127.0.0.1 avec un tunnel SSH.",
     "welcomeBack": "Te revoil\u00e0 !",
-    "manageOnly": "Cette invitation ne permet plus d'en cr\u00e9er, mais tous tes calendriers sont l\u00e0."
+    "manageOnly": "Cette invitation ne permet plus d'en cr\u00e9er, mais tous tes calendriers sont l\u00e0.",
+    "switch": {
+      "title": "Changer d'invitation ?",
+      "body": "Ce navigateur utilise d\u00e9j\u00e0 l'invitation \u00ab {{current}} \u00bb. Ce lien est l'invitation \u00ab {{invite}} \u00bb : si tu changes, les calendriers que tu cr\u00e9eras ensuite compteront sur \u00ab {{invite}} \u00bb. Ton lien \u00ab {{current}} \u00bb te ram\u00e8ne.",
+      "confirm": "Passer \u00e0 \u00ab {{invite}} \u00bb",
+      "keep": "Garder \u00ab {{current}} \u00bb"
+    }
   },
   "edit": {
     "title": "Ouverture de ton calendrier",

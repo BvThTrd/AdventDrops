@@ -7,6 +7,8 @@ import { forgetInvite, rememberedInvite, rememberInvite } from '../inviteMemory'
 import { describeError, proveWork, type SessionInfo } from '../session'
 
 type Props = { initialCode?: string; autoSubmit?: boolean; onJoined?: () => void }
+/** This browser already uses another invite: the person says whether to leave it for this one. */
+type Switch = { code: string; current: string; invite: string }
 
 export function InviteForm({ initialCode = '', autoSubmit = false, onJoined }: Props) {
   const { t } = useTranslation()
@@ -14,10 +16,11 @@ export function InviteForm({ initialCode = '', autoSubmit = false, onJoined }: P
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [joined, setJoined] = useState<SessionInfo | null>(null)
+  const [switching, setSwitching] = useState<Switch | null>(null)
   const autoSubmitted = useRef(false)
   const state = codeState(code)
 
-  const submit = async (raw: string) => {
+  const submit = async (raw: string, confirmSwitch = false) => {
     const parsed = parseInviteCode(raw)
     if (!parsed) {
       setError(t('join.typo'))
@@ -29,7 +32,7 @@ export function InviteForm({ initialCode = '', autoSubmit = false, onJoined }: P
       const pow = await proveWork('join')
       const result = await api<SessionInfo>('/join', {
         method: 'POST',
-        json: { code: parsed.display, pow },
+        json: { code: parsed.display, pow, ...(confirmSwitch ? { switch: true } : {}) },
       })
       if (!(await api<SessionInfo>('/session')).active) {
         setError(t('join.cookieBlocked'))
@@ -39,6 +42,10 @@ export function InviteForm({ initialCode = '', autoSubmit = false, onJoined }: P
       setJoined(result)
       onJoined?.()
     } catch (caught) {
+      if (caught instanceof ApiError && caught.code === 'invite_switch') {
+        setSwitching({ code: parsed.display, current: String(caught.body.current ?? ''), invite: String(caught.body.invite ?? '') })
+        return
+      }
       const invalid = caught instanceof ApiError && caught.code === 'invite_invalid'
       if (invalid && rememberedInvite() === parsed.display) forgetInvite()
       setError(invalid ? t('join.invalid') : describeError(caught, t))
@@ -71,6 +78,34 @@ export function InviteForm({ initialCode = '', autoSubmit = false, onJoined }: P
           )}
           <Link to="/my" className={`${joined.can_create ? 'btn-ghost' : 'btn-primary'} min-h-13 flex-1 text-base sm:flex-none`}>
             {t('join.myCalendars')}
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  if (switching !== null) {
+    const names = { current: switching.current, invite: switching.invite }
+    return (
+      <div>
+        <h2 className="type-title text-[clamp(1.9rem,6vw,2.6rem)]">{t('join.switch.title')}</h2>
+        <p className="mt-4 text-lg leading-relaxed text-body">{t('join.switch.body', names)}</p>
+        {error && (
+          <p className="mt-3 text-sm text-alert" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button
+            type="button"
+            className="btn-primary min-h-13 flex-1 text-base sm:flex-none"
+            disabled={working}
+            onClick={() => void submit(switching.code, true)}
+          >
+            {working ? t('join.checking') : t('join.switch.confirm', names)}
+          </button>
+          <Link to="/my" className="btn-ghost min-h-13 flex-1 text-base sm:flex-none">
+            {t('join.switch.keep', names)}
           </Link>
         </div>
       </div>

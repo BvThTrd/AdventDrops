@@ -106,6 +106,11 @@ to a shareable link in minutes.
   the same link written another way or from a platform where the lookup is sure it is the same
   song, says "already in" and adds nothing. A slow lookup pasted a second time no longer doubles a
   song, and the studio list stays right whatever order the server's replies come back in.
+- A browser holds one invite and never swaps it silently (user report, 2026-12-04: a calendar
+  landed on a friend's invite after its link was opened in the creator's own browser). Opening
+  another invite's link asks first and names both invites, so an invite's name is no longer
+  private to the admin: its holder sees it at that moment. `calendar move` fixes a calendar
+  already made with the wrong invite.
 
 ## Evidence on Hand
 

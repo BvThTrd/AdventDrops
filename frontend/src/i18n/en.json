@@ -25,7 +25,13 @@
     "myCalendars": "My calendars",
     "cookieBlocked": "Your browser refused the sign-in cookie, so you cannot continue from this address. Open the site over https://, or at http://127.0.0.1 through an SSH tunnel.",
     "welcomeBack": "Welcome back!",
-    "manageOnly": "This invite has no calendar left to create, but all your calendars are here."
+    "manageOnly": "This invite has no calendar left to create, but all your calendars are here.",
+    "switch": {
+      "title": "Switch invites?",
+      "body": "This browser already uses the invite \u201c{{current}}\u201d. This link is the invite \u201c{{invite}}\u201d: if you switch, the calendars you create next count on \u201c{{invite}}\u201d. Your \u201c{{current}}\u201d link brings you back.",
+      "confirm": "Switch to \u201c{{invite}}\u201d",
+      "keep": "Keep \u201c{{current}}\u201d"
+    }
   },
   "edit": {
     "title": "Opening your calendar",

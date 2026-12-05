@@ -25,7 +25,7 @@
     "create": {
       "title": "New invite",
       "label": "Who is it for?",
-      "labelHint": "A name only you see, like Alix or Work team.",
+      "labelHint": "A name like Alix or Work team. Its holder sees it only when switching from another invite.",
       "uses": "Calendars it can create",
       "prefix": "Prefix",
       "prefixHint": "2 to 10 letters, at the start of the code.",

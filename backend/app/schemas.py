@@ -57,6 +57,8 @@ class PowChallengeOut(BaseModel):
 class JoinIn(RequestModel):
     code: str = Field(min_length=1, max_length=64)
     pow: PowSolution
+    # Set once the person said yes to leaving the invite this browser already uses.
+    switch: bool = False
 
 
 class SessionOut(BaseModel):

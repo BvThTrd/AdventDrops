@@ -25,7 +25,7 @@
     "create": {
       "title": "Nouvelle invitation",
       "label": "Pour qui ?",
-      "labelHint": "Un nom que toi seul vois, comme Alix ou \u00c9quipe.",
+      "labelHint": "Un nom comme Alix ou \u00c9quipe. La personne le voit seulement si elle change d'invitation.",
       "uses": "Calendriers qu'elle peut cr\u00e9er",
       "prefix": "Pr\u00e9fixe",
       "prefixHint": "2 \u00e0 10 lettres, au d\u00e9but du code.",

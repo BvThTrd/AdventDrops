@@ -1,9 +1,9 @@
 import { signInToConsole } from './console'
-import { expect, overflowOf, test } from './fixtures'
+import { expect, overflowOf, state, test } from './fixtures'
 
 test('the admin signs in at /admin with a password and a code, then creates and revokes an invite', async ({ page }, testInfo) => {
   test.setTimeout(90_000)
-  const label = `Alix ${testInfo.project.name}`
+  const label = `Michelle ${testInfo.project.name}`
   await page.goto('/admin')
   await expect(page).toHaveURL(/\/admin\/$/)
   await expect(page.getByRole('heading', { name: 'Console' })).toBeVisible()
@@ -26,6 +26,19 @@ test('the admin signs in at /admin with a password and a code, then creates and 
   await expect(page.getByLabel('Invite link')).toHaveValue(/\/join#NOEL-/)
   // Nothing in the console may push the page sideways, on a phone least of all.
   expect(await overflowOf(page)).toBeLessThanOrEqual(0)
+
+  // The admin tries the new link in a browser signed in with their own invite: it asks first.
+  const link = await page.getByLabel('Invite link').inputValue()
+  const own = await page.context().newPage()
+  await own.goto(`/join#${state().inviteCode}`)
+  await expect(own.getByText("You're in!")).toBeVisible()
+  await own.goto('/my')
+  await own.goto(link)
+  await expect(own.getByRole('heading', { name: 'Switch invites?' })).toBeVisible()
+  await expect(own.getByText(`already uses the invite \u201cBrowser tests\u201d. This link is the invite \u201c${label}\u201d`)).toBeVisible()
+  await own.getByRole('link', { name: 'Keep \u201cBrowser tests\u201d' }).click()
+  await expect(own).toHaveURL(/\/my$/)
+  await own.close()
 
   const row = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: label }) })
   await expect(row.getByText('Active')).toBeVisible()
