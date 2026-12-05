@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test'
+import { test as base, expect, type Page } from '@playwright/test'
 
 export type E2EState = {
   adminPassword: string
@@ -32,5 +32,15 @@ export const test = base.extend<{ pageProblems: string[] }>({
     { auto: true },
   ],
 })
+
+/**
+ * How far the page reaches past the right edge of the screen, in CSS pixels. A phone widens its
+ * layout to hold anything too wide, and window.innerWidth grows with it, so measure against the
+ * device's own width.
+ */
+export async function overflowOf(page: Page): Promise<number> {
+  const width = await page.evaluate(() => document.documentElement.scrollWidth)
+  return width - (page.viewportSize()?.width ?? 0)
+}
 
 export { expect }

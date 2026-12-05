@@ -1,4 +1,4 @@
-import { expect, state, test } from './fixtures'
+import { expect, overflowOf, state, test } from './fixtures'
 
 test('a creator builds, previews and publishes a calendar', async ({ page }, testInfo) => {
   // Every test signs in with the same invite, so calendars from the other project share My calendars.
@@ -77,7 +77,7 @@ test('a long pasted link never widens the page while it is looked up', async ({ 
   await expect(finding.locator('svg')).toBeVisible()
   await expect(page.getByRole('listitem').filter({ hasText: 'searching' }).locator('svg')).toBeVisible()
   expect((await finding.boundingBox())?.width).toBe(idle?.width)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0)
   await expect(page.getByText('1/24 songs')).toBeVisible()
 })
 
