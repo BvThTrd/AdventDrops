@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api } from '../../shared/api'
 import type { CalendarSummary } from '../../shared/types'
 import { ChartIcon } from '../../shared/ui/icons'
 import { Modal } from '../../shared/ui/Modal'
+import { tabId } from '../../shared/ui/tabIds'
+import { TabPanel, Tabs } from '../../shared/ui/Tabs'
 import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { InviteForm } from '../components/InviteForm'
 import { errorText } from '../errorText'
+import { forgetReceived, loadOpened, loadReceived, type ReceivedCalendar } from '../friend/storage'
 import { forgetInvite, rememberedInvite } from '../inviteMemory'
 import { Layout } from '../Layout'
 import { useSession } from '../session'
@@ -15,13 +18,71 @@ import { creatorApi, formatRange } from './api'
 import { OtherDevice } from './OtherDevice'
 import { StatusMark } from './StatusMark'
 
+type Shelf = 'created' | 'received'
+
+function Separator() {
+  return (
+    <span className="text-faint" aria-hidden="true">
+      /
+    </span>
+  )
+}
+
+function ReceivedList({ calendars, onRemove }: { calendars: ReceivedCalendar[]; onRemove: (slug: string) => void }) {
+  const { t, i18n } = useTranslation()
+  return (
+    <>
+      <ul>
+        {calendars.length === 0 && <li className="border-b border-rule py-10 text-lg text-mute">{t('my.received.empty')}</li>}
+        {calendars.map((calendar) => (
+          <li key={calendar.slug} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-rule py-6">
+            <div className="min-w-0">
+              <h2 className="truncate text-[clamp(1.5rem,5vw,2.1rem)] font-semibold tracking-[-0.03em]">{calendar.title}</h2>
+              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-body">
+                {calendar.from_name.trim() && (
+                  <>
+                    <span>{t('my.received.from', { name: calendar.from_name })}</span>
+                    <Separator />
+                  </>
+                )}
+                <span className="tabular-nums">{formatRange(calendar.start_date, calendar.day_count, i18n.language)}</span>
+                <Separator />
+                <span className="tabular-nums">
+                  {t('my.received.opened', { opened: loadOpened(calendar.slug).size, total: calendar.day_count })}
+                </span>
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn-ghost"
+                aria-label={t('my.received.removeLabel', { title: calendar.title })}
+                onClick={() => onRemove(calendar.slug)}
+              >
+                {t('my.received.remove')}
+              </button>
+              <Link to={`/c/${calendar.slug}`} className="btn-primary min-w-24">
+                {t('my.received.open')}
+              </Link>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 max-w-2xl text-sm leading-relaxed text-faint">{t('my.received.hint')}</p>
+    </>
+  )
+}
+
 export function MyCalendars() {
   const { t, i18n } = useTranslation()
-  useDocumentTitle(t('my.title'))
+  const [search, setSearch] = useSearchParams()
+  const shelf: Shelf = search.get('tab') === 'received' ? 'received' : 'created'
+  useDocumentTitle(shelf === 'received' ? t('my.tabs.received') : t('my.title'), shelf === 'received' ? t('my.title') : null)
   const navigate = useNavigate()
   const { session, refresh } = useSession()
   const [calendars, setCalendars] = useState<CalendarSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [received, setReceived] = useState(loadReceived)
 
   useEffect(() => {
     if (!session?.active) return
@@ -35,7 +96,26 @@ export function MyCalendars() {
     void load()
   }, [session?.active, t])
 
+  // A calendar opened in another tab joins the list without a reload.
+  useEffect(() => {
+    const sync = () => setReceived(loadReceived())
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
+
   const [confirmForget, setConfirmForget] = useState(false)
+
+  // The tab lives in the address, so coming back from a received calendar lands on the same list.
+  const choose = (next: Shelf) => setSearch(next === 'received' ? { tab: 'received' } : {}, { replace: true })
+  // The creator opening their own share link is not someone sending them a calendar.
+  const mine = new Set(calendars?.map((calendar) => calendar.slug))
+  const sent = received.filter((calendar) => !mine.has(calendar.slug))
+  const remove = (slug: string) => {
+    forgetReceived(slug)
+    setReceived(loadReceived())
+    // The row and its button are gone: keep the keyboard on the list's tab instead of the page top.
+    document.getElementById(tabId('my', 'received'))?.focus()
+  }
 
   const forget = async () => {
     forgetInvite()
@@ -87,47 +167,63 @@ export function MyCalendars() {
           {error}
         </p>
       )}
-      <ul className="mt-10 border-t border-rule">
-        {calendars?.length === 0 && <li className="border-b border-rule py-10 text-lg text-mute">{t('my.empty')}</li>}
-        {calendars?.map((calendar) => (
-          <li key={calendar.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-rule py-6">
-            <div className="min-w-0">
-              <h2 className="truncate text-[clamp(1.5rem,5vw,2.1rem)] font-semibold tracking-[-0.03em]">{calendar.title}</h2>
-              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-body">
-                <StatusMark status={calendar.status} />
-                <span className="text-faint" aria-hidden="true">
-                  /
-                </span>
-                <span className="tabular-nums">{formatRange(calendar.start_date, calendar.day_count, i18n.language)}</span>
-                <span className="text-faint" aria-hidden="true">
-                  /
-                </span>
-                <span className="tabular-nums">{t('my.songs', { placed: calendar.placed_count, total: calendar.day_count })}</span>
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {calendar.published_at !== null && (
-                <Link to={`/studio/${calendar.id}/stats`} className="btn-ghost">
-                  <ChartIcon size={16} />
-                  {t('stats.button')}
-                </Link>
-              )}
-              {calendar.status === 'published' && (
-                <a className="btn-ghost" href={calendar.share_url}>
-                  {t('my.view')}
-                </a>
-              )}
-              <Link to={`/studio/${calendar.id}`} className="btn-primary min-w-24">
-                {t('my.edit')}
-              </Link>
-            </div>
-          </li>
-        ))}
-      </ul>
-      {session?.has_invite && <OtherDevice />}
-      <button type="button" onClick={() => setConfirmForget(true)} className="btn-danger mt-8">
-        {t('my.forget')}
-      </button>
+      {(calendars !== null || error !== null) && (
+        <Tabs
+          id="my"
+          className="mt-10"
+          tabs={[
+            { value: 'created', label: t('my.tabs.count', { label: t('my.tabs.created'), count: calendars?.length ?? 0 }) },
+            { value: 'received', label: t('my.tabs.count', { label: t('my.tabs.received'), count: sent.length }) },
+          ]}
+          value={shelf}
+          onChange={choose}
+        />
+      )}
+      {shelf === 'received' ? (
+        <TabPanel id="my" value="received">
+          {(calendars !== null || error !== null) && <ReceivedList calendars={sent} onRemove={remove} />}
+        </TabPanel>
+      ) : (
+        <TabPanel id="my" value="created">
+          <ul>
+            {calendars?.length === 0 && <li className="border-b border-rule py-10 text-lg text-mute">{t('my.empty')}</li>}
+            {calendars?.map((calendar) => (
+              <li key={calendar.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-rule py-6">
+                <div className="min-w-0">
+                  <h2 className="truncate text-[clamp(1.5rem,5vw,2.1rem)] font-semibold tracking-[-0.03em]">{calendar.title}</h2>
+                  <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-body">
+                    <StatusMark status={calendar.status} />
+                    <Separator />
+                    <span className="tabular-nums">{formatRange(calendar.start_date, calendar.day_count, i18n.language)}</span>
+                    <Separator />
+                    <span className="tabular-nums">{t('my.songs', { placed: calendar.placed_count, total: calendar.day_count })}</span>
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {calendar.published_at !== null && (
+                    <Link to={`/studio/${calendar.id}/stats`} className="btn-ghost">
+                      <ChartIcon size={16} />
+                      {t('stats.button')}
+                    </Link>
+                  )}
+                  {calendar.status === 'published' && (
+                    <a className="btn-ghost" href={calendar.share_url}>
+                      {t('my.view')}
+                    </a>
+                  )}
+                  <Link to={`/studio/${calendar.id}`} className="btn-primary min-w-24">
+                    {t('my.edit')}
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {session?.has_invite && <OtherDevice />}
+          <button type="button" onClick={() => setConfirmForget(true)} className="btn-danger mt-8">
+            {t('my.forget')}
+          </button>
+        </TabPanel>
+      )}
       {confirmForget && (
         <Modal title={t('my.forgetTitle')} closeLabel={t('common.close')} onClose={() => setConfirmForget(false)}>
           <p className="leading-relaxed text-body">{t('my.forgetBody')}</p>

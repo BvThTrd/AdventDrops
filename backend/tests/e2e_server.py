@@ -1,7 +1,7 @@
 """Runs the app for the browser tests.
 
 Playwright generates the throwaway secrets once per run and passes them in the environment
-(E2E_PORT, E2E_ADMIN_PASSWORD, E2E_TOTP_SECRET, E2E_INVITE_CODE), so the
+(E2E_PORT, E2E_ADMIN_PASSWORD, E2E_TOTP_SECRET, E2E_INVITE_CODE, E2E_FRIEND_INVITE_CODE), so the
 tests and the server share them without writing anything but a temporary database.
 """
 
@@ -75,17 +75,17 @@ async def fake_resolve(db: Any, resolver: Any, url: str, session_id: int, quota:
     }
 
 
-async def seed_invite(settings: Settings, raw_code: str) -> None:
+async def seed_invite(settings: Settings, raw_code: str, label: str) -> None:
     parsed = codes.parse(raw_code)
     if parsed is None:
-        raise SystemExit("E2E_INVITE_CODE is not a valid invite code")
+        raise SystemExit(f"The invite code for {label} is not valid")
     keys = Keys.from_settings(settings)
     engine = create_engine(settings.database_path)
     try:
         async with create_sessionmaker(engine)() as db:
             db.add(
                 InviteCode(
-                    label="Browser tests",
+                    label=label,
                     prefix=parsed.prefix,
                     code_hmac=codes.lookup_hmac(keys.invite_lookup, parsed.body),
                     code_enc=keys.invite_fernet.encrypt(parsed.display.encode()).decode(),
@@ -114,7 +114,9 @@ def main() -> None:
         }
     )
     migrate(settings)
-    asyncio.run(seed_invite(settings, os.environ["E2E_INVITE_CODE"]))
+    asyncio.run(seed_invite(settings, os.environ["E2E_INVITE_CODE"], "Browser tests"))
+    # Michelle creates with her own invite and receives the calendars the tests publish.
+    asyncio.run(seed_invite(settings, os.environ["E2E_FRIEND_INVITE_CODE"], "Michelle"))
     if os.environ.get("E2E_LIVE_RESOLVER") != "1":
         creator.resolve_for_creator = fake_resolve
         creator.remember = fake_remember

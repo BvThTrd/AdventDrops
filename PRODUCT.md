@@ -111,6 +111,12 @@ to a shareable link in minutes.
   another invite's link asks first and names both invites, so an invite's name is no longer
   private to the admin: its holder sees it at that moment. `calendar move` fixes a calendar
   already made with the wrong invite.
+- My calendars has two tabs, asked for by the user (2026-12-05): "Created" (the invite's
+  calendars) and "Received" (calendars opened from a link someone sent), so everything is in one
+  place. The received list lives in the browser, never on the server: the server does not learn
+  who follows which calendar, so "No tracking" holds. The creator's own share link is not listed,
+  "Remove" only takes a calendar off the list (its link brings it back), and an unavailable one
+  drops off by itself.
 
 ## Evidence on Hand
 

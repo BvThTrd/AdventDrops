@@ -5,6 +5,7 @@ import { api, ApiError } from '../../shared/api'
 import { platformLabel } from '../../shared/platforms'
 import type { FriendCalendar, PlatformKey, Tile, UnlockedTile } from '../../shared/types'
 import { Modal } from '../../shared/ui/Modal'
+import { TabPanel, Tabs } from '../../shared/ui/Tabs'
 import { useDocumentTitle } from '../../shared/useDocumentTitle'
 import { addDays, browserTimezone, creatorApi, formatDay } from '../creator/api'
 import { errorText } from '../errorText'
@@ -17,7 +18,16 @@ import { PlatformPicker } from './PlatformPicker'
 import { PosterTitle } from './PosterTitle'
 import { ReportDialog } from './ReportDialog'
 import { RevealOverlay } from './RevealOverlay'
-import { loadIntroSeen, loadOpened, loadPlatform, saveIntroSeen, saveOpened, savePlatform } from './storage'
+import {
+  forgetReceived,
+  loadIntroSeen,
+  loadOpened,
+  loadPlatform,
+  rememberReceived,
+  saveIntroSeen,
+  saveOpened,
+  savePlatform,
+} from './storage'
 import { nextUnlock, tileOrder } from './tiles'
 import { useOpenCounter } from './useOpenCounter'
 import { useRatings } from './useRatings'
@@ -97,10 +107,14 @@ export function FriendView({ slug, preview }: Props) {
         if (cancelled) return
         setCalendar(data)
         setOffset(Date.parse(data.server_now) - Date.now())
+        // My calendars lists what this browser was sent; the creator's preview is not a calendar received.
+        if (previewId === undefined) rememberReceived(data)
       } catch (caught) {
         if (cancelled) return
-        if (caught instanceof ApiError && caught.status === 404) setUnavailable(true)
-        else setError(errorText(caught, t))
+        if (caught instanceof ApiError && caught.status === 404) {
+          setUnavailable(true)
+          if (slug && previewId === undefined) forgetReceived(slug)
+        } else setError(errorText(caught, t))
       }
     }
     void load()
@@ -216,23 +230,17 @@ export function FriendView({ slug, preview }: Props) {
           <StatusLine tiles={calendar.tiles} opened={opened} now={now} onOpen={openTile} />
         </div>
       </header>
-      <div className="relative z-10 mt-10 flex gap-8 border-b border-rule" role="tablist">
-        {(['grid', 'drops'] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={tab === value}
-            onClick={() => setTab(value)}
-            className={`-mb-px min-h-11 border-b-2 pb-1 text-[0.95rem] font-semibold transition ${
-              tab === value ? 'border-white text-ink' : 'border-transparent text-mute hover:text-ink'
-            }`}
-          >
-            {value === 'grid' ? t('friend.tabs.calendar') : t('friend.tabs.drops', { count: opened.size })}
-          </button>
-        ))}
-      </div>
-      <div className="relative mt-12">
+      <Tabs
+        id="friend"
+        className="relative z-10 mt-10"
+        tabs={[
+          { value: 'grid', label: t('friend.tabs.calendar') },
+          { value: 'drops', label: t('friend.tabs.drops', { count: opened.size }) },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+      <TabPanel id="friend" value={tab} className="relative mt-12">
         {tab === 'grid' ? (
           <Lineup
             tiles={ordered}
@@ -252,7 +260,7 @@ export function FriendView({ slug, preview }: Props) {
             onShow={(tile) => setReveal({ tile, animate: false })}
           />
         )}
-      </div>
+      </TabPanel>
       <footer className="relative mt-16 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-rule pt-5 text-[0.95rem]">
         <p className="flex flex-1 flex-wrap items-center gap-x-3 text-body">
           {platform && <span>{t('friend.listenOn', { platform: platformLabel(platform) })}</span>}
