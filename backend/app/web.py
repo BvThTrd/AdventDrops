@@ -26,6 +26,7 @@ SPA_ROUTES = tuple(
         r"/privacy",
         r"/studio/\d{1,10}",
         r"/studio/\d{1,10}/preview",
+        r"/studio/\d{1,10}/stats",
         r"/c/[A-Za-z0-9]{12}",
     )
 )

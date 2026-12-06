@@ -6,7 +6,7 @@ function montrealDate(daysAgo: number): string {
   )
 }
 
-test('a friend rates a song, keeps the score, and the creator sees it', async ({ page, browser, baseURL }) => {
+test('a friend rates a song, keeps the score, and the creator sees it', async ({ page, browser, baseURL }, testInfo) => {
   await page.goto(`/join#${state().inviteCode}`)
   await expect(page.getByText("You're in!")).toBeVisible()
   const headers = { origin: baseURL ?? '' }
@@ -73,4 +73,25 @@ test('a friend rates a song, keeps the score, and the creator sees it', async ({
   await expect(songs.locator('tbody tr').first()).toContainText('E2E Song 501')
   await songs.locator('..').getByText('Most opened').click()
   await expect(songs.locator('tbody tr').first()).toContainText('E2E Song 503')
+
+  // Another friend rates day 1. Refreshing the stats page keeps it, with the new rating.
+  const other = await browser.newContext({ baseURL })
+  const rated1 = await other.request.put(`/api/c/${slug}/ratings/1?tz=America/Montreal`, { headers, data: { score: 2 } })
+  expect(rated1.status()).toBe(204)
+  await other.close()
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'Rated 2026' })).toBeVisible()
+  await expect(page.getByRole('region', { name: "Friends' ratings" })).toContainText('2 ratings from 2 friends')
+
+  // Pointing at a day reads that day out; on a phone the tapped day stays read out once the finger lifts.
+  const chart = page.getByRole('group', { name: /Average rating of each day/ })
+  const readout = page.locator('figure').filter({ has: chart }).locator('figcaption')
+  await chart.scrollIntoViewIfNeeded()
+  const box = await chart.boundingBox()
+  if (!box) throw new Error('the ratings chart is not on screen')
+  const dayThree = { x: box.x + box.width * 0.5, y: box.y + box.height * 0.5 }
+  if (testInfo.project.use.hasTouch) await page.touchscreen.tap(dayThree.x, dayThree.y)
+  else await page.mouse.move(dayThree.x, dayThree.y)
+  await expect(readout).toContainText('Day 3')
+  await expect(readout).toContainText('5.0')
 })

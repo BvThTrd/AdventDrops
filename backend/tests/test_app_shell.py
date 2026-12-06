@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from pathlib import Path
 
@@ -59,10 +60,25 @@ async def test_admin_page_is_served_at_admin_without_referrer(client: AsyncClien
     assert "frame-src 'none'" in page.headers["content-security-policy"]
 
 
-@pytest.mark.parametrize(
-    "path", ["/", "/join", "/edit", "/my", "/new", "/privacy", "/studio/3", "/studio/3/preview"]
-)
+APP_ROUTES = Path(__file__).resolve().parents[2] / "frontend" / "src" / "public" / "App.tsx"
+SAMPLE_PARAMS = {":id": "3", ":slug": "AbCdEfGh1234"}
+
+
+def app_paths() -> list[str]:
+    """Every page the public app routes to, with sample values in place of its parameters."""
+    paths = re.findall(r'<Route path="([^"*]+)"', APP_ROUTES.read_text(encoding="utf-8"))
+    for param, sample in SAMPLE_PARAMS.items():
+        paths = [path.replace(param, sample) for path in paths]
+    return paths
+
+
+def test_the_app_routes_are_found() -> None:
+    assert {"/", "/my", "/studio/3/stats", "/c/AbCdEfGh1234"} <= set(app_paths())
+
+
+@pytest.mark.parametrize("path", app_paths())
 async def test_spa_routes_serve_the_public_page(client: AsyncClient, path: str) -> None:
+    # Loading or refreshing any page of the app gets the app, never the not-found page.
     response = await client.get(path)
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
