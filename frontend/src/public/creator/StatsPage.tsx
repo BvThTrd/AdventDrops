@@ -17,6 +17,16 @@ const sectionClass = 'mt-12 border-t border-rule pt-6'
 const headingClass = 'text-xl font-semibold tracking-[-0.02em] text-ink'
 const heroClass = 'type-title text-[clamp(4.5rem,13vw,6rem)] leading-none'
 
+/** A section with nothing in it yet says so plainly, then what will fill it. */
+function Empty({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="mt-6 max-w-xl">
+      <p className="type-title text-[clamp(1.75rem,5vw,2.5rem)] leading-tight text-ink">{title}</p>
+      <p className="mt-3 text-sm leading-relaxed text-mute">{children}</p>
+    </div>
+  )
+}
+
 type AxisMark = { at: number; mark: ReactNode }
 
 type DayBarsProps = {
@@ -142,7 +152,7 @@ function OpensSection({ calendar, stats, trackOn }: SectionProps) {
         {t('stats.opens.title')}
       </h2>
       {stats.opens === 0 ? (
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-mute">{t('stats.opens.empty')}</p>
+        <Empty title={t('stats.opens.emptyTitle')}>{t('stats.opens.empty')}</Empty>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div>
@@ -220,7 +230,7 @@ function RatingsSection({ calendar, stats, trackOn }: SectionProps) {
         {t('stats.ratings.title')}
       </h2>
       {overall.count === 0 || overall.average === null ? (
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-mute">{t('stats.ratings.empty')}</p>
+        <Empty title={t('stats.ratings.emptyTitle')}>{t('stats.ratings.empty')}</Empty>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div>
@@ -294,11 +304,14 @@ function SongTable({ calendar, stats }: { calendar: CalendarDetail; stats: Calen
           <Segmented name="stats-order" options={['order', 'opened', 'best'] as const} value={order} label={(option) => t(`stats.songs.sort.${option}`)} onChange={setOrder} />
         </div>
       </div>
+      {stats.overall.count === 0 && (
+        <p className="mt-4 max-w-xl border-l-2 border-rule-strong pl-3 text-sm leading-relaxed text-body">{t('stats.songs.noRatings')}</p>
+      )}
       <table className="mt-4 w-full text-left">
         <caption className="sr-only">{t('stats.songs.caption')}</caption>
         <thead className="type-meta">
           <tr className="border-b border-rule">
-            <th scope="col" className="w-10 py-2 pl-1 text-left [font-weight:inherit]">
+            <th scope="col" className="w-10 py-2 pr-3 pl-1 text-left [font-weight:inherit]">
               {t('stats.songs.columns.day')}
             </th>
             <th scope="col" className="py-2 pr-3 text-left [font-weight:inherit]">
@@ -320,7 +333,7 @@ function SongTable({ calendar, stats }: { calendar: CalendarDetail; stats: Calen
             const opens = entry?.opens ?? 0
             return (
               <tr key={track.id} className="border-b border-rule">
-                <td className="py-3 pl-1 align-middle text-sm font-semibold text-mute tabular-nums">{track.day === null ? '-' : pad(track.day)}</td>
+                <td className="py-3 pr-3 pl-1 align-middle text-sm font-semibold text-mute tabular-nums">{track.day === null ? '-' : pad(track.day)}</td>
                 <td className="max-w-0 py-3 pr-3 align-middle">
                   <span className="block truncate font-semibold tracking-[-0.01em] text-ink">{track.title}</span>
                   <span className="block truncate text-sm text-mute">{track.artist}</span>

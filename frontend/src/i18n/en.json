@@ -353,12 +353,13 @@
     "chartHint": "Hover or tap a day",
     "opens": {
       "title": "Opens",
+      "emptyTitle": "No opens yet",
       "unit_one": "open",
       "unit_other": "opens",
       "days_one": "Across {{count}} day.",
       "days_other": "Across {{count}} days.",
       "how": "Each browser counts once per day and your own visits are left out. Nothing says who opened what.",
-      "empty": "No opens yet. Each time a friend opens a day for the first time, it counts here.",
+      "empty": "Each time a friend opens a day for the first time, it counts here.",
       "perDay": "Opens by day",
       "chartLabel": "Opens of each day. Use the arrow keys to move between days. The table below lists every value.",
       "count_one": "{{count}} open",
@@ -367,7 +368,8 @@
     },
     "ratings": {
       "title": "Friends' ratings",
-      "empty": "No ratings yet. Friends rate each song from its card, from a shivering face to a flame. You will see the scores here, never who gave them.",
+      "emptyTitle": "No ratings yet",
+      "empty": "Friends rate each song from its card, from a shivering face to a flame. You will see the scores here, never who gave them.",
       "votes_one": "{{count}} rating",
       "votes_other": "{{count}} ratings",
       "friends_one": "{{count}} friend",
@@ -382,6 +384,7 @@
     "songs": {
       "title": "Song by song",
       "caption": "Opens, average rating and number of ratings for each song",
+      "noRatings": "No one has rated a song yet: the Average column and Top rated fill in with the first rating.",
       "sort": {
         "order": "By day",
         "opened": "Most opened",

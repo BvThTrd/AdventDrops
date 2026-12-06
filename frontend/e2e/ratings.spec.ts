@@ -30,8 +30,8 @@ test('a friend rates a song, keeps the score, and the creator sees it', async ({
   await page.getByRole('link', { name: 'Stats' }).click()
   await expect(page).toHaveURL(new RegExp(`/studio/${id}/stats$`))
   await expect(page).toHaveTitle('Stats \u00b7 Rated 2026')
-  await expect(page.getByText('No opens yet.', { exact: false })).toBeVisible()
-  await expect(page.getByText('No ratings yet.', { exact: false })).toBeVisible()
+  await expect(page.getByText('No opens yet', { exact: true })).toBeVisible()
+  await expect(page.getByText('No ratings yet', { exact: true })).toBeVisible()
 
   const context = await browser.newContext({ locale: 'en-US', timezoneId: 'America/Montreal' })
   const friend = await context.newPage()
