@@ -353,12 +353,13 @@
     "chartHint": "Survole ou touche un jour",
     "opens": {
       "title": "Ouvertures",
+      "emptyTitle": "Pas encore d'ouvertures",
       "unit_one": "ouverture",
       "unit_other": "ouvertures",
       "days_one": "Sur {{count}} jour.",
       "days_other": "Sur {{count}} jours.",
       "how": "Chaque navigateur compte une fois par jour et tes propres visites ne comptent pas. Rien ne dit qui a ouvert quoi.",
-      "empty": "Pas encore d'ouvertures. Chaque fois qu'un ami ouvre un jour pour la premi\u00e8re fois, \u00e7a compte ici.",
+      "empty": "Chaque fois qu'un ami ouvre un jour pour la premi\u00e8re fois, \u00e7a compte ici.",
       "perDay": "Ouvertures par jour",
       "chartLabel": "Ouvertures de chaque jour. Les fl\u00e8ches du clavier passent d'un jour \u00e0 l'autre. Le tableau dessous donne toutes les valeurs.",
       "count_one": "{{count}} ouverture",
@@ -367,7 +368,8 @@
     },
     "ratings": {
       "title": "Notes des amis",
-      "empty": "Pas encore de notes. Tes amis notent chaque son depuis sa carte, du visage qui grelotte \u00e0 la flamme. Tu verras les notes ici, jamais qui les a donn\u00e9es.",
+      "emptyTitle": "Pas encore de notes",
+      "empty": "Tes amis notent chaque son depuis sa carte, du visage qui grelotte \u00e0 la flamme. Tu verras les notes ici, jamais qui les a donn\u00e9es.",
       "votes_one": "{{count}} note",
       "votes_other": "{{count}} notes",
       "friends_one": "{{count}} ami",
@@ -382,6 +384,7 @@
     "songs": {
       "title": "Son par son",
       "caption": "Ouvertures, note moyenne et nombre de notes de chaque son",
+      "noRatings": "Personne n'a encore not\u00e9 de son : la colonne Moyenne et le tri Mieux not\u00e9s se rempliront d\u00e8s la premi\u00e8re note.",
       "sort": {
         "order": "Par jour",
         "opened": "Plus ouverts",
