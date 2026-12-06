@@ -164,3 +164,26 @@ test('a creator duplicates a calendar: same songs and settings, a numbered title
   await expect(page.getByRole('button', { name: /^E2E Song 501 Test Artist/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /^E2E Song 502 Test Artist/ })).toBeVisible()
 })
+
+test('a creator renames a calendar from its settings in the studio', async ({ page, baseURL }, testInfo) => {
+  const title = `Rename me ${testInfo.project.name}`
+  await page.goto(`/join#${state().inviteCode}`)
+  await expect(page.getByText("You're in!")).toBeVisible()
+  const created = await page.request.post('/api/calendars', {
+    headers: { origin: baseURL ?? '' },
+    data: { title, from_name: 'John', start_date: '2026-12-01', day_count: 5 },
+  })
+  expect(created.status()).toBe(201)
+  const { id } = await created.json()
+
+  await page.goto(`/studio/${id}`)
+  await page.getByRole('button', { name: 'Calendar settings' }).click()
+  await page.getByLabel('Title').fill(`${title} for Michelle`)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: `${title} for Michelle` })).toBeVisible()
+  await expect(page.getByLabel('Title')).toBeHidden()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: `${title} for Michelle` })).toBeVisible()
+})

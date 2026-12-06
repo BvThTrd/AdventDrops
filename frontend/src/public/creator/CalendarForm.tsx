@@ -35,8 +35,16 @@ export function CalendarForm({ initial, submitLabel, busy, error, onSubmit }: Pr
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    // Only the settings themselves: the studio hands in the whole calendar (id, songs, share link),
+    // and the server refuses any field it does not take.
     onSubmit({
-      ...values,
+      title: values.title,
+      from_name: values.from_name,
+      message: values.message,
+      start_date: values.start_date,
+      day_count: values.day_count,
+      layout: values.layout,
+      unlock_mode: values.unlock_mode,
       fixed_tz: values.unlock_mode === 'fixed' ? (values.fixed_tz ?? browserTimezone()) : null,
     })
   }
