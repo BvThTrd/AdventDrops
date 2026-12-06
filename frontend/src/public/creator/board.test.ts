@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Track } from '../../shared/types'
-import { applyAssignment, moveTrack, splitLinks, TRAY } from './board'
+import { applyAssignment, linkIn, moveTrack, splitLinks, TRAY } from './board'
 
 function track(id: number, day: number | null): Track {
   return {
@@ -51,5 +51,18 @@ describe('day board', () => {
       'https://a.test/1',
       'https://b.test/2',
     ])
+  })
+
+  it('keeps only the links of a share text, with or without their scheme', () => {
+    const shared = 'Listen to MANEATER (edit) by John on #SoundCloud\nhttps://on.soundcloud.com/5E5WdCmLKgAt5680Wy'
+    expect(splitLinks(shared)).toEqual(['https://on.soundcloud.com/5E5WdCmLKgAt5680Wy'])
+    expect(splitLinks('open.spotify.com/track/abc spotify:track:xyz deezer')).toEqual(['open.spotify.com/track/abc', 'spotify:track:xyz'])
+  })
+
+  it('finds the link in a one-link field, even glued to the share text', () => {
+    // A one-line field drops the line break between the sentence and the link.
+    expect(linkIn('Listen to MANEATER on #SoundCloudhttps://on.soundcloud.com/5E5Wd')).toBe('https://on.soundcloud.com/5E5Wd')
+    expect(linkIn('https://music.youtube.com/watch?v=KIvFdEwmOUM&si=x')).toBe('https://music.youtube.com/watch?v=KIvFdEwmOUM&si=x')
+    expect(linkIn('')).toBe('')
   })
 })

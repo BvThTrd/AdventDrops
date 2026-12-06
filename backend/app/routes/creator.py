@@ -1,5 +1,6 @@
 import asyncio
 import io
+import re
 from collections import defaultdict
 from copy import deepcopy
 from datetime import UTC, date, datetime, time
@@ -27,8 +28,8 @@ from app.models import Calendar, CalendarAccess, CreatorSession, InviteCode, Tra
 from app.ratings import service as ratings
 from app.resolver.learned import remember
 from app.resolver.links import exact_items, search_link
-from app.resolver.parse import UnsupportedUrl, is_amazon_music_url, parse_music_url
-from app.resolver.service import ResolveError, resolve_for_creator
+from app.resolver.parse import is_amazon_music_url
+from app.resolver.service import ResolveError, Resolver, resolve_for_creator
 from app.resolver.types import Link, Platform, SourceRef
 from app.schemas import (
     CalendarEditorOut,
@@ -108,20 +109,32 @@ def already_added(tracks: list[Track], links: dict[str, Any]) -> Track | None:
     return next((track for track in tracks if exact_items(track.links) & pasted), None)
 
 
-def manual_link(
-    platform: Platform, url: str, country: str
+_LINK_IN_TEXT = re.compile(r"https?://\S+")
+
+
+def link_in(text: str) -> str:
+    """The link in what was pasted: share buttons often copy a sentence around it ("Listen to
+    ... on #SoundCloud https://on.soundcloud.com/...")."""
+    found = _LINK_IN_TEXT.search(text)
+    return found.group(0) if found else text.strip()
+
+
+async def manual_link(
+    resolver: Resolver, platform: Platform, text: str
 ) -> tuple[dict[str, str], SourceRef | None]:
     """The link as stored on the track, and the song it names when it can be read (Amazon Music
-    links cannot, so they are kept for this calendar only)."""
+    links cannot, so they are kept for this calendar only). A short link from a share button
+    (on.soundcloud.com, spotify.link, link.deezer.com) is followed to the song it opens."""
+    url = link_in(text)
     if platform == "amazon_music":
         if is_amazon_music_url(url):
             return Link(url, "exact", "manual").to_dict(), None
         raise AppError(400, "bad_link", "This is not an Amazon Music link.")
     try:
-        parsed = parse_music_url(url, country)
-    except UnsupportedUrl as exc:
+        parsed = await resolver.source_ref(url)
+    except ResolveError as exc:
         raise AppError(400, "bad_link", "This link is not a song on that platform.") from exc
-    if not isinstance(parsed, SourceRef) or parsed.platform != platform:
+    if parsed.platform != platform:
         raise AppError(400, "bad_link", "This link is not a song on that platform.")
     return Link(parsed.url, "exact", "manual", parsed.id).to_dict(), parsed
 
@@ -391,7 +404,7 @@ async def update_track(
         links = dict(track.links)
         for platform, url in body.links.items():
             if url:
-                links[platform], ref = manual_link(platform, url, settings.itunes_country)
+                links[platform], ref = await manual_link(resolver, platform, url)
                 if ref is not None:
                     pasted.append((platform, ref))
             else:

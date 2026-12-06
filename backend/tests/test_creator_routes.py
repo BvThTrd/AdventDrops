@@ -278,6 +278,40 @@ async def test_editing_a_song_and_its_links(
     assert remembered == [("spotify", "4cOdK2wGLETKBW3PvgPWqT")]
 
 
+async def test_a_short_share_link_pasted_with_its_sentence_is_followed_to_the_song(
+    app: FastAPI,
+    client: AsyncClient,
+    db: AsyncSession,
+    keys: Keys,
+    remembered: list[tuple[str, str]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    followed: list[str] = []
+
+    async def follow_short_link(short: str) -> str:
+        followed.append(short)
+        return "https://soundcloud.com/john-tallboy/maneater-edit?utm_source=clipboard"
+
+    monkeypatch.setattr(app.state.resolver.http, "follow_short_link", follow_short_link)
+    http = await creator_client(app, db, keys, "198.51.100.18")
+    calendar = await new_calendar(http)
+    track = await add(http, calendar["id"], 1)
+    url = f"/api/calendars/{calendar['id']}/tracks/{track['id']}"
+    shared = "Listen to MANEATER (edit) by John on #SoundCloud\nhttps://on.soundcloud.com/5E5WdCmLKgAt5680Wy"
+    response = await http.patch(url, json={"links": {"soundcloud": shared}})
+    assert response.status_code == 200, response.text
+    assert response.json()["links"]["soundcloud"] == {
+        "url": "https://soundcloud.com/john-tallboy/maneater-edit",
+        "badge": "exact",
+        "method": "manual",
+    }
+    assert followed == ["https://on.soundcloud.com/5E5WdCmLKgAt5680Wy"]
+    assert remembered == [("soundcloud", "john-tallboy/maneater-edit")]
+    # A short link that opens a song on another platform is still refused.
+    wrong = await http.patch(url, json={"links": {"spotify": "https://on.soundcloud.com/AbC"}})
+    assert wrong.status_code == 400
+
+
 async def test_reorder_shuffle_and_shrinking(
     app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
 ) -> None:

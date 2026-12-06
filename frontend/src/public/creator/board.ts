@@ -24,6 +24,18 @@ export function applyAssignment(tracks: Track[], assignment: DayAssignment[]): T
   return tracks.map((track) => ({ ...track, day: days.has(track.id) ? (days.get(track.id) ?? null) : track.day }))
 }
 
+// A link with its scheme, a Spotify URI, or a bare host and path (open.spotify.com/track/...).
+const LINK = /^(https?:\/\/|spotify:)|^[\w-]+(\.[\w-]+)+\//i
+
+/**
+ * The links in pasted text, once each. Share buttons copy a sentence around the link ("Listen to
+ * ... on #SoundCloud https://on.soundcloud.com/..."): its words are left out.
+ */
 export function splitLinks(text: string): string[] {
-  return [...new Set(text.split(/\s+/).map((line) => line.trim()).filter((line) => line.length > 0))]
+  return [...new Set(text.split(/\s+/).filter((word) => LINK.test(word)))]
+}
+
+/** The link in what was pasted into a one-link field, even when the share text came with it. */
+export function linkIn(text: string): string {
+  return /https?:\/\/\S+/i.exec(text)?.[0] ?? text
 }
