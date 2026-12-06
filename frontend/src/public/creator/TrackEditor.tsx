@@ -6,7 +6,7 @@ import { ArrowUpRightIcon, TrashIcon } from '../../shared/ui/icons'
 import { Modal } from '../../shared/ui/Modal'
 import { errorText } from '../errorText'
 import { creatorApi, type TrackChanges } from './api'
-import { TRAY } from './board'
+import { linkIn, TRAY } from './board'
 
 type Props = {
   calendarId: number
@@ -124,7 +124,7 @@ export function TrackEditor({ calendarId, track, dayCount, onClose, onSaved, onD
                     className="field min-w-0 py-2 sm:text-xs"
                     placeholder={link?.badge === 'search' ? t('studio.track.pasteExact') : link?.url}
                     value={links[platform.key] ?? ''}
-                    onChange={(e) => setLinks((current) => ({ ...current, [platform.key]: e.target.value }))}
+                    onChange={(e) => setLinks((current) => ({ ...current, [platform.key]: linkIn(e.target.value) }))}
                     aria-label={t('studio.track.linkFor', { platform: platform.label })}
                   />
                   {link && (
