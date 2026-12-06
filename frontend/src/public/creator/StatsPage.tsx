@@ -81,7 +81,11 @@ function DayBars({ title, label, dayCount, heights, axis, readout, spoken }: Day
           onKeyDown={step}
           onFocus={() => setActive((current) => current ?? charted[0] ?? null)}
           onBlur={() => setActive(null)}
-          onPointerLeave={() => setActive(null)}
+          // A finger leaves the chart as soon as it lifts: a tapped day stays read out until another
+          // day is tapped or the chart loses focus. Only a mouse clears it by moving away.
+          onPointerLeave={(event) => {
+            if (event.pointerType === 'mouse') setActive(null)
+          }}
         >
           {axis
             .filter(({ at }) => at > 0)
@@ -92,7 +96,7 @@ function DayBars({ title, label, dayCount, heights, axis, readout, spoken }: Day
             {days.map((day) => {
               const height = heights.get(day)
               return (
-                <div key={day} className="relative h-full" onPointerEnter={() => setActive(height === undefined ? null : day)}>
+                <div key={day} className="relative h-full" onPointerEnter={() => setActive(height === undefined ? null : day)} onPointerDown={() => setActive(height === undefined ? null : day)}>
                   {height !== undefined && (
                     <span
                       className={`absolute bottom-0 left-1/2 w-[min(0.75rem,50%)] -translate-x-1/2 rounded-t-[4px] transition-colors duration-150 ${
