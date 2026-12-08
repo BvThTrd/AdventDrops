@@ -1,0 +1,83 @@
+name: advent-drops
+
+# Values come from .env (written by "docker compose run --rm setup") or, in Portainer,
+# from the stack's environment variables.
+x-settings: &settings
+  APP_ENV: ${APP_ENV:-production}
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+  APP_SECRET: ${APP_SECRET:-}
+  ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+  ADMIN_TOTP_SECRET: ${ADMIN_TOTP_SECRET:-}
+  TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-172.31.250.1}
+  ITUNES_COUNTRY: ${ITUNES_COUNTRY:-us}
+  LOOKUP_DAILY_QUOTA: ${LOOKUP_DAILY_QUOTA:-150}
+  SONGLINK_PAGE_ENABLED: ${SONGLINK_PAGE_ENABLED:-false}
+  SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID:-}
+  SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET:-}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+x-hardening: &hardening
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    # Some hosts (Docker inside LXC, some AppArmor kernels) refuse it: NO_NEW_PRIVILEGES=false in .env.
+    - no-new-privileges:${NO_NEW_PRIVILEGES:-true}
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  app:
+    <<: *hardening
+    build: .
+    image: advent-drops:local
+    restart: unless-stopped
+    environment: *settings
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    volumes:
+      - data:/data
+
+  backup:
+    <<: *hardening
+    build: .
+    image: advent-drops:local
+    restart: unless-stopped
+    command: ["python", "-m", "app.cli", "backup", "--dir", "/backups", "--keep", "14", "--every-hours", "24"]
+    environment: *settings
+    volumes:
+      - data:/data
+      - backups:/backups
+    depends_on:
+      app:
+        condition: service_healthy
+
+  setup:
+    build: .
+    image: advent-drops:local
+    profiles: [setup]
+    user: root
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp
+    command: ["python", "-m", "app.cli", "setup", "--env-file", "/setup/.env"]
+    volumes:
+      - ./:/setup
+
+volumes:
+  data:
+  backups:
+
+networks:
+  default:
+    ipam:
+      config:
+        # A reverse proxy on the host reaches the app from this gateway, the one trusted address.
+        - subnet: 172.31.250.0/24
+          gateway: 172.31.250.1

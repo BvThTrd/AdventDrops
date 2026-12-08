@@ -1,0 +1,404 @@
+{
+  "app": {
+    "name": "Advent Drops",
+    "tagline": "One song a day, unwrapped at midnight.",
+    "inviteOnly": "Invite only. Ask the person who sent you here for a code."
+  },
+  "nav": {
+    "home": "Home",
+    "privacy": "Privacy",
+    "myCalendars": "My calendars",
+    "language": "Language"
+  },
+  "join": {
+    "title": "Got an invite?",
+    "label": "Invite code",
+    "placeholder": "NOEL-XXXX-XXXX-XXXX-XXXX-X",
+    "submit": "Let's go",
+    "checking": "Checking your invite...",
+    "typo": "That code looks mistyped. Check each character.",
+    "invalid": "This code does not work.",
+    "welcome": "You're in!",
+    "allowance_one": "This invite lets you create {{count}} calendar.",
+    "allowance_other": "This invite lets you create {{count}} calendars.",
+    "create": "Create a calendar",
+    "myCalendars": "My calendars",
+    "cookieBlocked": "Your browser refused the sign-in cookie, so you cannot continue from this address. Open the site over https://, or at http://127.0.0.1 through an SSH tunnel.",
+    "welcomeBack": "Welcome back!",
+    "manageOnly": "This invite has no calendar left to create, but all your calendars are here.",
+    "switch": {
+      "title": "Switch invites?",
+      "body": "This browser already uses the invite \u201c{{current}}\u201d. This link is the invite \u201c{{invite}}\u201d: if you switch, the calendars you create next count on \u201c{{invite}}\u201d. Your \u201c{{current}}\u201d link brings you back.",
+      "confirm": "Switch to \u201c{{invite}}\u201d",
+      "keep": "Keep \u201c{{current}}\u201d"
+    }
+  },
+  "edit": {
+    "title": "Opening your calendar",
+    "checking": "Checking your edit link...",
+    "invalid": "This link does not work. Ask the site admin for a new one.",
+    "missing": "This page needs the private edit link you saved when you published."
+  },
+  "errors": {
+    "locked": "Too many attempts. Try again in {{minutes}} min.",
+    "retry": "That took too long. Please try again.",
+    "network": "Can't reach the server. Check your connection.",
+    "generic": "Something went wrong. Please try again.",
+    "codes": {
+      "resolve_not_a_link": "Paste a link to one song.",
+      "resolve_not_a_track": "This link is not a single song.",
+      "resolve_unknown_platform": "Use a link from Spotify, YouTube, Deezer, Apple Music, SoundCloud or Tidal.",
+      "resolve_amazon_source": "Amazon Music links cannot be read. Paste the same song from another platform.",
+      "resolve_not_found": "This song could not be found. Check the link.",
+      "resolve_quota": "You reached today's limit of new songs. Try again tomorrow.",
+      "too_many_tracks": "This calendar is full.",
+      "already_added": "This song is already in the calendar.",
+      "invite_used_up": "This invite has no calendars left.",
+      "no_invite": "Open your invite link to create a calendar.",
+      "no_session": "Your session ended. Open your invite or edit link again.",
+      "bad_link": "This link is not a song on that platform.",
+      "bad_order": "Each day holds one song.",
+      "disabled": "This calendar was disabled by the site admin.",
+      "not_found": "Not found.",
+      "invalid_request": "Some fields are not valid.",
+      "not_open": "This day is not open yet.",
+      "no_song": "There is no song on this day.",
+      "rate_limited": "Slow down a little, then try again."
+    },
+    "wrongBaseUrl": "This site is set up for {{expected}}, but you opened it at {{actual}}. If you run this site, set PUBLIC_BASE_URL to {{actual}} and restart it. Otherwise, tell the person who runs it."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "noAccounts": "Advent Drops has no accounts, no email and no ads.",
+    "securityLogs": "To protect invite codes and the admin area, the server records the IP address and browser name of sign-in attempts. These security logs are deleted after 30 days.",
+    "cookies": "People who create a calendar get a session cookie that keeps them signed in while they use the site. Their invite code is also kept in this browser (local storage) so it can sign them back in; \"Forget this browser\" removes both. Friends get no cookie unless they rate a song (see below). The tiles you opened and your favorite platform stay in this browser (local storage).",
+    "ratings": "When you rate a song, your browser keeps a random token in a cookie (up to 400 days) so you can change your rating later. The server stores your score with a fingerprint of that token, a different one for each calendar, and never your IP address. The person who made the calendar sees averages and counts, never who gave which score.",
+    "opens": "When you open a day for the first time in a browser, the page tells the server, which adds one to that day's count. No cookie is set and nothing about you is kept: the person who made the calendar only sees how many times each day was opened.",
+    "received": "If you have an invite and open a calendar someone shared, the server remembers that your invite opened it, so it is listed under Received in My calendars on all your devices. Only you see this list: it is not shown to the person who made the calendar or in the admin console. Remove takes a calendar off it.",
+    "players": "Songs open on the music platforms you choose. Their players load only when you press play, and those platforms then apply their own privacy rules.",
+    "report": "To report a calendar, use the link at the bottom of its page."
+  },
+  "notFound": {
+    "title": "Nothing here",
+    "back": "Back home"
+  },
+  "common": {
+    "copy": "Copy",
+    "copied": "Copied!",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete",
+    "confirmDelete": "Click again to delete",
+    "loading": "Loading...",
+    "cancel": "Cancel"
+  },
+  "status": {
+    "draft": "Draft",
+    "published": "Published",
+    "disabled": "Disabled"
+  },
+  "badges": {
+    "exact": "exact",
+    "matched": "matched",
+    "search": "search"
+  },
+  "my": {
+    "title": "My calendars",
+    "noSession": "This browser is not linked to an invite yet. Open your invite link or your private edit link.",
+    "empty": "No calendar yet.",
+    "tabs": {
+      "created": "Created",
+      "received": "Received",
+      "count": "{{label}} ({{count}})"
+    },
+    "received": {
+      "from": "From {{name}}",
+      "open": "Open",
+      "remove": "Remove",
+      "removeLabel": "Remove {{title}} from this list",
+      "empty": "Calendars friends send you show up here once you open their link while signed in with your invite, on any device.",
+      "hint": "This list follows your invite: every device signed in with it sees the same one. Removing a calendar only takes it off the list; its link brings it back."
+    },
+    "songs": "{{placed}}/{{total}} songs",
+    "view": "View",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "duplicateLabel": "Duplicate {{title}}",
+    "duplicateTitle": "Duplicate \u201c{{title}}\u201d?",
+    "duplicateBody": "The copy keeps the songs, their days, your notes and the settings. It starts as a draft with a number in its title, and gets its own share link once published. Friends' ratings and opens stay with the original.",
+    "duplicateCost": "It uses 1 calendar from your invite, leaving {{count}}.",
+    "duplicated": "\u201c{{title}}\u201d is ready, as a draft.",
+    "forget": "Forget this browser",
+    "signingBack": "This browser kept your invite: signing you back in.",
+    "device": {
+      "title": "Open on another device",
+      "qr": "QR code of your invite link",
+      "hint": "Scan this code with your phone, or open the link in another browser. Your calendars follow your invite, drafts included.",
+      "link": "Your invite link",
+      "code": "Code:",
+      "private": "This invite is yours alone: anyone who has it can edit your calendars. Keep it private."
+    },
+    "forgetTitle": "Forget this browser?",
+    "forgetBody": "This browser will be signed out and the invite code it kept will be erased. Your calendars stay safe: sign in again anytime with your invite link."
+  },
+  "new": {
+    "title": "New calendar",
+    "intro": "Pick a title and dates. You will add the songs right after.",
+    "submit": "Create the calendar"
+  },
+  "form": {
+    "title": "Title",
+    "from": "From",
+    "message": "Message for your friends",
+    "messageHint": "Shown on the first screen, before the tiles.",
+    "startDate": "First day",
+    "dayCount": "Number of days",
+    "layout": "Tile order",
+    "layouts": {
+      "scrambled": "Scrambled",
+      "ordered": "In order"
+    },
+    "unlock": "Tiles open at midnight",
+    "unlockModes": {
+      "local": "Each friend's time",
+      "fixed": "One time zone"
+    },
+    "unlockHints": {
+      "local": "Every friend opens a tile at midnight where they live.",
+      "fixed": "Everyone opens the tile at the same moment, midnight in this zone."
+    },
+    "timezone": "Time zone"
+  },
+  "studio": {
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "share": "Share",
+    "openWarning": "Some days are already open for your friends: changing them changes what they already saw.",
+    "settings": "Calendar settings",
+    "danger": "Danger zone",
+    "deleteCalendar": "Delete this calendar",
+    "confirmDeleteCalendar": "Click again: this cannot be undone",
+    "paste": {
+      "title": "Add songs",
+      "hint": "Paste links from Spotify, YouTube, YouTube Music, Deezer, Apple Music, SoundCloud or Tidal, one per line.",
+      "submit": "Add songs",
+      "working": "Finding songs...",
+      "status": {
+        "waiting": "waiting",
+        "working": "searching",
+        "done": "added",
+        "already": "already in",
+        "failed": "failed"
+      }
+    },
+    "board": {
+      "title": "Days",
+      "hint": "Drag a song by its handle onto a day. Click a song to edit it.",
+      "shuffle": "Shuffle",
+      "day": "Day {{day}}",
+      "open": "open",
+      "empty": "No song yet",
+      "tray": "Not placed",
+      "trayHint": "Songs without a day. Drag one onto a day, or drop a day's song here.",
+      "trayEmpty": "Every song has a day.",
+      "drag": "Move {{title}}",
+      "found_one": "Found on {{count}} platform",
+      "found_other": "Found on {{count}} platforms"
+    },
+    "track": {
+      "title": "Song",
+      "song": "Title",
+      "artist": "Artist",
+      "note": "Your note",
+      "notePlaceholder": "Why this song? (optional)",
+      "pin": "Pin to this day (shuffle keeps it)",
+      "pinned": "Pinned",
+      "moveTo": "Move to",
+      "links": "Platforms",
+      "linksHint": "Exact and matched links open the song itself; search links open a search. Paste a link to replace one: if it checks out as the very song, other calendars with this song get it too.",
+      "pasteExact": "Paste the exact link",
+      "linkFor": "Link for {{platform}}",
+      "openOn": "Open on {{platform}}"
+    },
+    "preview": {
+      "title": "Preview",
+      "pretend": "Pretend it is {{date}}",
+      "hint": "This is what your friends see that day. Locked tiles reveal nothing.",
+      "full": "Open the full preview"
+    },
+    "draftHint": "Saved as you go. Come back anytime to finish it, here or on any device signed in with your invite.",
+    "missingHint_one": "{{count}} day has no song yet: friends see TBD there until you add one.",
+    "missingHint_other": "{{count}} days have no song yet: friends see TBD there until you add them."
+  },
+  "publish": {
+    "title": "Share your calendar",
+    "missing_one": "{{count}} day has no song yet: friends will see TBD there until you add one.",
+    "missing_other": "{{count}} days have no song yet: friends will see TBD there until you add them.",
+    "shareLink": "Link for your friends",
+    "qr": "QR code of the share link",
+    "share": "Share",
+    "shareText": "A musical advent calendar from {{from}}",
+    "saveEditLink": "Save your private edit link now",
+    "editLinkHint": "It is shown only once. It lets you edit this calendar from another device. Never share it.",
+    "editLink": "Private edit link",
+    "newEditLink": "Lost your edit link? Create a new one (the old one stops working)."
+  },
+  "friend": {
+    "start": "Open the calendar",
+    "whereListen": "Where do you listen to music?",
+    "dayLabel": "Day {{day}}",
+    "searchOn": "Search on {{platform}}",
+    "openOn": "Open in {{platform}}",
+    "player": "{{platform}} player",
+    "playHere": "Play here ({{platform}})",
+    "morePlatforms": "More platforms",
+    "inDays": "in {{days}}d {{hours}}h",
+    "inHours": "in {{hours}}h {{minutes}}m",
+    "inMinutes": "in {{minutes}}m",
+    "openNow": "Out now",
+    "catchUp": "Catch up",
+    "noPeeking": "No peeking!",
+    "tile": {
+      "locked": "Day {{day}}, locked",
+      "today": "Day {{day}}, ready to open",
+      "missed": "Day {{day}}, waiting for you",
+      "opened": "Day {{day}}, opened",
+      "empty": "Day {{day}}, no song yet",
+      "unbooked": "Day {{day}}, no song yet"
+    },
+    "bigDrop": "The Big Drop",
+    "tapToClose": "Tap outside the card to close",
+    "noDrops": "The songs you open will show up here.",
+    "tabs": {
+      "calendar": "Calendar",
+      "drops": "My Drops ({{count}})"
+    },
+    "remind": "Remind me",
+    "changePlatform": "Change platform",
+    "reportLink": "Report this calendar",
+    "unavailable": "This calendar is not available.",
+    "preview": "Preview as on {{date}}",
+    "backToStudio": "Back to the studio",
+    "report": {
+      "title": "Report this calendar",
+      "reason": "What is wrong?",
+      "reasons": {
+        "spam": "Spam or ads",
+        "abuse": "Hateful or abusive",
+        "copyright": "Copyright",
+        "other": "Something else"
+      },
+      "details": "Details (optional)",
+      "send": "Send the report",
+      "thanks": "Thank you. The site admin will look at it."
+    },
+    "tba": "TBA",
+    "presentedBy": "Presented by {{name}}",
+    "listenOn": "You listen on {{platform}}.",
+    "status": {
+      "today": "Day {{day}} is out",
+      "nextDrop": "Next drop in",
+      "allOut": "Every day is out.",
+      "open": "Open day {{day}}"
+    },
+    "units": {
+      "d": "d",
+      "h": "h",
+      "m": "m"
+    },
+    "tbd": "TBD",
+    "noSongYet": "No song yet"
+  },
+  "landing": {
+    "steps": {
+      "paste": {
+        "title": "Paste songs from anywhere",
+        "body": "Links from Spotify, Apple Music, YouTube, Deezer, SoundCloud or TIDAL. Each song is found on the other platforms too."
+      },
+      "share": {
+        "title": "Share one link",
+        "body": "Friends choose where they listen. Every day stays sealed until midnight where they live."
+      },
+      "drop": {
+        "title": "One drop a day",
+        "body": "They open today's song, catch up on the days they missed and keep every song in My Drops."
+      }
+    }
+  },
+  "rating": {
+    "legend": "Your rating",
+    "prompt": "Rate this song",
+    "labels": {
+      "1": "Not my thing",
+      "2": "Meh",
+      "3": "Nice",
+      "4": "Love it",
+      "5": "Fire"
+    },
+    "option": "{{score}} out of 5: {{label}}",
+    "saved": "Saved",
+    "failed": "Not saved. {{reason}}",
+    "loadFailed": "Your earlier ratings could not be loaded. {{reason}}",
+    "yours": "Your rating: {{label}}"
+  },
+  "titles": {
+    "studio": "Studio",
+    "preview": "Preview",
+    "unavailable": "Unavailable",
+    "stats": "Stats"
+  },
+  "stats": {
+    "button": "Stats",
+    "notPublished": "Stats start once the calendar is published: how often each day is opened and how friends rate the songs.",
+    "chartHint": "Hover or tap a day",
+    "opens": {
+      "title": "Opens",
+      "emptyTitle": "No opens yet",
+      "unit_one": "open",
+      "unit_other": "opens",
+      "days_one": "Across {{count}} day.",
+      "days_other": "Across {{count}} days.",
+      "how": "Each browser counts once per day and your own visits are left out. Nothing says who opened what.",
+      "empty": "Each time a friend opens a day for the first time, it counts here.",
+      "perDay": "Opens by day",
+      "chartLabel": "Opens of each day. Use the arrow keys to move between days. The table below lists every value.",
+      "count_one": "{{count}} open",
+      "count_other": "{{count}} opens",
+      "dayDetail": "Day {{day}}, {{artist}}: {{opens}}"
+    },
+    "ratings": {
+      "title": "Friends' ratings",
+      "emptyTitle": "No ratings yet",
+      "empty": "Friends rate each song from its card, from a shivering face to a flame. You will see the scores here, never who gave them.",
+      "votes_one": "{{count}} rating",
+      "votes_other": "{{count}} ratings",
+      "friends_one": "{{count}} friend",
+      "friends_other": "{{count}} friends",
+      "byFriends": "{{ratings}} from {{friends}}",
+      "distribution": "How they rated",
+      "share": "{{label}}: {{count}} ({{percent}}%)",
+      "perDay": "Average by day",
+      "chartLabel": "Average rating of each day, from 1 to 5. Use the arrow keys to move between days. The table below lists every value.",
+      "dayDetail": "Day {{day}}, {{artist}}: {{average}} out of 5, {{votes}}"
+    },
+    "songs": {
+      "title": "Song by song",
+      "caption": "Opens, average rating and number of ratings for each song",
+      "noRatings": "No one has rated a song yet: the Average column and Top rated fill in with the first rating.",
+      "sort": {
+        "order": "By day",
+        "opened": "Most opened",
+        "best": "Top rated"
+      },
+      "columns": {
+        "day": "Day",
+        "song": "Song",
+        "opens": "Opens",
+        "average": "Average",
+        "count": "Ratings"
+      },
+      "notRated": "Not rated yet",
+      "notOpen": "Not open yet"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+/* The admin build's Vite root is frontend/admin, which holds only index.html, so Tailwind would find
+   no class names there. Point it at the console and the shared components it renders. */
+@import "../shared/styles.css";
+@source "../admin";
+@source "../shared";

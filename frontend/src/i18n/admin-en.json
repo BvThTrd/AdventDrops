@@ -1,0 +1,71 @@
+{
+  "common": {
+    "copy": "Copy",
+    "copied": "Copied!",
+    "close": "Close",
+    "cancel": "Cancel",
+    "loading": "Loading..."
+  },
+  "nav": {
+    "language": "Language"
+  },
+  "console": {
+    "title": "Console",
+    "signOut": "Sign out",
+    "signIn": {
+      "intro": "Advent Drops administration. Sign in with your password, then the code from your authenticator app.",
+      "password": "Password",
+      "code": "Authenticator code",
+      "submit": "Sign in",
+      "working": "Checking...",
+      "invalid": "Wrong password or code.",
+      "locked": "Too many attempts. Try again in {{minutes}} min.",
+      "generic": "Something went wrong. Try again."
+    },
+    "create": {
+      "title": "New invite",
+      "label": "Who is it for?",
+      "labelHint": "A name like Michelle or Work team. Its holder sees it only when switching from another invite.",
+      "uses": "Calendars it can create",
+      "usesHint": "From 1 to 1000.",
+      "prefix": "Prefix",
+      "prefixHint": "2 to 10 letters, at the start of the code.",
+      "expires": "Last valid day (optional)",
+      "expiresHint": "After this day the code creates no more calendars; those already made stay online.",
+      "submit": "Create the invite",
+      "working": "Creating...",
+      "done": "Invite for {{label}} created",
+      "send": "Send this link to {{label}} only: it is their key to their calendars, on every device.",
+      "link": "Invite link",
+      "code": "Code",
+      "qr": "QR code of the invite link",
+      "another": "Create another invite",
+      "invalid": "Check the fields: a name, 1 to 1000 calendars, a prefix of 2 to 10 letters."
+    },
+    "list": {
+      "title": "Invites",
+      "empty": "No invite yet. Create the first one.",
+      "uses": "{{left}} of {{max}} left",
+      "calendars_one": "{{count}} calendar",
+      "calendars_other": "{{count}} calendars",
+      "created": "Created {{date}}",
+      "expires": "Valid until {{date}}",
+      "show": "Show the code",
+      "hide": "Hide the code",
+      "revoke": "Revoke",
+      "status": {
+        "active": "Active",
+        "used_up": "Used up",
+        "expired": "Expired",
+        "revoked": "Revoked"
+      }
+    },
+    "revoke": {
+      "title": "Revoke {{label}}?",
+      "body": "The code stops working at once: it signs no one in and opens no calendar any more, on any device. The calendars made with it stay online. This cannot be undone.",
+      "confirm": "Revoke the invite"
+    },
+    "failed": "That did not work. Try again.",
+    "unreachable": "The server cannot be reached. Reload the page in a moment."
+  }
+}

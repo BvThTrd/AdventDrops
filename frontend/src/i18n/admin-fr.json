@@ -1,0 +1,71 @@
+{
+  "common": {
+    "copy": "Copier",
+    "copied": "Copi\u00e9 !",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "loading": "Chargement..."
+  },
+  "nav": {
+    "language": "Langue"
+  },
+  "console": {
+    "title": "Console",
+    "signOut": "Se d\u00e9connecter",
+    "signIn": {
+      "intro": "Administration d'Advent Drops. Connecte-toi avec ton mot de passe, puis le code de ton application d'authentification.",
+      "password": "Mot de passe",
+      "code": "Code d'authentification",
+      "submit": "Se connecter",
+      "working": "V\u00e9rification...",
+      "invalid": "Mot de passe ou code incorrect.",
+      "locked": "Trop de tentatives. R\u00e9essaie dans {{minutes}} min.",
+      "generic": "Une erreur s'est produite. R\u00e9essaie."
+    },
+    "create": {
+      "title": "Nouvelle invitation",
+      "label": "Pour qui ?",
+      "labelHint": "Un nom comme Michelle ou \u00c9quipe. La personne le voit seulement si elle change d'invitation.",
+      "uses": "Calendriers qu'elle peut cr\u00e9er",
+      "usesHint": "De 1 \u00e0 1000.",
+      "prefix": "Pr\u00e9fixe",
+      "prefixHint": "2 \u00e0 10 lettres, au d\u00e9but du code.",
+      "expires": "Dernier jour valable (facultatif)",
+      "expiresHint": "Apr\u00e8s ce jour, le code ne cr\u00e9e plus de calendrier ; ceux d\u00e9j\u00e0 cr\u00e9\u00e9s restent en ligne.",
+      "submit": "Cr\u00e9er l'invitation",
+      "working": "Cr\u00e9ation...",
+      "done": "Invitation pour {{label}} cr\u00e9\u00e9e",
+      "send": "Envoie ce lien \u00e0 {{label}} uniquement : c'est sa cl\u00e9 vers ses calendriers, sur tous ses appareils.",
+      "link": "Lien d'invitation",
+      "code": "Code",
+      "qr": "Code QR du lien d'invitation",
+      "another": "Cr\u00e9er une autre invitation",
+      "invalid": "V\u00e9rifie les champs : un nom, 1 \u00e0 1000 calendriers, un pr\u00e9fixe de 2 \u00e0 10 lettres."
+    },
+    "list": {
+      "title": "Invitations",
+      "empty": "Aucune invitation pour l'instant. Cr\u00e9e la premi\u00e8re.",
+      "uses": "{{left}} sur {{max}} restantes",
+      "calendars_one": "{{count}} calendrier",
+      "calendars_other": "{{count}} calendriers",
+      "created": "Cr\u00e9\u00e9e le {{date}}",
+      "expires": "Valable jusqu'au {{date}}",
+      "show": "Voir le code",
+      "hide": "Masquer le code",
+      "revoke": "R\u00e9voquer",
+      "status": {
+        "active": "Active",
+        "used_up": "\u00c9puis\u00e9e",
+        "expired": "Expir\u00e9e",
+        "revoked": "R\u00e9voqu\u00e9e"
+      }
+    },
+    "revoke": {
+      "title": "R\u00e9voquer {{label}} ?",
+      "body": "Le code cesse de fonctionner tout de suite : il ne connecte plus personne et n'ouvre plus aucun calendrier, sur aucun appareil. Les calendriers cr\u00e9\u00e9s avec restent en ligne. C'est d\u00e9finitif.",
+      "confirm": "R\u00e9voquer l'invitation"
+    },
+    "failed": "\u00c7a n'a pas march\u00e9. R\u00e9essaie.",
+    "unreachable": "Le serveur ne r\u00e9pond pas. Recharge la page dans un instant."
+  }
+}
