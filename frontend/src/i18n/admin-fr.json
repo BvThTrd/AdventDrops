@@ -69,6 +69,7 @@
     "unreachable": "Le serveur ne r\u00e9pond pas. Recharge la page dans un instant.",
     "views": {
       "label": "Sections de la console",
+      "dashboard": "Tableau de bord",
       "invites": "Invitations",
       "calendars": "Calendriers"
     },
@@ -106,7 +107,6 @@
       }
     },
     "overview": {
-      "title": "Vue d'ensemble",
       "published": "Calendriers en ligne",
       "draft": "Brouillons",
       "disabled": "D\u00e9sactiv\u00e9s",
@@ -115,7 +115,12 @@
       "ratings": "Notes",
       "reports": "Signalements ouverts",
       "invitesActive": "Invitations actives",
-      "invitesLow": "Invitations presque \u00e9puis\u00e9es"
+      "invitesLow": "Invitations presque \u00e9puis\u00e9es",
+      "groups": {
+        "calendars": "Calendriers",
+        "activity": "Activit\u00e9",
+        "watch": "\u00c0 surveiller"
+      }
     }
   }
 }

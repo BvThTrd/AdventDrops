@@ -60,8 +60,9 @@ YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
 
 **The admin** hands out invite codes. Each code has a number of uses (one use creates one
 calendar) and an optional expiry. The admin console lists them, shows each code with its QR code
-and revokes it. The console opens on the site's numbers (calendars online, drafts and disabled,
-songs, opens, ratings, open reports, invites nearly used up). Its Calendars tab lists every calendar (sender, invite, songs, open reports) and
+and revokes it. Its Dashboard tab, where the console opens, shows the site's numbers (calendars
+online, drafts and disabled, songs, opens, ratings, open reports, invites nearly used up). Its
+Calendars tab lists every calendar (sender, invite, songs, open reports) and
 disables one so friends no longer find it and its edit links stop working; enabling it again puts
 it back as it was. Nothing is deleted. A calendar with open friend reports shows them (reason and
 text, never who sent one) and each can be marked as handled.

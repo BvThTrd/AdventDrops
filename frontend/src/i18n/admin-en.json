@@ -69,6 +69,7 @@
     "unreachable": "The server cannot be reached. Reload the page in a moment.",
     "views": {
       "label": "Console sections",
+      "dashboard": "Dashboard",
       "invites": "Invites",
       "calendars": "Calendars"
     },
@@ -106,7 +107,6 @@
       }
     },
     "overview": {
-      "title": "Overview",
       "published": "Calendars online",
       "draft": "Drafts",
       "disabled": "Disabled",
@@ -115,7 +115,12 @@
       "ratings": "Ratings",
       "reports": "Open reports",
       "invitesActive": "Active invites",
-      "invitesLow": "Invites nearly used up"
+      "invitesLow": "Invites nearly used up",
+      "groups": {
+        "calendars": "Calendars",
+        "activity": "Activity",
+        "watch": "To keep an eye on"
+      }
     }
   }
 }
