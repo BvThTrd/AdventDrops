@@ -49,6 +49,8 @@ YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
   rating is saved and can be changed at any time
 - opened songs are collected in "My Drops" with the rating given, and "Remind me" adds one daily
   reminder to their calendar app
+- a calendar can be added to the phone's home screen from the browser menu: it opens straight on that
+  calendar, full screen, under its own title
 - once every day is out, the page opens with "That's a wrap": what they opened and rated, the whole
   lineup in order, and a text list of every song with its link on their platform to download
 - a friend who also has an invite finds every calendar sent to them under "Received" in My

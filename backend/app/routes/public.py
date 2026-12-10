@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Path, Query, Request, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -75,6 +76,38 @@ async def rateable_track(
     if track is None:
         raise AppError(404, "no_song", "There is no song on this day.")
     return track
+
+
+@router.get("/{slug}/manifest.webmanifest")
+async def manifest(slug: str, request: Request, db: Db) -> JSONResponse:
+    """Lets a friend put this one calendar on their home screen: it opens on the calendar itself,
+    not on the site's landing page, which a single shared manifest could not do."""
+    limit(request, "public_limiter")
+    calendar = await published(db, slug)
+    page = f"/c/{calendar.slug}"
+    return JSONResponse(
+        {
+            "name": calendar.title,
+            "short_name": calendar.title,
+            "id": page,
+            "start_url": page,
+            "scope": page,
+            "display": "standalone",
+            "background_color": "#000000",
+            "theme_color": "#000000",
+            "icons": [
+                {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                {
+                    "src": "/icon-maskable-512.png",
+                    "sizes": "512x512",
+                    "type": "image/png",
+                    "purpose": "maskable",
+                },
+            ],
+        },
+        media_type="application/manifest+json",
+    )
 
 
 @router.get("/{slug}/ratings")
