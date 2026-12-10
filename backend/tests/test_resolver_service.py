@@ -670,3 +670,25 @@ async def test_links_cached_before_the_resolver_improved_are_looked_up_again(
             db, resolver, "https://www.deezer.com/track/3135556", session.id, daily_quota=5
         )
     assert fresh["title"] == "Harder, Better, Faster, Stronger"
+
+
+def test_health_problems_names_failed_songs_and_silent_platforms() -> None:
+    from app.resolver.health import SEARCHED_PLATFORMS, health_problems
+
+    healthy = {
+        "songs": [{"url": "u", "ok": True, "badges": {}}],
+        "platforms": {platform: {"found": 1, "of": 1} for platform in SEARCHED_PLATFORMS},
+    }
+    assert health_problems(healthy) == []
+    broken = {
+        "songs": [{"url": "https://x/1", "ok": False, "error": "not_found", "badges": {}}],
+        "platforms": {
+            **healthy["platforms"],
+            "spotify": {"found": 0, "of": 1},
+            "soundcloud": {"found": 0, "of": 1},
+        },
+    }
+    assert health_problems(broken) == [
+        "https://x/1 failed (not_found)",
+        "spotify found none of the test songs",
+    ]
