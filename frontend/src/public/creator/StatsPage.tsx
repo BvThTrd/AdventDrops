@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import type { CalendarDetail, CalendarStats, ScoreStats, Track } from '../../shared/types'
 import { useDocumentTitle } from '../../shared/useDocumentTitle'
+import { ShareIcon } from '../../shared/ui/icons'
 import { Segmented } from '../../shared/ui/Segmented'
 import { errorText } from '../errorText'
 import { RatingFace } from '../friend/RatingFaces'
 import { SCORES } from '../friend/scores'
 import { Layout } from '../Layout'
 import { addDays, creatorApi, formatRange } from './api'
+import { PublishDialog } from './PublishDialog'
 import { StatusMark } from './StatusMark'
 import { averagesByDay, countScale, dayTicks, faceFor, formatAverage, opensByDay, recapHighlights, songRows, type SongOrder } from './stats'
 
@@ -424,6 +426,7 @@ export function StatsPage() {
   const [calendar, setCalendar] = useState<CalendarDetail | null>(null)
   const [stats, setStats] = useState<CalendarStats | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [sharing, setSharing] = useState(false)
   useDocumentTitle(t('titles.stats'), calendar?.title ?? null)
 
   useEffect(() => {
@@ -499,6 +502,12 @@ export function StatsPage() {
                 {t('my.view')}
               </a>
             )}
+            {calendar.status === 'published' && (
+              <button type="button" className="btn-ghost" onClick={() => setSharing(true)}>
+                <ShareIcon size={16} />
+                {t('publish.share')}
+              </button>
+            )}
             <Link to={`/studio/${calendar.id}`} className="btn-primary min-w-24">
               {t('my.edit')}
             </Link>
@@ -520,6 +529,7 @@ export function StatsPage() {
           {heard && <SongTable calendar={calendar} stats={stats} />}
         </>
       )}
+      {sharing && <PublishDialog calendar={calendar} editUrl={null} showEditLink={false} onClose={() => setSharing(false)} />}
     </Layout>
   )
 }

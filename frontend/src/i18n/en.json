@@ -139,7 +139,8 @@
       "private": "This invite is yours alone: anyone who has it can edit your calendars. Keep it private."
     },
     "forgetTitle": "Forget this browser?",
-    "forgetBody": "This browser will be signed out and the invite code it kept will be erased. Your calendars stay safe: sign in again anytime with your invite link."
+    "forgetBody": "This browser will be signed out and the invite code it kept will be erased. Your calendars stay safe: sign in again anytime with your invite link.",
+    "shareLabel": "Share {{title}}"
   },
   "new": {
     "title": "New calendar",
@@ -237,11 +238,13 @@
     "shareLink": "Link for your friends",
     "qr": "QR code of the share link",
     "share": "Share",
-    "shareText": "A musical advent calendar from {{from}}",
     "saveEditLink": "Save your private edit link now",
     "editLinkHint": "It is shown only once. It lets you edit this calendar from another device. Never share it.",
     "editLink": "Private edit link",
-    "newEditLink": "Lost your edit link? Create a new one (the old one stops working)."
+    "newEditLink": "Lost your edit link? Create a new one (the old one stops working).",
+    "shareMessage_one": "{{from}} made you a musical advent calendar: one song ({{range}}). Open it here: {{url}}",
+    "shareMessage_other": "{{from}} made you a musical advent calendar: {{count}} songs, one a day ({{range}}). Open it here: {{url}}",
+    "messageLabel": "Message to send with it"
   },
   "friend": {
     "start": "Open the calendar",

@@ -6,19 +6,22 @@ import { ShareIcon } from '../../shared/ui/icons'
 import { Modal } from '../../shared/ui/Modal'
 import { errorText } from '../errorText'
 import { creatorApi } from './api'
+import { shareMessage } from './shareMessage'
 
-type Props = { calendar: CalendarSummary; editUrl: string | null; onClose: () => void }
+/** `showEditLink` is off when the dialog is opened again later: the edit link is only for the moment of publishing. */
+type Props = { calendar: CalendarSummary; editUrl: string | null; onClose: () => void; showEditLink?: boolean }
 
-export function PublishDialog({ calendar, editUrl: initialEditUrl, onClose }: Props) {
-  const { t } = useTranslation()
+export function PublishDialog({ calendar, editUrl: initialEditUrl, onClose, showEditLink = true }: Props) {
+  const { t, i18n } = useTranslation()
   const [editUrl, setEditUrl] = useState(initialEditUrl)
   const [error, setError] = useState<string | null>(null)
   const missing = calendar.day_count - calendar.placed_count
   const canShare = typeof navigator.share === 'function'
+  const message = shareMessage(t, calendar, i18n.language)
 
   const share = async () => {
     try {
-      await navigator.share({ title: calendar.title, text: t('publish.shareText', { from: calendar.from_name }), url: calendar.share_url })
+      await navigator.share({ title: calendar.title, text: message })
     } catch {
       // Closing the share sheet rejects the promise; there is nothing to report.
     }
@@ -37,6 +40,7 @@ export function PublishDialog({ calendar, editUrl: initialEditUrl, onClose }: Pr
       <div className="space-y-6">
         {missing > 0 && <p className="text-sm text-caution">{t('publish.missing', { count: missing })}</p>}
         <CopyField label={t('publish.shareLink')} value={calendar.share_url} />
+        <CopyField label={t('publish.messageLabel')} value={message} />
         <div className="flex flex-wrap items-center gap-5">
           <img src={`/api/calendars/${calendar.id}/qr.svg`} alt={t('publish.qr')} className="size-36 rounded-lg bg-white p-1.5" />
           {canShare && (
@@ -46,7 +50,7 @@ export function PublishDialog({ calendar, editUrl: initialEditUrl, onClose }: Pr
             </button>
           )}
         </div>
-        {editUrl ? (
+        {!showEditLink ? null : editUrl ? (
           <div className="rounded-xl border border-caution/45 p-4">
             <p className="font-semibold text-caution">{t('publish.saveEditLink')}</p>
             <p className="mt-1 text-sm text-body">{t('publish.editLinkHint')}</p>

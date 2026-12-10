@@ -46,12 +46,21 @@ test('a creator builds, previews and publishes a calendar', async ({ page }, tes
   await expect(dialog.getByLabel('Link for your friends')).toHaveValue(/\/c\/[A-Za-z0-9]{12}$/)
   await expect(dialog.getByLabel('Private edit link')).toHaveValue(/\/edit#[A-Za-z0-9_-]{43}$/)
   await expect(dialog.getByRole('img', { name: 'QR code of the share link' })).toBeVisible()
+  await expect(dialog.getByLabel('Message to send with it')).toHaveValue(/ made you a musical advent calendar: 5 songs, one a day \(.*\)\. Open it here: https?:\/\/\S+\/c\/[A-Za-z0-9]{12}$/)
   await dialog.getByRole('button', { name: 'Close' }).click()
 
   await page.goto('/my')
   const card = page.locator('li', { hasText: title })
   await expect(card.getByText('Published')).toBeVisible()
   await expect(card.getByText('3/5 songs')).toBeVisible()
+
+  // The share message stays reachable after publishing, without the one-time edit link.
+  await card.getByRole('button', { name: `Share ${title}` }).click()
+  const again = page.getByRole('dialog', { name: 'Share your calendar' })
+  await expect(again.getByLabel('Message to send with it')).toHaveValue(/Open it here: /)
+  await expect(again.getByLabel('Private edit link')).toHaveCount(0)
+  await expect(again.getByRole('button', { name: /Lost your edit link/ })).toHaveCount(0)
+  await again.getByRole('button', { name: 'Close' }).click()
 })
 
 test('a long pasted link never widens the page while it is looked up', async ({ page }) => {
