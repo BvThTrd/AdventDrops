@@ -2,11 +2,11 @@ import asyncio
 import io
 from collections.abc import Sequence
 from datetime import UTC, datetime, time
-from typing import Annotated, cast
+from typing import Annotated, Any, cast
 
 import segno
 from fastapi import APIRouter, Depends, Request, Response
-from sqlalchemy import delete, func, select
+from sqlalchemy import CursorResult, delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import admin_sessions, audit, guard, limiter
@@ -24,6 +24,7 @@ from app.schemas import (
     AdminInviteIn,
     AdminInviteOut,
     AdminLoginIn,
+    AdminReportOut,
     AdminSessionOut,
     CalendarStatus,
     InviteCodeOut,
@@ -242,4 +243,59 @@ async def enable_calendar(
         calendar.status_before_disable = None
         audit.record(db, request, "calendar_enabled", f"calendar={calendar.id}")
         await db.commit()
+    return (await calendar_out_for_admin(db, settings, [calendar]))[0]
+
+
+@router.get("/calendars/{calendar_id}/reports")
+async def list_reports(calendar_id: int, db: Db, admin: Admin) -> list[AdminReportOut]:
+    """The reports still waiting for the admin, newest first. Who sent one is never stored."""
+    await calendar_or_404(db, calendar_id)
+    reports = (
+        await db.scalars(
+            select(Report)
+            .where(Report.calendar_id == calendar_id, Report.status == "open")
+            .order_by(Report.id.desc())
+        )
+    ).all()
+    return [
+        AdminReportOut(
+            id=report.id, reason=report.reason, details=report.details, created_at=report.created_at
+        )
+        for report in reports
+    ]
+
+
+@router.post("/reports/{report_id}/close")
+async def close_report(
+    report_id: int, request: Request, db: Db, settings: SettingsDep, admin: Admin
+) -> AdminCalendarOut:
+    report = await db.get(Report, report_id)
+    if report is None:
+        raise AppError(404, "not_found", "Report not found.")
+    calendar = await calendar_or_404(db, report.calendar_id)
+    if report.status == "open":
+        report.status = "closed"
+        audit.record(db, request, "report_closed", f"report={report.id} calendar={calendar.id}")
+        await db.commit()
+    return (await calendar_out_for_admin(db, settings, [calendar]))[0]
+
+
+@router.post("/calendars/{calendar_id}/reports/close")
+async def close_reports(
+    calendar_id: int, request: Request, db: Db, settings: SettingsDep, admin: Admin
+) -> AdminCalendarOut:
+    calendar = await calendar_or_404(db, calendar_id)
+    result = cast(
+        CursorResult[Any],
+        await db.execute(
+            update(Report)
+            .where(Report.calendar_id == calendar.id, Report.status == "open")
+            .values(status="closed")
+        ),
+    )
+    if result.rowcount:
+        audit.record(
+            db, request, "reports_closed", f"calendar={calendar.id} count={result.rowcount}"
+        )
+    await db.commit()
     return (await calendar_out_for_admin(db, settings, [calendar]))[0]

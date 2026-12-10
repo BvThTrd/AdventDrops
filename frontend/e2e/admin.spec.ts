@@ -58,6 +58,9 @@ test('the admin signs in at /admin with a password and a code, creates and revok
   const { id } = await made.json()
   const published = await own.request.post(`/api/calendars/${id}/publish`, { headers })
   const slug = (await published.json()).calendar.slug as string
+  // A friend reports it (the public endpoint allows 5 an hour per address, so just this one).
+  const reported = await own.request.post(`/api/c/${slug}/report`, { headers, data: { reason: 'spam', details: 'Ads in the notes' } })
+  expect(reported.status()).toBe(204)
   await own.close()
 
   const row = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: label }) })
@@ -76,6 +79,11 @@ test('the admin signs in at /admin with a password and a code, creates and revok
   await page.getByRole('button', { name: 'Calendars', exact: true }).click()
   const calendarRow = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: calendarTitle }) })
   await expect(calendarRow.getByText('Online')).toBeVisible()
+  await expect(calendarRow.getByText('1 open report')).toBeVisible()
+  await calendarRow.getByRole('button', { name: 'Read the reports' }).click()
+  await expect(calendarRow.getByText('Ads in the notes')).toBeVisible()
+  await calendarRow.getByRole('button', { name: 'Mark as handled' }).click()
+  await expect(calendarRow.getByText('1 open report')).toBeHidden()
   await calendarRow.getByRole('button', { name: 'Disable' }).click()
   await page.getByRole('dialog', { name: `Disable ${calendarTitle}?` }).getByRole('button', { name: 'Disable the calendar' }).click()
   await expect(calendarRow.getByText('Disabled')).toBeVisible()
