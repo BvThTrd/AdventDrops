@@ -36,3 +36,20 @@ async def run_health_check(resolver: Resolver) -> dict[str, Any]:
         found = sum(1 for song in songs if song["badges"].get(platform) in {"exact", "matched"})
         platforms[platform] = {"found": found, "of": len(songs)}
     return {"songs": songs, "platforms": platforms}
+
+
+# Platforms the resolver can search for without the song being pasted from them. SoundCloud, TIDAL
+# and Amazon Music only get an exact link from a paste, so they are not graded here.
+SEARCHED_PLATFORMS = ("spotify", "apple_music", "youtube_music", "youtube", "deezer")
+
+
+def health_problems(report: dict[str, Any]) -> list[str]:
+    """Names what is broken in a health report: a song that failed, or a searched platform that
+    found none of the test songs."""
+    problems = [
+        f"{song['url']} failed ({song['error']})" for song in report["songs"] if not song["ok"]
+    ]
+    for platform in SEARCHED_PLATFORMS:
+        if report["platforms"][platform]["found"] == 0:
+            problems.append(f"{platform} found none of the test songs")
+    return problems
