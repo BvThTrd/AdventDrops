@@ -23,5 +23,6 @@ export async function signInToConsole(page: Page, project: string) {
     await page.waitForTimeout(PERIOD - (Date.now() % PERIOD) + 250)
     if (!(await submit(1))) throw new Error('the console refused a fresh code')
   }
-  await expect(page.getByRole('heading', { name: 'Invites' })).toBeVisible()
+  // The console opens on its Dashboard tab.
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
 }
