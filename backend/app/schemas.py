@@ -121,6 +121,20 @@ class AdminCalendarOut(BaseModel):
     published_at: datetime | None
 
 
+class AdminOverviewOut(BaseModel):
+    """Site-wide counts as they stand now. Opens carry no dates, so there is no history here."""
+
+    calendars_published: int
+    calendars_draft: int
+    calendars_disabled: int
+    songs: int
+    opens: int
+    ratings: int
+    open_reports: int
+    invites_active: int
+    invites_low: int
+
+
 class AdminReportOut(BaseModel):
     id: int
     reason: str

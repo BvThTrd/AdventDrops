@@ -104,6 +104,18 @@
         "copyright": "Droit d'auteur",
         "other": "Autre"
       }
+    },
+    "overview": {
+      "title": "Vue d'ensemble",
+      "published": "Calendriers en ligne",
+      "draft": "Brouillons",
+      "disabled": "D\u00e9sactiv\u00e9s",
+      "songs": "Chansons",
+      "opens": "Ouvertures",
+      "ratings": "Notes",
+      "reports": "Signalements ouverts",
+      "invitesActive": "Invitations actives",
+      "invitesLow": "Invitations presque \u00e9puis\u00e9es"
     }
   }
 }
