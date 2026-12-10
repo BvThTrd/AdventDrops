@@ -23,6 +23,7 @@ test('the admin signs in at /admin with a password and a code, creates and revok
   await expect(page.getByText('Calendars online')).toBeVisible()
   await expect(page.getByText('Open reports')).toBeVisible()
   await expect(page.getByText('Invites nearly used up')).toBeVisible()
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0)
   await page.getByRole('button', { name: 'Invites', exact: true }).click()
 
   // The new invite form has one field per row: the inputs start at the same edge, share a width
