@@ -218,3 +218,80 @@ async def test_enabling_a_disabled_draft_gives_a_draft_back(
     assert (await admin.post(f"/api/admin/calendars/{calendar.id}/enable")).json()["status"] == (
         "draft"
     )
+
+
+async def test_the_admin_reads_and_closes_reports(
+    app: FastAPI, client: AsyncClient, db: AsyncSession
+) -> None:
+    from datetime import date
+
+    from app.models import Calendar, Report
+
+    calendar = Calendar(
+        slug="Rept00000001",
+        title="Noel",
+        from_name="John",
+        start_date=date(2026, 12, 1),
+        day_count=3,
+        status="published",
+    )
+    other = Calendar(
+        slug="Rept00000002",
+        title="Other",
+        from_name="Jo",
+        start_date=date(2026, 12, 1),
+        day_count=3,
+        status="published",
+    )
+    db.add_all([calendar, other])
+    await db.flush()
+    db.add_all(
+        [
+            Report(calendar_id=calendar.id, reason="spam", details="Ads", ip_hash="a"),
+            Report(calendar_id=calendar.id, reason="abuse", details="", ip_hash="b"),
+            Report(
+                calendar_id=calendar.id, reason="other", details="old", ip_hash="c", status="closed"
+            ),
+            Report(calendar_id=other.id, reason="spam", details="elsewhere", ip_hash="d"),
+        ]
+    )
+    await db.commit()
+
+    stranger = client_from(app, "203.0.113.70")
+    assert (await stranger.get(f"/api/admin/calendars/{calendar.id}/reports")).status_code == 401
+    assert (await stranger.post("/api/admin/reports/1/close")).status_code == 401
+    assert (
+        await stranger.post(f"/api/admin/calendars/{calendar.id}/reports/close")
+    ).status_code == 401
+
+    admin = client_from(app, "203.0.113.71")
+    with time_machine.travel(utcnow(), tick=False):
+        assert (await sign_in(admin)).status_code == 200
+
+    listed = (await admin.get(f"/api/admin/calendars/{calendar.id}/reports")).json()
+    assert [(row["reason"], row["details"]) for row in listed] == [("abuse", ""), ("spam", "Ads")]
+    assert set(listed[0]) == {"id", "reason", "details", "created_at"}
+
+    closed = await admin.post(f"/api/admin/reports/{listed[0]['id']}/close")
+    assert closed.json()["open_reports"] == 1
+    again = await admin.post(f"/api/admin/reports/{listed[0]['id']}/close")
+    assert again.json()["open_reports"] == 1
+    assert [
+        row["reason"]
+        for row in (await admin.get(f"/api/admin/calendars/{calendar.id}/reports")).json()
+    ] == ["spam"]
+
+    everything = await admin.post(f"/api/admin/calendars/{calendar.id}/reports/close")
+    assert everything.json()["open_reports"] == 0
+    assert (await admin.get(f"/api/admin/calendars/{calendar.id}/reports")).json() == []
+    elsewhere = (await admin.get("/api/admin/calendars")).json()
+    assert {row["slug"]: row["open_reports"] for row in elsewhere} == {
+        "Rept00000001": 0,
+        "Rept00000002": 1,
+    }
+
+    kinds = (await db.scalars(select(AuthEvent.kind).order_by(AuthEvent.id))).all()
+    assert [kind for kind in kinds if "report" in kind] == ["report_closed", "reports_closed"]
+    assert (await admin.get("/api/admin/calendars/999/reports")).status_code == 404
+    assert (await admin.post("/api/admin/reports/999/close")).status_code == 404
+    assert (await admin.post("/api/admin/calendars/999/reports/close")).status_code == 404

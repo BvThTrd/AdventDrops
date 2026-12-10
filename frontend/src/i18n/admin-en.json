@@ -92,7 +92,18 @@
       "songs_one": "{{count}} song over {{days}} days",
       "songs_other": "{{count}} songs over {{days}} days",
       "reports_one": "{{count}} open report",
-      "reports_other": "{{count}} open reports"
+      "reports_other": "{{count}} open reports",
+      "readReports": "Read the reports",
+      "hideReports": "Hide the reports",
+      "noReports": "No open report.",
+      "handled": "Mark as handled",
+      "handledAll": "Mark all as handled",
+      "reasons": {
+        "spam": "Spam",
+        "abuse": "Abuse",
+        "copyright": "Copyright",
+        "other": "Other"
+      }
     }
   }
 }

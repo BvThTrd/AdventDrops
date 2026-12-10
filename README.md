@@ -62,7 +62,8 @@ YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
 calendar) and an optional expiry. The admin console lists them, shows each code with its QR code
 and revokes it. Its Calendars tab lists every calendar (sender, invite, songs, open reports) and
 disables one so friends no longer find it and its edit links stop working; enabling it again puts
-it back as it was. Nothing is deleted.
+it back as it was. Nothing is deleted. A calendar with open friend reports shows them (reason and
+text, never who sent one) and each can be marked as handled.
 
 ## Song links without API keys
 

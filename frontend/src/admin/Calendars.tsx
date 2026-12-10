@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '../shared/ui/Modal'
-import { adminApi, type AdminCalendar, type CalendarStatus } from './api'
+import { adminApi, type AdminCalendar, type AdminReport, type CalendarStatus } from './api'
 
 const DOTS: Record<CalendarStatus, string> = {
   published: 'bg-pine',
@@ -9,8 +9,86 @@ const DOTS: Record<CalendarStatus, string> = {
   disabled: 'bg-alert',
 }
 
-function Row({ calendar, onDisable, onEnable, busy }: { calendar: AdminCalendar; onDisable: (calendar: AdminCalendar) => void; onEnable: (calendar: AdminCalendar) => void; busy: boolean }) {
+function Reports({ calendar, onChanged }: { calendar: AdminCalendar; onChanged: (calendar: AdminCalendar) => void }) {
   const { t, i18n } = useTranslation()
+  const [reports, setReports] = useState<AdminReport[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const date = (iso: string) => new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+
+  useEffect(() => {
+    let cancelled = false
+    adminApi
+      .reports(calendar.id)
+      .then((list) => {
+        if (!cancelled) setReports(list)
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [calendar.id])
+
+  const close = async (report: AdminReport | null) => {
+    setFailed(false)
+    try {
+      onChanged(report ? await adminApi.closeReport(report.id) : await adminApi.closeReports(calendar.id))
+      setReports((current) => (report ? (current ?? []).filter((item) => item.id !== report.id) : []))
+    } catch {
+      setFailed(true)
+    }
+  }
+
+  return (
+    <div className="mt-3 rounded-lg border border-rule px-4 py-3">
+      {reports === null && !failed && <p className="text-sm text-mute">{t('common.loading')}</p>}
+      {failed && (
+        <p role="alert" className="text-sm text-alert">
+          {t('console.failed')}
+        </p>
+      )}
+      {reports?.length === 0 && <p className="text-sm text-mute">{t('console.calendars.noReports')}</p>}
+      <ul className="divide-y divide-rule">
+        {reports?.map((report) => (
+          <li key={report.id} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-ink">
+                {t(`console.calendars.reasons.${report.reason}`, { defaultValue: report.reason })}
+                <span className="ml-2 font-normal text-mute tabular-nums">{date(report.created_at)}</span>
+              </p>
+              {report.details && <p className="mt-1 text-sm break-words text-body">{report.details}</p>}
+            </div>
+            <button type="button" className="btn-ghost shrink-0" onClick={() => void close(report)}>
+              {t('console.calendars.handled')}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {reports && reports.length > 1 && (
+        <button type="button" className="btn-quiet mt-3" onClick={() => void close(null)}>
+          {t('console.calendars.handledAll')}
+        </button>
+      )}
+    </div>
+  )
+}
+
+function Row({
+  calendar,
+  onDisable,
+  onEnable,
+  onChanged,
+  busy,
+}: {
+  calendar: AdminCalendar
+  onDisable: (calendar: AdminCalendar) => void
+  onEnable: (calendar: AdminCalendar) => void
+  onChanged: (calendar: AdminCalendar) => void
+  busy: boolean
+}) {
+  const { t, i18n } = useTranslation()
+  const [reading, setReading] = useState(false)
   const date = (iso: string) => new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso))
   const details = [
     `#${calendar.id}`,
@@ -30,8 +108,14 @@ function Row({ calendar, onDisable, onEnable, busy }: { calendar: AdminCalendar;
       </div>
       <p className="mt-1.5 text-sm text-mute tabular-nums">{details.join(` ${String.fromCharCode(0xb7)} `)}</p>
       {calendar.open_reports > 0 && (
-        <p className="mt-1.5 text-sm font-semibold text-caution">{t('console.calendars.reports', { count: calendar.open_reports })}</p>
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-3 text-sm">
+          <span className="font-semibold text-caution">{t('console.calendars.reports', { count: calendar.open_reports })}</span>
+          <button type="button" className="btn-quiet" aria-expanded={reading} onClick={() => setReading((value) => !value)}>
+            {reading ? t('console.calendars.hideReports') : t('console.calendars.readReports')}
+          </button>
+        </p>
       )}
+      {reading && calendar.open_reports > 0 && <Reports calendar={calendar} onChanged={onChanged} />}
       <div className="mt-4 flex flex-wrap gap-2">
         {calendar.status === 'published' && (
           <a className="btn-ghost" href={calendar.share_url} target="_blank" rel="noopener noreferrer">
@@ -118,6 +202,7 @@ export function Calendars() {
                 setDisabling(item)
               }}
               onEnable={(item) => void change('enable', item)}
+              onChanged={replace}
             />
           ))}
         </ul>

@@ -121,6 +121,13 @@ class AdminCalendarOut(BaseModel):
     published_at: datetime | None
 
 
+class AdminReportOut(BaseModel):
+    id: int
+    reason: str
+    details: str
+    created_at: datetime
+
+
 class AdminInviteCreatedOut(BaseModel):
     invite: AdminInviteOut
     code: str

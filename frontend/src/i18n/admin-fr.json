@@ -92,7 +92,18 @@
       "songs_one": "{{count}} chanson sur {{days}} jours",
       "songs_other": "{{count}} chansons sur {{days}} jours",
       "reports_one": "{{count}} signalement ouvert",
-      "reports_other": "{{count}} signalements ouverts"
+      "reports_other": "{{count}} signalements ouverts",
+      "readReports": "Lire les signalements",
+      "hideReports": "Masquer les signalements",
+      "noReports": "Aucun signalement ouvert.",
+      "handled": "Marquer comme trait\u00e9",
+      "handledAll": "Tout marquer comme trait\u00e9",
+      "reasons": {
+        "spam": "Spam",
+        "abuse": "Abus",
+        "copyright": "Droit d'auteur",
+        "other": "Autre"
+      }
     }
   }
 }
