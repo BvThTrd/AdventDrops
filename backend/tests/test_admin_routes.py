@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.admin_sessions import COOKIE_NAME
+from app.config import Keys
 from app.models import AuthEvent, utcnow
 from tests.conftest import ADMIN_PASSWORD, TOTP_SECRET
 from tests.helpers import client_from, join
@@ -295,3 +296,102 @@ async def test_the_admin_reads_and_closes_reports(
     assert (await admin.get("/api/admin/calendars/999/reports")).status_code == 404
     assert (await admin.post("/api/admin/reports/999/close")).status_code == 404
     assert (await admin.post("/api/admin/calendars/999/reports/close")).status_code == 404
+
+
+async def test_the_overview_counts_what_the_site_holds_now(
+    app: FastAPI, client: AsyncClient, db: AsyncSession, keys: Keys
+) -> None:
+    from datetime import date
+
+    from app.models import Calendar, OpenCount, Rating, Report, Track
+    from tests.helpers import create_invite
+
+    stranger = client_from(app, "203.0.113.80")
+    assert (await stranger.get("/api/admin/overview")).status_code == 401
+
+    admin = client_from(app, "203.0.113.81")
+    with time_machine.travel(utcnow(), tick=False):
+        assert (await sign_in(admin)).status_code == 200
+    empty = (await admin.get("/api/admin/overview")).json()
+    assert all(value == 0 for value in empty.values())
+
+    for slug, status in (("Over00000001", "published"), ("Over00000002", "published")):
+        db.add(
+            Calendar(
+                slug=slug,
+                title=slug,
+                from_name="J",
+                start_date=date(2026, 12, 1),
+                day_count=3,
+                status=status,
+            )
+        )
+    db.add(
+        Calendar(
+            slug="Over00000003",
+            title="d",
+            from_name="J",
+            start_date=date(2026, 12, 1),
+            day_count=3,
+            status="draft",
+        )
+    )
+    db.add(
+        Calendar(
+            slug="Over00000004",
+            title="x",
+            from_name="J",
+            start_date=date(2026, 12, 1),
+            day_count=3,
+            status="disabled",
+        )
+    )
+    await db.flush()
+    first = (await db.scalars(select(Calendar).where(Calendar.slug == "Over00000001"))).one()
+    tracks = [
+        Track(
+            calendar_id=first.id,
+            day=day,
+            source_url=f"https://www.deezer.com/track/{day}",
+            source_platform="deezer",
+            title="S",
+            artist="A",
+        )
+        for day in (1, 2)
+    ]
+    db.add_all(tracks)
+    await db.flush()
+    db.add_all(
+        [OpenCount(track_id=tracks[0].id, opens=3), OpenCount(track_id=tracks[1].id, opens=4)]
+    )
+    db.add_all(
+        [
+            Rating(track_id=tracks[0].id, listener_hash="a", score=5),
+            Rating(track_id=tracks[0].id, listener_hash="b", score=3),
+        ]
+    )
+    db.add_all(
+        [
+            Report(calendar_id=first.id, reason="spam", ip_hash="x"),
+            Report(calendar_id=first.id, reason="spam", ip_hash="y", status="closed"),
+        ]
+    )
+    low, _ = await create_invite(db, keys, uses=1, label="Low")
+    await create_invite(db, keys, uses=5, label="Plenty")
+    revoked, _ = await create_invite(db, keys, uses=1, label="Revoked")
+    revoked.revoked_at = utcnow()
+    await db.commit()
+    assert low.uses_left == 1
+
+    counted = (await admin.get("/api/admin/overview")).json()
+    assert counted == {
+        "calendars_published": 2,
+        "calendars_draft": 1,
+        "calendars_disabled": 1,
+        "songs": 2,
+        "opens": 7,
+        "ratings": 2,
+        "open_reports": 1,
+        "invites_active": 2,
+        "invites_low": 1,
+    }

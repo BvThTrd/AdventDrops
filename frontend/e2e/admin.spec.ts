@@ -18,6 +18,12 @@ test('the admin signs in at /admin with a password and a code, creates and revok
   }
   await signInToConsole(page, testInfo.project.name)
 
+  // The console opens on the site's numbers.
+  const overview = page.getByRole('region', { name: 'Overview' })
+  await expect(overview.getByText('Calendars online')).toBeVisible()
+  await expect(overview.getByText('Open reports')).toBeVisible()
+  await expect(overview.getByText('Invites nearly used up')).toBeVisible()
+
   // The new invite form has one field per row: the inputs start at the same edge, share a width
   // and follow each other down.
   const fields = await Promise.all(

@@ -29,6 +29,17 @@ export type AdminCalendar = {
   created_at: string
   published_at: string | null
 }
+export type AdminOverview = {
+  calendars_published: number
+  calendars_draft: number
+  calendars_disabled: number
+  songs: number
+  opens: number
+  ratings: number
+  open_reports: number
+  invites_active: number
+  invites_low: number
+}
 export type AdminReport = { id: number; reason: string; details: string; created_at: string }
 export type InviteCode = { code: string; link: string }
 export type NewInvite = { label: string; uses: number; prefix: string; expires: string | null }
@@ -65,6 +76,7 @@ export const adminApi = {
     admin<{ invite: AdminInvite; code: string; link: string }>('/invites', { method: 'POST', json: body }),
   revoke: (id: number) => admin<AdminInvite>(`/invites/${id}/revoke`, { method: 'POST' }),
   code: (id: number) => admin<InviteCode>(`/invites/${id}/code`),
+  overview: () => admin<AdminOverview>('/overview'),
   calendars: () => admin<AdminCalendar[]>('/calendars'),
   disable: (id: number) => admin<AdminCalendar>(`/calendars/${id}/disable`, { method: 'POST' }),
   enable: (id: number) => admin<AdminCalendar>(`/calendars/${id}/enable`, { method: 'POST' }),

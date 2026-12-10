@@ -104,6 +104,18 @@
         "copyright": "Copyright",
         "other": "Other"
       }
+    },
+    "overview": {
+      "title": "Overview",
+      "published": "Calendars online",
+      "draft": "Drafts",
+      "disabled": "Disabled",
+      "songs": "Songs",
+      "opens": "Opens",
+      "ratings": "Ratings",
+      "reports": "Open reports",
+      "invitesActive": "Active invites",
+      "invitesLow": "Invites nearly used up"
     }
   }
 }

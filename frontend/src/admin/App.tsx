@@ -8,6 +8,7 @@ import { LANGUAGES } from './i18n'
 import { Calendars } from './Calendars'
 import { Invites } from './Invites'
 import { NewInvite } from './NewInvite'
+import { Overview } from './Overview'
 import { SignIn } from './SignIn'
 
 export function App() {
@@ -109,6 +110,7 @@ export function App() {
         {signedIn === false && !unreachable && <SignIn onSignedIn={() => setVersion((value) => value + 1)} />}
         {signedIn && invites && (
           <>
+            <Overview refresh={`${view}-${invites.length}-${invites.filter((invite) => invite.status === 'active').length}`} />
             <nav className="flex gap-2 pt-6" aria-label={t('console.views.label')}>
               {(['invites', 'calendars'] as const).map((name) => (
                 <button

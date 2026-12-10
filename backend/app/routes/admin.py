@@ -17,13 +17,23 @@ from app.core.views import share_url
 from app.deps import Db, KeysDep, SettingsDep
 from app.errors import AppError
 from app.invites import service
-from app.models import AdminSession, Calendar, InviteCode, Report, Track, utcnow
+from app.models import (
+    AdminSession,
+    Calendar,
+    InviteCode,
+    OpenCount,
+    Rating,
+    Report,
+    Track,
+    utcnow,
+)
 from app.schemas import (
     AdminCalendarOut,
     AdminInviteCreatedOut,
     AdminInviteIn,
     AdminInviteOut,
     AdminLoginIn,
+    AdminOverviewOut,
     AdminReportOut,
     AdminSessionOut,
     CalendarStatus,
@@ -299,3 +309,34 @@ async def close_reports(
         )
     await db.commit()
     return (await calendar_out_for_admin(db, settings, [calendar]))[0]
+
+
+# An active invite with this many calendars left or fewer is about to run out.
+LOW_USES = 1
+
+
+@router.get("/overview")
+async def overview(db: Db, admin: Admin) -> AdminOverviewOut:
+    by_status = dict(
+        (await db.execute(select(Calendar.status, func.count()).group_by(Calendar.status))).all()
+    )
+    now = utcnow()
+    active = [
+        invite
+        for invite in (await db.scalars(select(InviteCode))).all()
+        if service.status_of(invite, now) == "active"
+    ]
+    return AdminOverviewOut(
+        calendars_published=by_status.get("published", 0),
+        calendars_draft=by_status.get("draft", 0),
+        calendars_disabled=by_status.get("disabled", 0),
+        songs=await db.scalar(select(func.count()).select_from(Track)) or 0,
+        opens=await db.scalar(select(func.coalesce(func.sum(OpenCount.opens), 0))) or 0,
+        ratings=await db.scalar(select(func.count()).select_from(Rating)) or 0,
+        open_reports=await db.scalar(
+            select(func.count()).select_from(Report).where(Report.status == "open")
+        )
+        or 0,
+        invites_active=len(active),
+        invites_low=sum(1 for invite in active if invite.uses_left <= LOW_USES),
+    )
