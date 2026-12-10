@@ -52,3 +52,17 @@ def test_a_failed_check_does_not_prune_good_copies(tmp_path: Path) -> None:
     with pytest.raises(RuntimeError):
         backup(settings, directory, keep=1)
     assert good.exists()
+
+
+def test_a_copy_is_one_file_and_pruning_takes_the_leftovers_of_old_copies(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path)
+    migrate(settings)
+    # The live database runs in WAL mode, and so would an unconverted copy of it.
+    with sqlite3.connect(settings.database_path) as live:
+        live.execute("PRAGMA journal_mode=WAL")
+    directory = tmp_path / "backups"
+    directory.mkdir()
+    for suffix in ("", "-wal", "-shm"):
+        (directory / f"advent-20200101-000000.db{suffix}").write_bytes(b"old")
+    written = backup(settings, directory, keep=1)
+    assert sorted(path.name for path in directory.iterdir()) == [written.name]

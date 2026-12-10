@@ -326,13 +326,17 @@ def backup(settings: Settings, directory: Path, keep: int) -> Path:
     try:
         with destination:
             source.backup(destination)
+        # One self-contained file per copy: a WAL copy grows -wal and -shm files beside it that
+        # would outlive it when it is pruned.
+        destination.execute("PRAGMA journal_mode=DELETE")
     finally:
         source.close()
         destination.close()
     # A copy that cannot be read back must never push an older, good copy out of the rotation.
     verify_backup(target)
     for old in sorted(directory.glob("advent-*.db"))[:-keep]:
-        old.unlink()
+        for leftover in (old, Path(f"{old}-wal"), Path(f"{old}-shm")):
+            leftover.unlink(missing_ok=True)
     return target
 
 
