@@ -117,3 +117,104 @@ async def test_the_invite_form_is_validated_and_same_origin_only(
     assert (
         await admin.post("/api/admin/invites", json={"label": "X", "uses": 1})
     ).status_code == 403
+
+
+async def test_the_admin_lists_and_disables_calendars(
+    app: FastAPI, client: AsyncClient, db: AsyncSession
+) -> None:
+    from datetime import date
+
+    from app.models import Calendar, Report, Track
+
+    stranger = client_from(app, "203.0.113.60")
+    assert (await stranger.get("/api/admin/calendars")).status_code == 401
+    assert (await stranger.post("/api/admin/calendars/1/disable")).status_code == 401
+
+    calendar = Calendar(
+        slug="Modr00000001",
+        title="Noel",
+        from_name="John",
+        start_date=date(2026, 12, 1),
+        day_count=5,
+        status="published",
+    )
+    db.add(calendar)
+    await db.flush()
+    db.add(
+        Track(
+            calendar_id=calendar.id,
+            day=1,
+            source_url="https://www.deezer.com/track/1",
+            source_platform="deezer",
+            title="Song",
+            artist="Artist",
+        )
+    )
+    db.add(Report(calendar_id=calendar.id, reason="spam", ip_hash="x"))
+    db.add(Report(calendar_id=calendar.id, reason="spam", ip_hash="y", status="closed"))
+    await db.commit()
+
+    admin = client_from(app, "203.0.113.61")
+    with time_machine.travel(utcnow(), tick=False):
+        assert (await sign_in(admin)).status_code == 200
+    listed = (await admin.get("/api/admin/calendars")).json()
+    assert [
+        (row["slug"], row["status"], row["track_count"], row["open_reports"]) for row in listed
+    ] == [("Modr00000001", "published", 1, 1)]
+    assert listed[0]["share_url"] == "https://testserver/c/Modr00000001"
+
+    friend = client_from(app, "198.51.100.61")
+    assert (await friend.get("/api/c/Modr00000001")).status_code == 200
+
+    disabled = await admin.post(f"/api/admin/calendars/{calendar.id}/disable")
+    assert disabled.json()["status"] == "disabled"
+    assert (await friend.get("/api/c/Modr00000001")).status_code == 404
+    # Disabling twice changes nothing and keeps what the calendar was.
+    assert (await admin.post(f"/api/admin/calendars/{calendar.id}/disable")).json()["status"] == (
+        "disabled"
+    )
+
+    enabled = await admin.post(f"/api/admin/calendars/{calendar.id}/enable")
+    assert enabled.json()["status"] == "published"
+    assert (await friend.get("/api/c/Modr00000001")).status_code == 200
+
+    kinds = (await db.scalars(select(AuthEvent.kind).order_by(AuthEvent.id))).all()
+    assert [kind for kind in kinds if kind.startswith("calendar_")] == [
+        "calendar_disabled",
+        "calendar_enabled",
+    ]
+    assert (await admin.post("/api/admin/calendars/999/disable")).status_code == 404
+    assert (await admin.post("/api/admin/calendars/999/enable")).status_code == 404
+
+
+async def test_enabling_a_disabled_draft_gives_a_draft_back(
+    app: FastAPI, client: AsyncClient, db: AsyncSession
+) -> None:
+    from datetime import date
+
+    from app.models import Calendar
+
+    calendar = Calendar(
+        slug="Modr00000002",
+        title="Draft",
+        from_name="Jo",
+        start_date=date(2026, 12, 1),
+        day_count=3,
+        status="draft",
+    )
+    db.add(calendar)
+    await db.commit()
+    admin = client_from(app, "203.0.113.62")
+    with time_machine.travel(utcnow(), tick=False):
+        assert (await sign_in(admin)).status_code == 200
+    await admin.post(f"/api/admin/calendars/{calendar.id}/disable")
+    back = await admin.post(f"/api/admin/calendars/{calendar.id}/enable")
+    assert back.json()["status"] == "draft"
+    # A calendar disabled before this memory existed comes back as a draft.
+    await admin.post(f"/api/admin/calendars/{calendar.id}/disable")
+    await db.refresh(calendar)
+    calendar.status_before_disable = None
+    await db.commit()
+    assert (await admin.post(f"/api/admin/calendars/{calendar.id}/enable")).json()["status"] == (
+        "draft"
+    )

@@ -109,6 +109,8 @@ class Calendar(Base):
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
     published_at: Mapped[datetime | None]
+    # What the calendar was before the admin disabled it, so enabling puts it back as it was.
+    status_before_disable: Mapped[str | None] = mapped_column(String(12))
 
     tracks: Mapped[list["Track"]] = relationship(
         back_populates="calendar",

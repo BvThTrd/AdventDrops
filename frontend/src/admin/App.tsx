@@ -5,6 +5,7 @@ import { LogoMark } from '../shared/ui/LogoMark'
 import { useDocumentTitle } from '../shared/useDocumentTitle'
 import { adminApi, onSignedOut, type AdminInvite } from './api'
 import { LANGUAGES } from './i18n'
+import { Calendars } from './Calendars'
 import { Invites } from './Invites'
 import { NewInvite } from './NewInvite'
 import { SignIn } from './SignIn'
@@ -14,6 +15,7 @@ export function App() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null)
   const [invites, setInvites] = useState<AdminInvite[] | null>(null)
   const [version, setVersion] = useState(0)
+  const [view, setView] = useState<'invites' | 'calendars'>('invites')
   const [unreachable, setUnreachable] = useState(false)
   useDocumentTitle(t('console.title'))
 
@@ -106,14 +108,35 @@ export function App() {
         {signedIn === null && !unreachable && <p className="pt-24 text-lg text-mute">{t('common.loading')}</p>}
         {signedIn === false && !unreachable && <SignIn onSignedIn={() => setVersion((value) => value + 1)} />}
         {signedIn && invites && (
-          <div className="grid grid-cols-1 gap-12 pt-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
-            <div className="order-2 lg:order-1">
-              <Invites invites={invites} onChanged={upsert} />
-            </div>
-            <div className="order-1 lg:order-2">
-              <NewInvite onCreated={upsert} />
-            </div>
-          </div>
+          <>
+            <nav className="flex gap-2 pt-6" aria-label={t('console.views.label')}>
+              {(['invites', 'calendars'] as const).map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={view === name}
+                  onClick={() => setView(name)}
+                  className={`min-h-11 rounded-full px-4 text-sm font-semibold transition ${view === name ? 'bg-white text-black' : 'text-mute hover:text-ink'}`}
+                >
+                  {t(`console.views.${name}`)}
+                </button>
+              ))}
+            </nav>
+            {view === 'invites' ? (
+              <div className="grid grid-cols-1 gap-12 pt-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
+                <div className="order-2 lg:order-1">
+                  <Invites invites={invites} onChanged={upsert} />
+                </div>
+                <div className="order-1 lg:order-2">
+                  <NewInvite onCreated={upsert} />
+                </div>
+              </div>
+            ) : (
+              <div className="pt-6">
+                <Calendars />
+              </div>
+            )}
+          </>
         )}
       </main>
     </div>

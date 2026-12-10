@@ -13,6 +13,22 @@ export type AdminInvite = {
   last_used_at: string | null
   calendars: number
 }
+export type CalendarStatus = 'draft' | 'published' | 'disabled'
+export type AdminCalendar = {
+  id: number
+  slug: string
+  title: string
+  from_name: string
+  invite_id: number | null
+  invite_label: string | null
+  status: CalendarStatus
+  day_count: number
+  track_count: number
+  open_reports: number
+  share_url: string
+  created_at: string
+  published_at: string | null
+}
 export type InviteCode = { code: string; link: string }
 export type NewInvite = { label: string; uses: number; prefix: string; expires: string | null }
 
@@ -48,6 +64,9 @@ export const adminApi = {
     admin<{ invite: AdminInvite; code: string; link: string }>('/invites', { method: 'POST', json: body }),
   revoke: (id: number) => admin<AdminInvite>(`/invites/${id}/revoke`, { method: 'POST' }),
   code: (id: number) => admin<InviteCode>(`/invites/${id}/code`),
+  calendars: () => admin<AdminCalendar[]>('/calendars'),
+  disable: (id: number) => admin<AdminCalendar>(`/calendars/${id}/disable`, { method: 'POST' }),
+  enable: (id: number) => admin<AdminCalendar>(`/calendars/${id}/enable`, { method: 'POST' }),
 }
 
 export const qrUrl = (id: number) => `/api/admin/invites/${id}/qr.svg`

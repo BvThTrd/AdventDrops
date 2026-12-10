@@ -66,6 +66,33 @@
       "confirm": "R\u00e9voquer l'invitation"
     },
     "failed": "\u00c7a n'a pas march\u00e9. R\u00e9essaie.",
-    "unreachable": "Le serveur ne r\u00e9pond pas. Recharge la page dans un instant."
+    "unreachable": "Le serveur ne r\u00e9pond pas. Recharge la page dans un instant.",
+    "views": {
+      "label": "Sections de la console",
+      "invites": "Invitations",
+      "calendars": "Calendriers"
+    },
+    "calendars": {
+      "title": "Calendriers",
+      "empty": "Aucun calendrier pour l'instant.",
+      "from": "De la part de {{name}}",
+      "invite": "Invitation : {{label}}",
+      "noInvite": "Sans invitation",
+      "open": "Ouvrir le lien de partage",
+      "disable": "D\u00e9sactiver",
+      "enable": "R\u00e9activer",
+      "disableTitle": "D\u00e9sactiver {{title}} ?",
+      "disableBody": "Les amis ne le trouvent plus et ses liens de modification cessent de marcher ; son cr\u00e9ateur est pr\u00e9venu que l'administrateur l'a d\u00e9sactiv\u00e9. Rien n'est supprim\u00e9 : le r\u00e9activer le remet comme avant.",
+      "disableConfirm": "D\u00e9sactiver le calendrier",
+      "status": {
+        "published": "En ligne",
+        "draft": "Brouillon",
+        "disabled": "D\u00e9sactiv\u00e9"
+      },
+      "songs_one": "{{count}} chanson sur {{days}} jours",
+      "songs_other": "{{count}} chansons sur {{days}} jours",
+      "reports_one": "{{count}} signalement ouvert",
+      "reports_other": "{{count}} signalements ouverts"
+    }
   }
 }

@@ -66,6 +66,33 @@
       "confirm": "Revoke the invite"
     },
     "failed": "That did not work. Try again.",
-    "unreachable": "The server cannot be reached. Reload the page in a moment."
+    "unreachable": "The server cannot be reached. Reload the page in a moment.",
+    "views": {
+      "label": "Console sections",
+      "invites": "Invites",
+      "calendars": "Calendars"
+    },
+    "calendars": {
+      "title": "Calendars",
+      "empty": "No calendar yet.",
+      "from": "From {{name}}",
+      "invite": "Invite: {{label}}",
+      "noInvite": "No invite",
+      "open": "Open the share link",
+      "disable": "Disable",
+      "enable": "Enable again",
+      "disableTitle": "Disable {{title}}?",
+      "disableBody": "Friends no longer find it and its edit links stop working; its creator is told the site admin disabled it. Nothing is deleted: enabling it again puts it back as it was.",
+      "disableConfirm": "Disable the calendar",
+      "status": {
+        "published": "Online",
+        "draft": "Draft",
+        "disabled": "Disabled"
+      },
+      "songs_one": "{{count}} song over {{days}} days",
+      "songs_other": "{{count}} songs over {{days}} days",
+      "reports_one": "{{count}} open report",
+      "reports_other": "{{count}} open reports"
+    }
   }
 }
