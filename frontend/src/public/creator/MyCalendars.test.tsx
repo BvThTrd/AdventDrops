@@ -83,6 +83,33 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe('sharing a published calendar later', () => {
+  it('opens the share dialog from the list with the message and the link, and no edit link', async () => {
+    renderAt('/my')
+    fireEvent.click(await screen.findByRole('button', { name: 'Share Christmas songs' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Share your calendar' })
+    expect((screen.getByLabelText('Link for your friends') as HTMLInputElement).value).toBe(CREATED.share_url)
+    const message = (screen.getByLabelText('Message to send with it') as HTMLInputElement).value
+    expect(message).toContain('John made you a musical advent calendar: 24 songs')
+    expect(message.endsWith(CREATED.share_url)).toBe(true)
+    expect(dialog.textContent).not.toContain('edit link')
+    expect(screen.queryByText(/Lost your edit link/)).toBeNull()
+  })
+
+  it('offers no Share button for a draft', async () => {
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (input) => {
+      const url = String(input)
+      if (url === '/api/session') return Response.json(SESSION)
+      if (url === '/api/my/received') return Response.json([])
+      return Response.json([{ ...CREATED, status: 'draft', published_at: null }])
+    }))
+    renderAt('/my')
+    await screen.findByText('Christmas songs')
+    expect(screen.queryByRole('button', { name: /^Share / })).toBeNull()
+  })
+})
+
 describe('my calendars', () => {
   it('lists the calendars made with the invite and, in their own tab, those the invite received', async () => {
     serve(SESSION, [FROM_MICHELLE])

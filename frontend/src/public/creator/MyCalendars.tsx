@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api } from '../../shared/api'
 import type { CalendarSummary, ReceivedCalendar } from '../../shared/types'
-import { ChartIcon, CheckIcon, CopyIcon } from '../../shared/ui/icons'
+import { ChartIcon, CheckIcon, CopyIcon, ShareIcon } from '../../shared/ui/icons'
 import { Modal } from '../../shared/ui/Modal'
 import { tabId } from '../../shared/ui/tabIds'
 import { TabPanel, Tabs } from '../../shared/ui/Tabs'
@@ -16,6 +16,7 @@ import { useSession } from '../session'
 import { creatorApi, formatRange } from './api'
 import { DuplicateDialog } from './DuplicateDialog'
 import { OtherDevice } from './OtherDevice'
+import { PublishDialog } from './PublishDialog'
 import { StatusMark } from './StatusMark'
 
 type Shelf = 'created' | 'received'
@@ -106,6 +107,7 @@ export function MyCalendars() {
 
   const [confirmForget, setConfirmForget] = useState(false)
   const [duplicating, setDuplicating] = useState<CalendarSummary | null>(null)
+  const [sharing, setSharing] = useState<CalendarSummary | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
   const duplicated = (copy: CalendarSummary) => {
@@ -235,6 +237,18 @@ export function MyCalendars() {
                       {t('my.view')}
                     </a>
                   )}
+                  {calendar.status === 'published' && (
+                    <button
+                      type="button"
+                      // Like Duplicate, an icon alone on a phone keeps Edit on the same row.
+                      className="btn-ghost max-sm:w-11 max-sm:px-0"
+                      aria-label={t('my.shareLabel', { title: calendar.title })}
+                      onClick={() => setSharing(calendar)}
+                    >
+                      <ShareIcon size={16} />
+                      <span className="max-sm:hidden">{t('publish.share')}</span>
+                    </button>
+                  )}
                   {session?.can_create && calendar.status !== 'disabled' && (
                     <button
                       type="button"
@@ -260,6 +274,7 @@ export function MyCalendars() {
           </button>
         </TabPanel>
       )}
+      {sharing && <PublishDialog calendar={sharing} editUrl={null} showEditLink={false} onClose={() => setSharing(null)} />}
       {duplicating && session && (
         <DuplicateDialog
           calendar={duplicating}

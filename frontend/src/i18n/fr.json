@@ -139,7 +139,8 @@
       "private": "Cette invitation n'est qu'\u00e0 toi : qui l'a peut modifier tes calendriers. Garde-la pour toi."
     },
     "forgetTitle": "Oublier ce navigateur ?",
-    "forgetBody": "Ce navigateur sera d\u00e9connect\u00e9 et le code d'invitation qu'il gardait sera effac\u00e9. Tes calendriers restent intacts : reconnecte-toi quand tu veux avec ton lien d'invitation."
+    "forgetBody": "Ce navigateur sera d\u00e9connect\u00e9 et le code d'invitation qu'il gardait sera effac\u00e9. Tes calendriers restent intacts : reconnecte-toi quand tu veux avec ton lien d'invitation.",
+    "shareLabel": "Partager {{title}}"
   },
   "new": {
     "title": "Nouveau calendrier",
@@ -237,11 +238,13 @@
     "shareLink": "Lien pour tes amis",
     "qr": "Code QR du lien de partage",
     "share": "Partager",
-    "shareText": "Un calendrier de l'Avent musical de la part de {{from}}",
     "saveEditLink": "Garde ton lien de modification priv\u00e9 maintenant",
     "editLinkHint": "Il ne s'affiche qu'une fois. Il permet de modifier ce calendrier depuis un autre appareil. Ne le partage jamais.",
     "editLink": "Lien de modification priv\u00e9",
-    "newEditLink": "Lien de modification perdu ? Cr\u00e9e-en un nouveau (l'ancien cesse de fonctionner)."
+    "newEditLink": "Lien de modification perdu ? Cr\u00e9e-en un nouveau (l'ancien cesse de fonctionner).",
+    "shareMessage_one": "{{from}} t'a fait un calendrier de l'avent musical : une chanson ({{range}}). Ouvre-le ici : {{url}}",
+    "shareMessage_other": "{{from}} t'a fait un calendrier de l'avent musical : {{count}} chansons, une par jour ({{range}}). Ouvre-le ici : {{url}}",
+    "messageLabel": "Message \u00e0 envoyer avec"
   },
   "friend": {
     "start": "Ouvrir le calendrier",
