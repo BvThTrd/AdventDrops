@@ -110,7 +110,7 @@ export function App() {
         {signedIn === false && !unreachable && <SignIn onSignedIn={() => setVersion((value) => value + 1)} />}
         {signedIn && invites && (
           <>
-            <nav className="flex gap-2 pt-6" aria-label={t('console.views.label')}>
+            <nav className="flex flex-wrap gap-2 pt-6" aria-label={t('console.views.label')}>
               {(['dashboard', 'invites', 'calendars'] as const).map((name) => (
                 <button
                   key={name}
