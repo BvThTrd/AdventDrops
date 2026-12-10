@@ -68,11 +68,16 @@ export function Overview() {
         GROUPS.map((group) => (
           <div key={group.name} className="mt-8">
             <h2 className="type-meta">{t(`console.overview.groups.${group.name}`)}</h2>
-            <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-3">
+            {/* A phone reads it as rows, the name on the left and the number on the right; from sm up
+                the same items are tiles in three columns. */}
+            <dl className="mt-3 border-t border-rule sm:grid sm:grid-cols-3 sm:gap-x-6 sm:gap-y-6 sm:border-t-0">
               {group.tiles.map(({ key, label, watch }) => (
-                <div key={key} className="border-t border-rule pt-3">
-                  <dt className="text-sm text-mute">{t(`console.overview.${label}`)}</dt>
-                  <dd className={`type-title mt-1 text-4xl tabular-nums ${watch && data[key] > 0 ? 'text-caution' : 'text-ink'}`}>{number.format(data[key])}</dd>
+                <div
+                  key={key}
+                  className="flex items-baseline justify-between gap-4 border-b border-rule py-3 sm:block sm:border-t sm:border-b-0 sm:pt-3 sm:pb-0"
+                >
+                  <dt className="min-w-0 text-base text-mute sm:text-sm">{t(`console.overview.${label}`)}</dt>
+                  <dd className={`type-title shrink-0 text-2xl tabular-nums sm:mt-1 sm:text-4xl ${watch && data[key] > 0 ? 'text-caution' : 'text-ink'}`}>{number.format(data[key])}</dd>
                 </div>
               ))}
             </dl>
