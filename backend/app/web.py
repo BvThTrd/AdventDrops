@@ -48,9 +48,22 @@ class Frontend:
             else {}
         )
 
-    def render_public(self, settings: Settings, path: str, title: str, description: str) -> str:
+    def render_public(
+        self,
+        settings: Settings,
+        path: str,
+        title: str,
+        description: str,
+        manifest_slug: str | None = None,
+    ) -> str:
+        manifest = (
+            [f'<link rel="manifest" href="/api/c/{manifest_slug}/manifest.webmanifest">']
+            if manifest_slug
+            else []
+        )
         tags = "".join(
             (
+                *manifest,
                 '<meta property="og:type" content="website">',
                 '<meta property="og:site_name" content="Advent Drops">',
                 f'<meta property="og:title" content="{escape(title)}">',
@@ -109,9 +122,13 @@ def install_public_frontend(
         if not any(route.fullmatch(url_path) for route in SPA_ROUTES):
             return not_found_response()
         title, description = default_title, default_description
+        manifest_slug = None
         match = CALENDAR_ROUTE.fullmatch(url_path)
         if match:
             found = await og_lookup(request, match["slug"])
             if found:
                 title, description = found
-        return HTMLResponse(frontend.render_public(settings, url_path, title, description))
+                manifest_slug = match["slug"]
+        return HTMLResponse(
+            frontend.render_public(settings, url_path, title, description, manifest_slug)
+        )

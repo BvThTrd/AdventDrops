@@ -155,3 +155,45 @@ def test_sliding_window_forgets_idle_keys() -> None:
     for key in ("b", "c", "d"):
         limiter.allow(key, now=100)
     assert "a" not in limiter._hits
+
+
+async def test_a_published_calendar_has_its_own_manifest(
+    app: FastAPI, client: AsyncClient, db: AsyncSession
+) -> None:
+    await seed(db)
+    friend = client_from(app, "203.0.113.90")
+    response = await friend.get("/api/c/PubLic000001/manifest.webmanifest")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/manifest+json")
+    body = response.json()
+    assert body["name"] == "Noel"
+    assert (body["start_url"], body["scope"], body["display"]) == (
+        "/c/PubLic000001",
+        "/c/PubLic000001",
+        "standalone",
+    )
+    assert {icon["sizes"] for icon in body["icons"]} == {"192x192", "512x512"}
+    assert [icon["purpose"] for icon in body["icons"] if "purpose" in icon] == ["maskable"]
+
+
+async def test_no_manifest_for_a_draft_a_disabled_or_an_unknown_calendar(
+    app: FastAPI, client: AsyncClient, db: AsyncSession
+) -> None:
+    await seed(db, slug="Draft0000001", status="draft")
+    await seed(db, slug="Disab0000001", status="disabled")
+    friend = client_from(app, "203.0.113.91")
+    for slug in ("Draft0000001", "Disab0000001", "Nothere00001"):
+        response = await friend.get(f"/api/c/{slug}/manifest.webmanifest")
+        assert (response.status_code, response.json()["error"]) == (404, "unavailable")
+
+
+async def test_only_a_published_calendar_page_links_its_manifest(
+    app: FastAPI, client: AsyncClient, db: AsyncSession
+) -> None:
+    await seed(db)
+    await seed(db, slug="Draft0000002", status="draft")
+    friend = client_from(app, "203.0.113.92")
+    link = '<link rel="manifest" href="/api/c/PubLic000001/manifest.webmanifest">'
+    assert link in (await friend.get("/c/PubLic000001")).text
+    assert 'rel="manifest"' not in (await friend.get("/c/Draft0000002")).text
+    assert 'rel="manifest"' not in (await friend.get("/")).text

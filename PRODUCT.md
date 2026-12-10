@@ -161,3 +161,10 @@ to a shareable link in minutes.
   .m3u would promise more than it does. The creator's Stats page gains "The final tally" once the
   last day has arrived: the best three songs (at least two ratings) and the most opened day, the
   same counts and averages as before, never who.
+- Home screen, proposed with the user's plan (2026-12-10): each published calendar serves its own web
+  manifest (`/api/c/{slug}/manifest.webmanifest`, linked only from that calendar's page) so adding it
+  to the home screen opens that calendar, not the landing page, which one shared manifest could not
+  do. There is no service worker and no push: nothing new is stored about anyone. To check on a real
+  iPhone: home screen apps there keep their own storage, so a friend may find days unopened and their
+  platform choice lost, and an open could be counted again.
+

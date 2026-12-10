@@ -1,5 +1,5 @@
 // Renders the PNG brand assets from the two masters: public/favicon.svg (the bow icon) gives the
-// 32px tab icon and the 180px Apple touch icon, public/logo.svg (the wave bow) gives the 1200x630
+// 32px tab icon, the 180px Apple touch icon and the 192/512px home screen icons, public/logo.svg (the wave bow) gives the 1200x630
 // link preview (og.png). Run after changing either: npm run brand:assets
 // (set PW_CHANNEL=chrome to use the installed Chrome instead of Playwright's own browser).
 import { chromium } from '@playwright/test'
@@ -82,6 +82,14 @@ const sized = (svg, size) => svg.replace('<svg ', `<svg width="${size}" height="
 const fullBleed = (size) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${iconBox}" width="${size}" height="${size}"><rect x="-1000" y="-1000" width="3000" height="3000" fill="#000"/>${bow}</svg>`
 
+// A maskable icon is cropped to a circle or squircle by the launcher: the bow stays inside the
+// central 80%, so the same artwork sits on a wider black field.
+const maskable = (size) => {
+  const [x, y, width, height] = iconBox.split(' ').map(Number)
+  const pad = (width * 1.25 - width) / 2
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x - pad} ${y - pad} ${width + 2 * pad} ${height + 2 * pad}" width="${size}" height="${size}"><rect x="-1000" y="-1000" width="3000" height="3000" fill="#000"/>${bow}</svg>`
+}
+
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined })
 const render = async (html, width, height, path) => {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
@@ -93,4 +101,8 @@ const render = async (html, width, height, path) => {
 await render(page(sized(favicon, 32)), 32, 32, `${root}public/favicon-32.png`)
 await render(page(fullBleed(180)), 180, 180, `${root}public/apple-touch-icon.png`)
 await render(preview, 1200, 630, `${root}public/og.png`)
+// Home screen icons named by each calendar's web manifest (served by the backend).
+await render(page(fullBleed(192)), 192, 192, `${root}public/icon-192.png`)
+await render(page(fullBleed(512)), 512, 512, `${root}public/icon-512.png`)
+await render(page(maskable(512)), 512, 512, `${root}public/icon-maskable-512.png`)
 await browser.close()
