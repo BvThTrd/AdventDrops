@@ -153,3 +153,11 @@ to a shareable link in minutes.
   animation.
 - Touch targets of at least 44px on phones; screen-reader labels on every tile state.
 - English and French text must both fit; French runs about 20 percent longer.
+- End of the calendar, proposed with the user's plan (2026-12-10): once every day is out, the friend
+  page opens with "That's a wrap" above the tabs: how many songs they opened and rated, the whole
+  lineup in order with their ratings, and a plain text list of every song and its link on their
+  platform to keep. It is built in the browser from what the page already holds, so nothing new is
+  stored or sent. A playlist file was not offered: a platform page is not a playable track, so a
+  .m3u would promise more than it does. The creator's Stats page gains "The final tally" once the
+  last day has arrived: the best three songs (at least two ratings) and the most opened day, the
+  same counts and averages as before, never who.

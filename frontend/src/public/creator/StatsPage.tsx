@@ -10,7 +10,7 @@ import { SCORES } from '../friend/scores'
 import { Layout } from '../Layout'
 import { addDays, creatorApi, formatRange } from './api'
 import { StatusMark } from './StatusMark'
-import { averagesByDay, countScale, dayTicks, faceFor, formatAverage, opensByDay, songRows, type SongOrder } from './stats'
+import { averagesByDay, countScale, dayTicks, faceFor, formatAverage, opensByDay, recapHighlights, songRows, type SongOrder } from './stats'
 
 const pad = (day: number) => String(day).padStart(2, '0')
 const sectionClass = 'mt-12 border-t border-rule pt-6'
@@ -279,6 +279,49 @@ function RatingsSection({ calendar, stats, trackOn }: SectionProps) {
   )
 }
 
+/** Once the last day has arrived: the best songs and the busiest day, in a few lines. */
+function FinalTally({ calendar, stats }: { calendar: CalendarDetail; stats: CalendarStats }) {
+  const { t, i18n } = useTranslation()
+  const { podium, busiest } = recapHighlights(calendar.tracks, stats)
+  if (podium.length === 0 && busiest === null) return null
+  return (
+    <section className={sectionClass} aria-labelledby="final-tally">
+      <h2 id="final-tally" className="type-title text-[clamp(1.75rem,5vw,2.5rem)] text-gold">
+        {t('stats.recap.title')}
+      </h2>
+      <p className="mt-2 text-mute tabular-nums">{t('stats.recap.opens', { count: stats.opens })}</p>
+      {podium.length > 0 && (
+        <>
+          <h3 className="type-meta mt-6">{t('stats.recap.best')}</h3>
+          <ol className="mt-2 border-t border-rule">
+            {podium.map(({ track, stats: entry }, index) => (
+              <li key={track.id} className="flex items-center gap-3 border-b border-rule py-3">
+                <span className="w-6 shrink-0 text-sm font-semibold text-mute tabular-nums">{index + 1}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold tracking-[-0.01em] text-ink">{track.title}</span>
+                  <span className="block truncate text-sm text-mute">{track.artist}</span>
+                </span>
+                {entry?.average != null && (
+                  <span className="flex shrink-0 items-center gap-2">
+                    <RatingFace score={faceFor(entry.average)} on className="size-7" />
+                    <span className="text-lg font-semibold text-ink tabular-nums">{formatAverage(entry.average, i18n.language)}</span>
+                    <span className="hidden text-sm text-mute sm:inline">{t('stats.ratings.votes', { count: entry.count })}</span>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      {busiest && (
+        <p className="mt-6 text-body">
+          {t('stats.recap.busiest', { day: busiest.track.day, title: busiest.track.title, artist: busiest.track.artist, count: busiest.opens })}
+        </p>
+      )}
+    </section>
+  )
+}
+
 /** The table twin of both charts, one row per song, in running order or by opens or score. */
 function SongTable({ calendar, stats }: { calendar: CalendarDetail; stats: CalendarStats }) {
   const { t, i18n } = useTranslation()
@@ -428,6 +471,8 @@ export function StatsPage() {
   }
 
   const heard = stats.opens > 0 || stats.overall.count > 0
+  const lastDay = addDays(calendar.start_date, calendar.day_count - 1)
+  const over = lastDay <= new Date().toLocaleDateString('en-CA')
 
   return (
     <Layout wide>
@@ -469,6 +514,7 @@ export function StatsPage() {
         <p className={`${sectionClass} max-w-xl leading-relaxed text-mute`}>{t('stats.notPublished')}</p>
       ) : (
         <>
+          {over && heard && <FinalTally calendar={calendar} stats={stats} />}
           <OpensSection calendar={calendar} stats={stats} trackOn={trackOn} />
           <RatingsSection calendar={calendar} stats={stats} trackOn={trackOn} />
           {heard && <SongTable calendar={calendar} stats={stats} />}

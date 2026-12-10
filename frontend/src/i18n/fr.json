@@ -307,7 +307,18 @@
       "m": "min"
     },
     "tbd": "\u00c0 d\u00e9finir",
-    "noSongYet": "Pas encore de son"
+    "noSongYet": "Pas encore de son",
+    "recap": {
+      "title": "C'est termin\u00e9",
+      "intro": "Les {{count}} chansons de {{name}} sont toutes sorties.",
+      "opened": "Tu en as ouvert {{opened}} sur {{total}}.",
+      "rated_one": "Tu as not\u00e9 {{count}} chanson, {{average}} sur 5.",
+      "rated_other": "Tu as not\u00e9 {{count}} chansons, {{average}} sur 5 en moyenne.",
+      "export": "T\u00e9l\u00e9charger la liste",
+      "exportHint": "Un fichier texte avec chaque chanson et son lien {{platform}}.",
+      "listLabel": "Toutes les chansons du calendrier",
+      "notOpened": "Pas ouverte"
+    }
   },
   "landing": {
     "steps": {
@@ -399,6 +410,14 @@
       },
       "notRated": "Pas encore not\u00e9",
       "notOpen": "Pas encore ouvert"
+    },
+    "recap": {
+      "title": "Le bilan final",
+      "opens_one": "{{count}} ouverture en tout.",
+      "opens_other": "{{count}} ouvertures en tout.",
+      "best": "Les mieux not\u00e9es (au moins 2 notes)",
+      "busiest_one": "Jour le plus ouvert : jour {{day}}, {{title}} de {{artist}}, {{count}} ouverture.",
+      "busiest_other": "Jour le plus ouvert : jour {{day}}, {{title}} de {{artist}}, {{count}} ouvertures."
     }
   }
 }

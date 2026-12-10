@@ -123,6 +123,34 @@ test('in order, the poster climbs from day 1 at the bottom to the big drop, the 
   expect(await overflowOf(page)).toBeLessThanOrEqual(0)
 })
 
+test('once every day is out, the friend gets a recap and can download the list of songs', async ({ page, browser, baseURL }) => {
+  const slug = await publishedCalendar(page, baseURL ?? '', 'Wrapped 2026', { start_date: montrealDate(10), day_count: 4 })
+
+  const context = await browser.newContext({ locale: 'en-US', timezoneId: 'America/Montreal' })
+  const friend = await context.newPage()
+  await friend.goto(`/c/${slug}`)
+  await friend.getByText('Deezer', { exact: true }).click()
+  await friend.getByRole('button', { name: 'Open the calendar' }).click()
+
+  await expect(friend.getByRole('heading', { name: "That's a wrap" })).toBeVisible()
+  await expect(friend.getByText('All 4 songs from John are out.')).toBeVisible()
+  await expect(friend.getByText('You opened 0 of 4.')).toBeVisible()
+  await expect(friend.getByRole('list', { name: 'Every song of the calendar' }).getByRole('listitem')).toHaveCount(4)
+
+  const downloading = friend.waitForEvent('download')
+  await friend.getByRole('button', { name: 'Download the list' }).click()
+  const download = await downloading
+  expect(download.suggestedFilename()).toBe(`${slug}.txt`)
+  const path = await download.path()
+  const { readFile } = await import('node:fs/promises')
+  const text = await readFile(path, 'utf8')
+  expect(text.startsWith('Wrapped 2026 - John\n')).toBe(true)
+  expect(text).toContain('01. ')
+  expect(text).toContain('https://www.deezer.com/')
+  expect(await overflowOf(friend)).toBeLessThanOrEqual(0)
+  await context.close()
+})
+
 test('an unknown calendar is simply unavailable', async ({ page }) => {
   await page.goto('/c/NoSuchCal123')
   await expect(page.getByText('This calendar is not available.')).toBeVisible()
