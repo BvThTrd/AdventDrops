@@ -57,8 +57,10 @@ YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
   same invite
 
 **The admin** hands out invite codes. Each code has a number of uses (one use creates one
-calendar) and an optional expiry. The admin panel (in progress) adds revocation, printable QR
-cards and moderation of calendars.
+calendar) and an optional expiry. The admin console lists them, shows each code with its QR code
+and revokes it. Its Calendars tab lists every calendar (sender, invite, songs, open reports) and
+disables one so friends no longer find it and its edit links stop working; enabling it again puts
+it back as it was. Nothing is deleted.
 
 ## Song links without API keys
 
@@ -183,12 +185,14 @@ Everyday commands:
 | Find links for songs still on search links | `docker compose exec app python -m app.cli relink --dry-run` to list, then without `--dry-run` to save. Links pasted by hand are kept |
 | Create, list or revoke invites | the admin console at `/admin/`, or `docker compose exec app python -m app.cli invite create --label "Work" --uses 5`, `... invite list`, `... invite revoke <id>` |
 | Put a calendar on another invite | `docker compose exec app python -m app.cli calendar list` and `... invite list` for the ids, then `... calendar move <calendar id> --invite <invite id>`. The old invite gets its calendar back, the new one counts it |
+| Check that song lookups still work | `docker compose exec app python -m app.cli resolver-health` exits with an error and names the platform when one finds none of three test songs. The `resolver-health` workflow on GitHub runs it every morning and fails (GitHub emails you) when a platform stops matching |
 | Copy the daily backups out | `docker compose cp backup:/backups ./backups` |
 | Change the port later | edit `PORT` in `.env` (and `PUBLIC_BASE_URL` too if you browse `http://127.0.0.1` directly), then `docker compose up -d` |
 | Stop everything | `docker compose down` (your data stays in the `data` volume) |
 
 A `backup` service copies the database every day and keeps the last 14 copies in the `backups`
-volume. With Portainer, create the stack from this Git repository (so Portainer can build the
+volume. Each copy is opened and checked right after it is written; a copy that cannot be read
+back makes the service fail loudly (Docker restarts it) and never replaces an older good one. With Portainer, create the stack from this Git repository (so Portainer can build the
 image) and paste the lines of your `.env` as the stack's environment variables.
 
 If something goes wrong:

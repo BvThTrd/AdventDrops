@@ -227,12 +227,13 @@ async def calendar_move(settings: Settings, calendar_id: int, invite_id: int) ->
             )
 
 
-async def resolve_once(url: str, country: str) -> None:
+async def resolve_once(url: str, country: str) -> int:
+    """Prints the lookup. Returns 1 when `health` finds a problem, 0 otherwise."""
     import json
 
     import httpx
 
-    from app.resolver.health import run_health_check
+    from app.resolver.health import health_problems, run_health_check
     from app.resolver.safe_http import SafeHttp, Throttle
     from app.resolver.service import Resolver
     from app.resolver.sources.spotify_api import SpotifyApi
@@ -251,9 +252,14 @@ async def resolve_once(url: str, country: str) -> None:
             spotify_api=spotify,
         )
         if url == "health":
-            print(json.dumps(await run_health_check(resolver), indent=2))
-        else:
-            print(json.dumps((await resolver.resolve_url(url)).to_payload(), indent=2))
+            report = await run_health_check(resolver)
+            print(json.dumps(report, indent=2))
+            problems = health_problems(report)
+            for problem in problems:
+                print(f"PROBLEM: {problem}", file=sys.stderr)
+            return 1 if problems else 0
+        print(json.dumps((await resolver.resolve_url(url)).to_payload(), indent=2))
+        return 0
 
 
 async def relink(settings: Settings, dry_run: bool) -> None:
@@ -297,6 +303,21 @@ async def relink(settings: Settings, dry_run: bool) -> None:
     print(f"{songs} song(s) {'would gain' if dry_run else 'gained'} {gained} link(s)")
 
 
+def verify_backup(path: Path) -> int:
+    """Opens a backup read-only, checks its integrity and returns the number of calendars."""
+    try:
+        copy = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            verdict = copy.execute("PRAGMA integrity_check").fetchone()
+            if verdict is None or verdict[0] != "ok":
+                raise RuntimeError(f"backup {path} failed its integrity check: {verdict}")
+            return int(copy.execute("SELECT COUNT(*) FROM calendars").fetchone()[0])
+        finally:
+            copy.close()
+    except sqlite3.Error as exc:
+        raise RuntimeError(f"backup {path} cannot be read back: {exc}") from exc
+
+
 def backup(settings: Settings, directory: Path, keep: int) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / f"advent-{datetime.now(UTC):%Y%m%d-%H%M%S}.db"
@@ -308,6 +329,8 @@ def backup(settings: Settings, directory: Path, keep: int) -> Path:
     finally:
         source.close()
         destination.close()
+    # A copy that cannot be read back must never push an older, good copy out of the rotation.
+    verify_backup(target)
     for old in sorted(directory.glob("advent-*.db"))[:-keep]:
         old.unlink()
     return target
@@ -395,11 +418,12 @@ def main(argv: list[str] | None = None) -> None:
         case "relink":
             asyncio.run(relink(load_settings(), args.dry_run))
         case "resolver-health":
-            asyncio.run(resolve_once("health", args.country))
+            raise SystemExit(asyncio.run(resolve_once("health", args.country)))
         case "backup":
             settings = load_settings()
             while True:
-                print(f"Backup written to {backup(settings, args.dir, args.keep)}", flush=True)
+                written = backup(settings, args.dir, args.keep)
+                print(f"Backup written and verified: {written}", flush=True)
                 if not args.every_hours:
                     break
                 time.sleep(args.every_hours * 3600)
