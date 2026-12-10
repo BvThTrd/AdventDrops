@@ -192,8 +192,12 @@ Everyday commands:
 
 A `backup` service copies the database every day and keeps the last 14 copies in the `backups`
 volume. Each copy is opened and checked right after it is written; a copy that cannot be read
-back makes the service fail loudly (Docker restarts it) and never replaces an older good one. With Portainer, create the stack from this Git repository (so Portainer can build the
-image) and paste the lines of your `.env` as the stack's environment variables.
+back makes the service fail loudly (Docker restarts it) and never replaces an older good one.
+`docker compose ps` shows the service as healthy while its newest copy is under 26 hours old, and
+as unhealthy when backups stop.
+
+With Portainer, create the stack from this Git repository (so Portainer can build the image) and
+paste the lines of your `.env` as the stack's environment variables.
 
 If something goes wrong:
 

@@ -50,6 +50,18 @@ services:
     restart: unless-stopped
     command: ["python", "-m", "app.cli", "backup", "--dir", "/backups", "--keep", "14", "--every-hours", "24"]
     environment: *settings
+    # The image's own check calls the web server, which this service does not run. Healthy here
+    # means the newest backup is under 26 hours old (a copy is written every 24).
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import glob, os, sys, time; copies = glob.glob('/backups/advent-*.db'); sys.exit(0 if copies and time.time() - max(map(os.path.getmtime, copies)) < 93600 else 1)"
+      interval: 30m
+      timeout: 5s
+      start_period: 2m
+      retries: 1
     volumes:
       - data:/data
       - backups:/backups
