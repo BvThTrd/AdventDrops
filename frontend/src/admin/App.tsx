@@ -16,7 +16,7 @@ export function App() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null)
   const [invites, setInvites] = useState<AdminInvite[] | null>(null)
   const [version, setVersion] = useState(0)
-  const [view, setView] = useState<'invites' | 'calendars'>('invites')
+  const [view, setView] = useState<'dashboard' | 'invites' | 'calendars'>('dashboard')
   const [unreachable, setUnreachable] = useState(false)
   useDocumentTitle(t('console.title'))
 
@@ -110,9 +110,8 @@ export function App() {
         {signedIn === false && !unreachable && <SignIn onSignedIn={() => setVersion((value) => value + 1)} />}
         {signedIn && invites && (
           <>
-            <Overview refresh={`${view}-${invites.length}-${invites.filter((invite) => invite.status === 'active').length}`} />
-            <nav className="flex gap-2 pt-6" aria-label={t('console.views.label')}>
-              {(['invites', 'calendars'] as const).map((name) => (
+            <nav className="flex flex-wrap gap-2 pt-6" aria-label={t('console.views.label')}>
+              {(['dashboard', 'invites', 'calendars'] as const).map((name) => (
                 <button
                   key={name}
                   type="button"
@@ -124,7 +123,11 @@ export function App() {
                 </button>
               ))}
             </nav>
-            {view === 'invites' ? (
+            {view === 'dashboard' ? (
+              <div className="pt-6">
+                <Overview />
+              </div>
+            ) : view === 'invites' ? (
               <div className="grid grid-cols-1 gap-12 pt-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
                 <div className="order-2 lg:order-1">
                   <Invites invites={invites} onChanged={upsert} />

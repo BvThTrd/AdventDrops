@@ -259,6 +259,8 @@ test('console screens', async ({ page }, testInfo) => {
   await expect(page.getByLabel('Password')).toBeVisible()
   await shot(page, 'console-sign-in', project)
   await signInToConsole(page, project)
+  await shot(page, 'console-dashboard', project)
+  await page.getByRole('button', { name: 'Invites', exact: true }).click()
 
   const invites: [string, string][] = [
     ['Family', '3'],
