@@ -54,8 +54,10 @@ YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
   same invite
 
 **The admin** hands out invite codes. Each code has a number of uses (one use creates one
-calendar) and an optional expiry. The admin console lists them, shows each code with its QR code and revokes it. Moderating
-calendars is not there yet.
+calendar) and an optional expiry. The admin console lists them, shows each code with its QR code
+and revokes it. Its Calendars tab lists every calendar (sender, invite, songs, open reports) and
+disables one so friends no longer find it and its edit links stop working; enabling it again puts
+it back as it was. Nothing is deleted.
 
 ## Song links without API keys
 
