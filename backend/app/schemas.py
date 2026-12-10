@@ -102,6 +102,25 @@ class AdminInviteOut(BaseModel):
     calendars: int
 
 
+CalendarStatus = Literal["draft", "published", "disabled"]
+
+
+class AdminCalendarOut(BaseModel):
+    id: int
+    slug: str
+    title: str
+    from_name: str
+    invite_id: int | None
+    invite_label: str | None
+    status: CalendarStatus
+    day_count: int
+    track_count: int
+    open_reports: int
+    share_url: str
+    created_at: datetime
+    published_at: datetime | None
+
+
 class AdminInviteCreatedOut(BaseModel):
     invite: AdminInviteOut
     code: str

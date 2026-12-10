@@ -2,7 +2,7 @@ import asyncio
 import io
 from collections.abc import Sequence
 from datetime import UTC, datetime, time
-from typing import Annotated
+from typing import Annotated, cast
 
 import segno
 from fastapi import APIRouter, Depends, Request, Response
@@ -12,16 +12,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import admin_sessions, audit, guard, limiter
 from app.auth.client_ip import client_ip
 from app.auth.origin import require_same_origin
+from app.config import Settings
+from app.core.views import share_url
 from app.deps import Db, KeysDep, SettingsDep
 from app.errors import AppError
 from app.invites import service
-from app.models import AdminSession, Calendar, InviteCode, utcnow
+from app.models import AdminSession, Calendar, InviteCode, Report, Track, utcnow
 from app.schemas import (
+    AdminCalendarOut,
     AdminInviteCreatedOut,
     AdminInviteIn,
     AdminInviteOut,
     AdminLoginIn,
     AdminSessionOut,
+    CalendarStatus,
     InviteCodeOut,
 )
 
@@ -155,3 +159,87 @@ async def invite_qr(
         buffer, kind="svg", scale=8, border=2, dark="#000000", light="#FFFFFF", xmldecl=False
     )
     return Response(buffer.getvalue(), media_type="image/svg+xml")
+
+
+async def calendar_out_for_admin(
+    db: AsyncSession, settings: Settings, calendars: Sequence[Calendar]
+) -> list[AdminCalendarOut]:
+    ids = [calendar.id for calendar in calendars]
+    track_counts = dict(
+        (
+            await db.execute(
+                select(Track.calendar_id, func.count())
+                .where(Track.calendar_id.in_(ids))
+                .group_by(Track.calendar_id)
+            )
+        ).all()
+    )
+    report_counts = dict(
+        (
+            await db.execute(
+                select(Report.calendar_id, func.count())
+                .where(Report.calendar_id.in_(ids), Report.status == "open")
+                .group_by(Report.calendar_id)
+            )
+        ).all()
+    )
+    labels = dict((await db.execute(select(InviteCode.id, InviteCode.label))).all())
+    return [
+        AdminCalendarOut(
+            id=calendar.id,
+            slug=calendar.slug,
+            title=calendar.title,
+            from_name=calendar.from_name,
+            invite_id=calendar.invite_id,
+            invite_label=labels.get(calendar.invite_id) if calendar.invite_id else None,
+            status=cast(CalendarStatus, calendar.status),
+            day_count=calendar.day_count,
+            track_count=track_counts.get(calendar.id, 0),
+            open_reports=report_counts.get(calendar.id, 0),
+            share_url=share_url(settings, calendar),
+            created_at=calendar.created_at,
+            published_at=calendar.published_at,
+        )
+        for calendar in calendars
+    ]
+
+
+async def calendar_or_404(db: AsyncSession, calendar_id: int) -> Calendar:
+    calendar = await db.get(Calendar, calendar_id)
+    if calendar is None:
+        raise AppError(404, "not_found", "Calendar not found.")
+    return calendar
+
+
+@router.get("/calendars")
+async def list_calendars(db: Db, settings: SettingsDep, admin: Admin) -> list[AdminCalendarOut]:
+    calendars = (await db.scalars(select(Calendar).order_by(Calendar.id.desc()))).all()
+    return await calendar_out_for_admin(db, settings, calendars)
+
+
+@router.post("/calendars/{calendar_id}/disable")
+async def disable_calendar(
+    calendar_id: int, request: Request, db: Db, settings: SettingsDep, admin: Admin
+) -> AdminCalendarOut:
+    """Friends see it as not found and its edit links stop working; nothing is deleted."""
+    calendar = await calendar_or_404(db, calendar_id)
+    if calendar.status != "disabled":
+        calendar.status_before_disable = calendar.status
+        calendar.status = "disabled"
+        audit.record(db, request, "calendar_disabled", f"calendar={calendar.id}")
+        await db.commit()
+    return (await calendar_out_for_admin(db, settings, [calendar]))[0]
+
+
+@router.post("/calendars/{calendar_id}/enable")
+async def enable_calendar(
+    calendar_id: int, request: Request, db: Db, settings: SettingsDep, admin: Admin
+) -> AdminCalendarOut:
+    """Puts the calendar back as it was before it was disabled (a draft when that is unknown)."""
+    calendar = await calendar_or_404(db, calendar_id)
+    if calendar.status == "disabled":
+        calendar.status = calendar.status_before_disable or "draft"
+        calendar.status_before_disable = None
+        audit.record(db, request, "calendar_enabled", f"calendar={calendar.id}")
+        await db.commit()
+    return (await calendar_out_for_admin(db, settings, [calendar]))[0]

@@ -84,3 +84,35 @@ test('the admin signs in at /admin with a password and a code, then creates and 
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
 })
+
+test('the admin disables a published calendar, friends lose it, then enables it again', async ({ page, baseURL }, testInfo) => {
+  test.setTimeout(90_000)
+  const title = `Moderated ${testInfo.project.name}`
+  const headers = { origin: baseURL ?? '' }
+  await page.goto(`/join#${state().inviteCode}`)
+  await expect(page.getByText("You're in!")).toBeVisible()
+  const created = await page.request.post('/api/calendars', {
+    headers,
+    data: { title, from_name: 'John', start_date: '2026-12-01', day_count: 3 },
+  })
+  expect(created.status()).toBe(201)
+  const { id } = await created.json()
+  const published = await page.request.post(`/api/calendars/${id}/publish`, { headers })
+  const slug = (await published.json()).calendar.slug as string
+  expect((await page.request.get(`/api/c/${slug}`)).status()).toBe(200)
+
+  await page.goto('/admin')
+  await signInToConsole(page, testInfo.project.name)
+  await page.getByRole('button', { name: 'Calendars', exact: true }).click()
+  const row = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: title }) })
+  await expect(row.getByText('Online')).toBeVisible()
+  await row.getByRole('button', { name: 'Disable' }).click()
+  await page.getByRole('dialog', { name: `Disable ${title}?` }).getByRole('button', { name: 'Disable the calendar' }).click()
+  await expect(row.getByText('Disabled')).toBeVisible()
+  expect((await page.request.get(`/api/c/${slug}`)).status()).toBe(404)
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0)
+
+  await row.getByRole('button', { name: 'Enable again' }).click()
+  await expect(row.getByText('Online')).toBeVisible()
+  expect((await page.request.get(`/api/c/${slug}`)).status()).toBe(200)
+})
