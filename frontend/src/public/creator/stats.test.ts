@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CalendarStats, Track } from '../../shared/types'
-import { averagesByDay, countScale, dayTicks, faceFor, formatAverage, opensByDay, songRows } from './stats'
+import { averagesByDay, countScale, dayTicks, faceFor, formatAverage, opensByDay, recapHighlights, songRows } from './stats'
 
 const track = (id: number, day: number | null): Track => ({
   id,
@@ -86,5 +86,20 @@ describe('averages', () => {
   it('read with one decimal in the reader language', () => {
     expect(formatAverage(4.25, 'fr')).toBe('4,3')
     expect(formatAverage(4, 'en')).toBe('4.0')
+  })
+})
+
+describe('the final tally', () => {
+  it('ranks only songs on a day that at least two friends rated, best first', () => {
+    const rated = [entry(1, 5, 3.5, 2), entry(2, 9, 4.5, 1), entry(3, 7, 4.0, 2), entry(4, 2, 4.5, 3)]
+    const highlights = recapHighlights(tracks, { ...stats, tracks: rated })
+    expect(highlights.podium.map((row) => row.track.id)).toEqual([3, 1])
+  })
+
+  it('names the most opened day, the earliest on a tie, and nothing when nobody opened', () => {
+    expect(recapHighlights(tracks, stats).busiest).toMatchObject({ opens: 9, track: { id: 2 } })
+    const tied = { ...stats, tracks: [entry(1, 4, null, 0), entry(2, 4, null, 0)] }
+    expect(recapHighlights(tracks, tied).busiest?.track.id).toBe(2)
+    expect(recapHighlights(tracks, { ...stats, tracks: [] })).toEqual({ podium: [], busiest: null })
   })
 })

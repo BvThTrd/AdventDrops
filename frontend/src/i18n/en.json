@@ -307,7 +307,18 @@
       "m": "m"
     },
     "tbd": "TBD",
-    "noSongYet": "No song yet"
+    "noSongYet": "No song yet",
+    "recap": {
+      "title": "That's a wrap",
+      "intro": "All {{count}} songs from {{name}} are out.",
+      "opened": "You opened {{opened}} of {{total}}.",
+      "rated_one": "You rated {{count}} song, {{average}} out of 5.",
+      "rated_other": "You rated {{count}} songs, {{average}} out of 5 on average.",
+      "export": "Download the list",
+      "exportHint": "A text file with every song and its {{platform}} link.",
+      "listLabel": "Every song of the calendar",
+      "notOpened": "Not opened"
+    }
   },
   "landing": {
     "steps": {
@@ -399,6 +410,14 @@
       },
       "notRated": "Not rated yet",
       "notOpen": "Not open yet"
+    },
+    "recap": {
+      "title": "The final tally",
+      "opens_one": "{{count}} open in all.",
+      "opens_other": "{{count}} opens in all.",
+      "best": "Best rated (at least 2 ratings)",
+      "busiest_one": "Most opened day: day {{day}}, {{title}} by {{artist}}, {{count}} open.",
+      "busiest_other": "Most opened day: day {{day}}, {{title}} by {{artist}}, {{count}} opens."
     }
   }
 }

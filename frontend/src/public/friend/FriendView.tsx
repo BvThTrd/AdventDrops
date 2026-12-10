@@ -16,6 +16,8 @@ import { Lineup } from './Lineup'
 import { MyDrops } from './MyDrops'
 import { PlatformPicker } from './PlatformPicker'
 import { PosterTitle } from './PosterTitle'
+import { Recap } from './Recap'
+import { calendarOver, recapDrops } from './recap'
 import { ReportDialog } from './ReportDialog'
 import { RevealOverlay } from './RevealOverlay'
 import { loadIntroSeen, loadOpened, loadPlatform, saveIntroSeen, saveOpened, savePlatform } from './storage'
@@ -198,6 +200,7 @@ export function FriendView({ slug, preview }: Props) {
   // While a first reveal plays, the poster keeps that day as it was: the name lands once the card closes.
   const posterOpened = reveal?.animate ? new Set([...opened].filter((day) => day !== reveal.tile.day)) : opened
   const icsUrl = `/api/c/${calendar.slug}/reminders.ics?tz=${encodeURIComponent(browserTimezone())}&lang=${i18n.resolvedLanguage === 'fr' ? 'fr' : 'en'}`
+  const over = calendarOver(calendar.tiles)
   const nextAt = nextUnlock(calendar.tiles)
   const nextDay = calendar.tiles.find((tile) => tile.state === 'locked' && Date.parse(tile.unlock_at) === nextAt)?.day ?? null
 
@@ -217,6 +220,17 @@ export function FriendView({ slug, preview }: Props) {
           <StatusLine tiles={calendar.tiles} opened={opened} now={now} onOpen={openTile} />
         </div>
       </header>
+      {over && (
+        <Recap
+          slug={calendar.slug}
+          title={calendar.title}
+          fromName={calendar.from_name}
+          drops={recapDrops(calendar.tiles)}
+          opened={opened}
+          ratings={ratings}
+          platform={platform}
+        />
+      )}
       <Tabs
         id="friend"
         className="relative z-10 mt-10"

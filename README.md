@@ -30,7 +30,8 @@ Publishing gives a share link (with a QR code) for friends and a private edit li
 works without the invite. Once a calendar is published, a Stats button (in the studio and in My
 calendars) opens its stats page: how many times each day was opened, the overall score, how the
 votes split, an average per day and a song-by-song table (by day, most opened or top rated):
-counts and averages only, never who opened or rated what.
+counts and averages only, never who opened or rated what. After the last day it opens with a final
+tally: the three best rated songs (at least two ratings) and the most opened day.
 
 **Friends** open the share link, choose where they listen (Spotify, Apple Music, YouTube Music,
 YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
@@ -48,6 +49,8 @@ YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
   rating is saved and can be changed at any time
 - opened songs are collected in "My Drops" with the rating given, and "Remind me" adds one daily
   reminder to their calendar app
+- once every day is out, the page opens with "That's a wrap": what they opened and rated, the whole
+  lineup in order, and a text list of every song with its link on their platform to download
 - a friend who also has an invite finds every calendar sent to them under "Received" in My
   calendars, next to the ones they made ("Created"), with who sent it and its dates. The list
   belongs to the invite: a calendar opened on the phone is also on the laptop signed in with the

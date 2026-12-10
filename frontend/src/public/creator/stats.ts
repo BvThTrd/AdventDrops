@@ -78,3 +78,17 @@ export function dayTicks(dayCount: number): Set<number> {
   for (let day = 5; dayCount - day >= 3; day += 5) ticks.add(day)
   return ticks
 }
+
+export type Highlights = { podium: SongRow[]; busiest: { track: Track; opens: number } | null }
+
+/** The best three songs (rated by at least two friends) and the most opened day, for the final tally. */
+export function recapHighlights(tracks: Track[], stats: CalendarStats): Highlights {
+  const rows = songRows(tracks, stats, 'best')
+  const podium = rows.filter((row) => row.track.day !== null && row.stats !== null && row.stats.average !== null && row.stats.count >= 2).slice(0, 3)
+  let busiest: Highlights['busiest'] = null
+  for (const row of songRows(tracks, stats, 'order')) {
+    const opens = row.stats?.opens ?? 0
+    if (row.track.day !== null && opens > 0 && (busiest === null || opens > busiest.opens)) busiest = { track: row.track, opens }
+  }
+  return { podium, busiest }
+}
