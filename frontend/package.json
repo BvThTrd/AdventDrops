@@ -27,7 +27,7 @@
     "canvas-confetti": "^1.9.4",
     "i18next": "^27.2.10",
     "i18next-browser-languagedetector": "^8.3.1",
-    "motion": "^14.14.0",
+    "motion": "^15.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
