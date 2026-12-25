@@ -116,6 +116,9 @@ to a shareable link in minutes.
   another invite's link asks first and names both invites, so an invite's name is no longer
   private to the admin: its holder sees it at that moment. `calendar move` fixes a calendar
   already made with the wrong invite.
+- A published calendar whose last day is behind it shows as "Wrapped" (asked for by the user,
+  2026-12-25), in My calendars and in the console, and sorts after the ones still running. It is a
+  label worked out from the dates, not a stored state: the calendar stays published and shareable.
 - My calendars has two tabs, asked for by the user (2026-12-05): "Created" (the invite's
   calendars) and "Received" (calendars someone shared), so everything is in one place.
 - Received belongs to the invite, not the browser (user, 2026-12-05: "a calendar I open with

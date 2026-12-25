@@ -60,7 +60,7 @@ test('the admin signs in at /admin with a password and a code, creates and revok
   const headers = { origin: baseURL ?? '' }
   const made = await own.request.post('/api/calendars', {
     headers,
-    data: { title: calendarTitle, from_name: 'John', start_date: '2026-12-01', day_count: 3 },
+    data: { title: calendarTitle, from_name: 'John', start_date: '2024-01-01', day_count: 3 }, // long past, so the console shows it as wrapped
   })
   expect(made.status()).toBe(201)
   const { id } = await made.json()
@@ -86,7 +86,7 @@ test('the admin signs in at /admin with a password and a code, creates and revok
   expect((await page.request.get(`/api/c/${slug}`)).status()).toBe(200)
   await page.getByRole('button', { name: 'Calendars', exact: true }).click()
   const calendarRow = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: calendarTitle }) })
-  await expect(calendarRow.getByText('Online')).toBeVisible()
+  await expect(calendarRow.getByText('Wrapped')).toBeVisible()
   await expect(calendarRow.getByText('1 open report')).toBeVisible()
   await calendarRow.getByRole('button', { name: 'Read the reports' }).click()
   await expect(calendarRow.getByText('Ads in the notes')).toBeVisible()
@@ -98,7 +98,7 @@ test('the admin signs in at /admin with a password and a code, creates and revok
   expect((await page.request.get(`/api/c/${slug}`)).status()).toBe(404)
   expect(await overflowOf(page)).toBeLessThanOrEqual(0)
   await calendarRow.getByRole('button', { name: 'Enable again' }).click()
-  await expect(calendarRow.getByText('Online')).toBeVisible()
+  await expect(calendarRow.getByText('Wrapped')).toBeVisible()
   expect((await page.request.get(`/api/c/${slug}`)).status()).toBe(200)
   await page.getByRole('button', { name: 'Invites', exact: true }).click()
 

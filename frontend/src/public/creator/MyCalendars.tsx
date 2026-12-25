@@ -17,6 +17,7 @@ import { creatorApi, formatRange } from './api'
 import { DuplicateDialog } from './DuplicateDialog'
 import { OtherDevice } from './OtherDevice'
 import { PublishDialog } from './PublishDialog'
+import { isWrapped } from '../../shared/wrapped'
 import { StatusMark } from './StatusMark'
 
 type Shelf = 'created' | 'received'
@@ -213,12 +214,15 @@ export function MyCalendars() {
         <TabPanel id="my" value="created">
           <ul>
             {calendars?.length === 0 && <li className="border-b border-rule py-10 text-lg text-mute">{t('my.empty')}</li>}
-            {calendars?.map((calendar) => (
+            {/* Calendars still running come first; the ones that have wrapped keep their order after them. */}
+            {calendars
+              ?.toSorted((a, b) => Number(isWrapped(a)) - Number(isWrapped(b)))
+              .map((calendar) => (
               <li key={calendar.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-rule py-6">
                 <div className="min-w-0">
                   <h2 className="truncate text-[clamp(1.5rem,5vw,2.1rem)] font-semibold tracking-[-0.03em]">{calendar.title}</h2>
                   <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-body">
-                    <StatusMark status={calendar.status} />
+                    <StatusMark status={calendar.status} wrapped={isWrapped(calendar)} />
                     <Separator />
                     <span className="tabular-nums">{formatRange(calendar.start_date, calendar.day_count, i18n.language)}</span>
                     <Separator />

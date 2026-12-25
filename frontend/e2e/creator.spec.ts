@@ -146,7 +146,7 @@ test('a creator duplicates a calendar: same songs and settings, a numbered title
   const headers = { origin: baseURL ?? '' }
   const created = await page.request.post('/api/calendars', {
     headers,
-    data: { title, from_name: 'John', message: 'For Michelle', start_date: '2026-12-01', day_count: 3 },
+    data: { title, from_name: 'John', message: 'For Michelle', start_date: '2024-01-01', day_count: 3 },
   })
   const { id } = await created.json()
   for (const number of [501, 502]) {
@@ -155,6 +155,9 @@ test('a creator duplicates a calendar: same songs and settings, a numbered title
   await page.request.post(`/api/calendars/${id}/publish`, { headers })
 
   await page.goto('/my')
+  // Its last day is long behind it: it is wrapped, not online.
+  const original = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+  await expect(original.getByText('Wrapped')).toBeVisible()
   const left = Number((await page.getByText(/^This invite lets you create \d+ calendar/).textContent())?.match(/\d+/)?.[0])
   await page.getByRole('button', { name: `Duplicate ${title}`, exact: true }).click()
   const dialog = page.getByRole('dialog', { name: `Duplicate \u201c${title}\u201d?` })
@@ -165,6 +168,10 @@ test('a creator duplicates a calendar: same songs and settings, a numbered title
 
   const copy = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: `${title} (1)`, exact: true }) })
   await expect(copy.getByText('Draft')).toBeVisible()
+  // Calendars still running come before the one that has wrapped.
+  const titles = await page.getByRole('heading', { level: 2 }).allTextContents()
+  expect(titles.indexOf(`${title} (1)`)).toBeGreaterThanOrEqual(0)
+  expect(titles.indexOf(`${title} (1)`)).toBeLessThan(titles.indexOf(title))
   await expect(copy.getByText('2/3 songs')).toBeVisible()
   expect(await overflowOf(page)).toBeLessThanOrEqual(0)
 

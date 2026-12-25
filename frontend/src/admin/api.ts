@@ -22,6 +22,7 @@ export type AdminCalendar = {
   invite_id: number | null
   invite_label: string | null
   status: CalendarStatus
+  start_date: string
   day_count: number
   track_count: number
   open_reports: number

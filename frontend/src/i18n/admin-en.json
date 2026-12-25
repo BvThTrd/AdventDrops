@@ -87,6 +87,7 @@
       "disableConfirm": "Disable the calendar",
       "status": {
         "published": "Online",
+        "wrapped": "Wrapped",
         "draft": "Draft",
         "disabled": "Disabled"
       },

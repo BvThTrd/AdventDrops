@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '../shared/ui/Modal'
+import { isWrapped } from '../shared/wrapped'
 import { adminApi, type AdminCalendar, type AdminReport, type CalendarStatus } from './api'
 
-const DOTS: Record<CalendarStatus, string> = {
+const DOTS: Record<CalendarStatus | 'wrapped', string> = {
   published: 'bg-pine',
+  wrapped: 'bg-gold',
   draft: 'border border-white/50',
   disabled: 'bg-alert',
 }
@@ -102,8 +104,8 @@ function Row({
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 className="min-w-0 text-xl font-semibold tracking-[-0.02em] break-words text-ink">{calendar.title}</h2>
         <span className={`inline-flex items-center gap-2 text-sm ${calendar.status === 'disabled' ? 'text-alert' : 'text-ink'}`}>
-          <span className={`size-2 rounded-full ${DOTS[calendar.status]}`} aria-hidden="true" />
-          {t(`console.calendars.status.${calendar.status}`)}
+          <span className={`size-2 rounded-full ${DOTS[isWrapped(calendar) ? 'wrapped' : calendar.status]}`} aria-hidden="true" />
+          {t(`console.calendars.status.${isWrapped(calendar) ? 'wrapped' : calendar.status}`)}
         </span>
       </div>
       <p className="mt-1.5 text-sm text-mute tabular-nums">{details.join(` ${String.fromCharCode(0xb7)} `)}</p>

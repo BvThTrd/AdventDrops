@@ -113,6 +113,7 @@ class AdminCalendarOut(BaseModel):
     invite_id: int | None
     invite_label: str | None
     status: CalendarStatus
+    start_date: date
     day_count: int
     track_count: int
     open_reports: int
