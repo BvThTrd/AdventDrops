@@ -321,11 +321,13 @@
       "listen": "Tout \u00e9couter sur YouTube",
       "listenPartial": "{{found}} chansons sur {{total}} existent sur YouTube.",
       "copy": "Copier la liste",
-      "copied": "Copi\u00e9 ! Colle-la dans TuneMyMusic ou Soundiiz pour la retrouver dans ton appli de musique.",
+      "copied": "Copi\u00e9 ! Colle-la dans TuneMyMusic ou Soundiiz pour cr\u00e9er la playlist sur {{platform}}.",
       "copyFailed": "Ton navigateur n'a pas pu copier. S\u00e9lectionne plut\u00f4t la liste ci-dessous.",
+      "yourApp": "ton appli de musique",
       "show_one": "Voir la chanson",
       "show_other": "Voir les {{count}} chansons",
       "hide": "Masquer la liste",
+      "listHint": "Chaque chanson s'ouvre sur {{platform}}.",
       "listLabel": "Toutes les chansons du calendrier",
       "notOpened": "Pas ouverte"
     }

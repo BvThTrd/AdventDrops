@@ -321,11 +321,13 @@
       "listen": "Listen to it all on YouTube",
       "listenPartial": "{{found}} of the {{total}} songs have a YouTube version.",
       "copy": "Copy the list",
-      "copied": "Copied! Paste it into TuneMyMusic or Soundiiz to move it to your own music app.",
+      "copied": "Copied! Paste it into TuneMyMusic or Soundiiz to build the playlist on {{platform}}.",
       "copyFailed": "Your browser would not copy it. Select the list below instead.",
+      "yourApp": "your music app",
       "show_one": "See the song",
       "show_other": "See all {{count}} songs",
       "hide": "Hide the list",
+      "listHint": "Each song opens on {{platform}}.",
       "listLabel": "Every song of the calendar",
       "notOpened": "Not opened"
     }

@@ -174,6 +174,14 @@ to a shareable link in minutes.
   five users unless they are run by an organisation, while Deezer no longer opens its API to
   individuals. The final tally on the Stats page is also shortened, with the best rated songs
   closed until asked for.
+- Wrap-up follows the friend's platform, asked for by the user (2026-12-26): the user wanted the
+  listen-to-everything button to change with the platform. Only YouTube offers an address that opens
+  several songs as a queue; the Spotify "trackset" address answers 404 on the web (tested), and
+  Deezer, Apple Music, TIDAL and SoundCloud have none. So for a friend on YouTube or YouTube Music the
+  queue leads; for any other platform "Copy the list" leads (its hint names their platform) and the
+  YouTube queue stays as a second option, and the list of songs, once opened, links each song to the
+  friend's own platform. Opening the whole calendar as one playlist on Spotify or Deezer still needs
+  the friend's sign-in to that platform (see above).
 - Home screen, proposed with the user's plan (2026-12-10): each published calendar serves its own web
   manifest (`/api/c/{slug}/manifest.webmanifest`, linked only from that calendar's page) so adding it
   to the home screen opens that calendar, not the landing page, which one shared manifest could not

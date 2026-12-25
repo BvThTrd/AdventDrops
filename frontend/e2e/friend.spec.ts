@@ -142,12 +142,16 @@ test('once every day is out, the friend gets a short recap, can copy the list an
   await expect(friend.getByRole('link', { name: 'Listen to it all on YouTube' })).toHaveCount(0)
 
   await friend.getByRole('button', { name: 'Copy the list' }).click()
-  await expect(friend.getByText(/^Copied! Paste it into/)).toBeVisible()
+  await expect(friend.getByText(/^Copied! Paste it into .* on Deezer\.$/)).toBeVisible()
   const copied = (await friend.evaluate(() => navigator.clipboard.readText())).split('\n')
   expect(copied).toHaveLength(4)
   for (const line of copied) expect(line).toMatch(/^Test Artist - E2E Song 30\d$/)
 
   await friend.getByRole('button', { name: 'See all 4 songs' }).click()
+  // The list follows the platform the friend chose: each song opens there.
+  await expect(friend.getByText('Each song opens on Deezer.')).toBeVisible()
+  await expect(friend.getByRole('link', { name: /E2E Song 30\d/ })).toHaveCount(4)
+  expect(await friend.getByRole('link', { name: /E2E Song 30\d/ }).first().getAttribute('href')).toContain('deezer.com')
   await expect(friend.getByRole('list', { name: 'Every song of the calendar' }).getByRole('listitem')).toHaveCount(4)
   await friend.getByRole('button', { name: 'Hide the list' }).click()
   await expect(friend.getByRole('list', { name: 'Every song of the calendar' })).toHaveCount(0)
