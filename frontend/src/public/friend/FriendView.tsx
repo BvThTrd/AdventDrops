@@ -221,7 +221,7 @@ export function FriendView({ slug, preview }: Props) {
         </div>
       </header>
       {over && (
-        <Recap fromName={calendar.from_name} drops={recapDrops(calendar.tiles)} opened={opened} ratings={ratings} />
+        <Recap fromName={calendar.from_name} drops={recapDrops(calendar.tiles)} opened={opened} ratings={ratings} platform={platform} />
       )}
       <Tabs
         id="friend"
