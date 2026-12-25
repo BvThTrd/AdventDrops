@@ -284,42 +284,51 @@ function RatingsSection({ calendar, stats, trackOn }: SectionProps) {
 /** Once the last day has arrived: the best songs and the busiest day, in a few lines. */
 function FinalTally({ calendar, stats }: { calendar: CalendarDetail; stats: CalendarStats }) {
   const { t, i18n } = useTranslation()
+  const listId = useId()
+  const [bestOpen, setBestOpen] = useState(false)
   const { podium, busiest } = recapHighlights(calendar.tracks, stats)
   if (podium.length === 0 && busiest === null) return null
   return (
-    <section className={sectionClass} aria-labelledby="final-tally">
-      <h2 id="final-tally" className="type-title text-[clamp(1.75rem,5vw,2.5rem)] text-gold">
+    <section className="mt-8 border-t border-rule pt-6" aria-labelledby="final-tally">
+      <h2 id="final-tally" className="type-title text-[clamp(1.5rem,4.5vw,2rem)] text-gold">
         {t('stats.recap.title')}
       </h2>
       <p className="mt-2 text-mute tabular-nums">{t('stats.recap.opens', { count: stats.opens })}</p>
-      {podium.length > 0 && (
-        <>
-          <h3 className="type-meta mt-6">{t('stats.recap.best')}</h3>
-          <ol className="mt-2 border-t border-rule">
-            {podium.map(({ track, stats: entry }, index) => (
-              <li key={track.id} className="flex items-center gap-3 border-b border-rule py-3">
-                <span className="w-6 shrink-0 text-sm font-semibold text-mute tabular-nums">{index + 1}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold tracking-[-0.01em] text-ink">{track.title}</span>
-                  <span className="block truncate text-sm text-mute">{track.artist}</span>
-                </span>
-                {entry?.average != null && (
-                  <span className="flex shrink-0 items-center gap-2">
-                    <RatingFace score={faceFor(entry.average)} on className="size-7" />
-                    <span className="text-lg font-semibold text-ink tabular-nums">{formatAverage(entry.average, i18n.language)}</span>
-                    <span className="hidden text-sm text-mute sm:inline">{t('stats.ratings.votes', { count: entry.count })}</span>
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
       {busiest && (
-        <p className="mt-6 text-body">
+        <p className="mt-2 text-body">
           {t('stats.recap.busiest', { day: busiest.track.day, title: busiest.track.title, artist: busiest.track.artist, count: busiest.opens })}
         </p>
       )}
+      {podium.length > 0 && (
+        <button type="button" className="btn-quiet mt-2" aria-expanded={bestOpen} aria-controls={listId} onClick={() => setBestOpen((value) => !value)}>
+          {bestOpen ? t('stats.recap.hideBest') : t('stats.recap.showBest', { count: podium.length })}
+        </button>
+      )}
+      <div id={listId}>
+        {bestOpen && podium.length > 0 && (
+          <>
+            <h3 className="type-meta mt-4">{t('stats.recap.best')}</h3>
+            <ol className="mt-2 border-t border-rule">
+              {podium.map(({ track, stats: entry }, index) => (
+                <li key={track.id} className="flex items-center gap-3 border-b border-rule py-3">
+                  <span className="w-6 shrink-0 text-sm font-semibold text-mute tabular-nums">{index + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold tracking-[-0.01em] text-ink">{track.title}</span>
+                    <span className="block truncate text-sm text-mute">{track.artist}</span>
+                  </span>
+                  {entry?.average != null && (
+                    <span className="flex shrink-0 items-center gap-2">
+                      <RatingFace score={faceFor(entry.average)} on className="size-7" />
+                      <span className="text-lg font-semibold text-ink tabular-nums">{formatAverage(entry.average, i18n.language)}</span>
+                      <span className="hidden text-sm text-mute sm:inline">{t('stats.ratings.votes', { count: entry.count })}</span>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </div>
     </section>
   )
 }

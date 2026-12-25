@@ -318,8 +318,14 @@
       "opened": "Tu en as ouvert {{opened}} sur {{total}}.",
       "rated_one": "Tu as not\u00e9 {{count}} chanson, {{average}} sur 5.",
       "rated_other": "Tu as not\u00e9 {{count}} chansons, {{average}} sur 5 en moyenne.",
-      "export": "T\u00e9l\u00e9charger la liste",
-      "exportHint": "Un fichier texte avec chaque chanson et son lien {{platform}}.",
+      "listen": "Tout \u00e9couter sur YouTube",
+      "listenPartial": "{{found}} chansons sur {{total}} existent sur YouTube.",
+      "copy": "Copier la liste",
+      "copied": "Copi\u00e9 ! Colle-la dans TuneMyMusic ou Soundiiz pour la retrouver dans ton appli de musique.",
+      "copyFailed": "Ton navigateur n'a pas pu copier. S\u00e9lectionne plut\u00f4t la liste ci-dessous.",
+      "show_one": "Voir la chanson",
+      "show_other": "Voir les {{count}} chansons",
+      "hide": "Masquer la liste",
       "listLabel": "Toutes les chansons du calendrier",
       "notOpened": "Pas ouverte"
     }
@@ -421,7 +427,10 @@
       "opens_other": "{{count}} ouvertures en tout.",
       "best": "Les mieux not\u00e9es (au moins 2 notes)",
       "busiest_one": "Jour le plus ouvert : jour {{day}}, {{title}} de {{artist}}, {{count}} ouverture.",
-      "busiest_other": "Jour le plus ouvert : jour {{day}}, {{title}} de {{artist}}, {{count}} ouvertures."
+      "busiest_other": "Jour le plus ouvert : jour {{day}}, {{title}} de {{artist}}, {{count}} ouvertures.",
+      "showBest_one": "Voir la chanson la mieux not\u00e9e",
+      "showBest_other": "Voir les {{count}} chansons les mieux not\u00e9es",
+      "hideBest": "Masquer les mieux not\u00e9es"
     }
   }
 }

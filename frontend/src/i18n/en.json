@@ -318,8 +318,14 @@
       "opened": "You opened {{opened}} of {{total}}.",
       "rated_one": "You rated {{count}} song, {{average}} out of 5.",
       "rated_other": "You rated {{count}} songs, {{average}} out of 5 on average.",
-      "export": "Download the list",
-      "exportHint": "A text file with every song and its {{platform}} link.",
+      "listen": "Listen to it all on YouTube",
+      "listenPartial": "{{found}} of the {{total}} songs have a YouTube version.",
+      "copy": "Copy the list",
+      "copied": "Copied! Paste it into TuneMyMusic or Soundiiz to move it to your own music app.",
+      "copyFailed": "Your browser would not copy it. Select the list below instead.",
+      "show_one": "See the song",
+      "show_other": "See all {{count}} songs",
+      "hide": "Hide the list",
       "listLabel": "Every song of the calendar",
       "notOpened": "Not opened"
     }
@@ -421,7 +427,10 @@
       "opens_other": "{{count}} opens in all.",
       "best": "Best rated (at least 2 ratings)",
       "busiest_one": "Most opened day: day {{day}}, {{title}} by {{artist}}, {{count}} open.",
-      "busiest_other": "Most opened day: day {{day}}, {{title}} by {{artist}}, {{count}} opens."
+      "busiest_other": "Most opened day: day {{day}}, {{title}} by {{artist}}, {{count}} opens.",
+      "showBest_one": "Show the best rated song",
+      "showBest_other": "Show the {{count}} best rated songs",
+      "hideBest": "Hide the best rated"
     }
   }
 }
