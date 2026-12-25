@@ -163,6 +163,7 @@ async def test_the_admin_lists_and_disables_calendars(
         (row["slug"], row["status"], row["track_count"], row["open_reports"]) for row in listed
     ] == [("Modr00000001", "published", 1, 1)]
     assert listed[0]["share_url"] == "https://testserver/c/Modr00000001"
+    assert listed[0]["start_date"] == "2026-12-01"
 
     friend = client_from(app, "198.51.100.61")
     assert (await friend.get("/api/c/Modr00000001")).status_code == 200

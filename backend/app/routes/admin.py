@@ -204,6 +204,7 @@ async def calendar_out_for_admin(
             invite_id=calendar.invite_id,
             invite_label=labels.get(calendar.invite_id) if calendar.invite_id else None,
             status=cast(CalendarStatus, calendar.status),
+            start_date=calendar.start_date,
             day_count=calendar.day_count,
             track_count=track_counts.get(calendar.id, 0),
             open_reports=report_counts.get(calendar.id, 0),
