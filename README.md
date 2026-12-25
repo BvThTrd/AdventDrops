@@ -51,8 +51,9 @@ YouTube, Deezer, SoundCloud, TIDAL or Amazon Music) and get the grid:
   reminder to their calendar app
 - a calendar can be added to the phone's home screen from the browser menu: it opens straight on that
   calendar, full screen, under its own title
-- once every day is out, the page opens with "That's a wrap": what they opened and rated, the whole
-  lineup in order, and a text list of every song with its link on their platform to download
+- once every day is out, the page opens with a short "That's a wrap": what they opened and rated, a
+  button that opens the songs as a queue on YouTube (they can save it as a playlist) and one that
+  copies the list as "Artist - Title" lines for a playlist importer. The full list is one tap away
 - a friend who also has an invite finds every calendar sent to them under "Received" in My
   calendars, next to the ones they made ("Created"), with who sent it and its dates. The list
   belongs to the invite: a calendar opened on the phone is also on the laptop signed in with the

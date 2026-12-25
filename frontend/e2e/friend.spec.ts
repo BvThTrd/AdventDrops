@@ -123,10 +123,10 @@ test('in order, the poster climbs from day 1 at the bottom to the big drop, the 
   expect(await overflowOf(page)).toBeLessThanOrEqual(0)
 })
 
-test('once every day is out, the friend gets a recap and can download the list of songs', async ({ page, browser, baseURL }) => {
+test('once every day is out, the friend gets a short recap, can copy the list and open the full list', async ({ page, browser, baseURL }) => {
   const slug = await publishedCalendar(page, baseURL ?? '', 'Wrapped 2026', { start_date: montrealDate(10), day_count: 4 })
 
-  const context = await browser.newContext({ locale: 'en-US', timezoneId: 'America/Montreal' })
+  const context = await browser.newContext({ locale: 'en-US', timezoneId: 'America/Montreal', permissions: ['clipboard-read', 'clipboard-write'] })
   const friend = await context.newPage()
   await friend.goto(`/c/${slug}`)
   await friend.getByText('Deezer', { exact: true }).click()
@@ -135,18 +135,22 @@ test('once every day is out, the friend gets a recap and can download the list o
   await expect(friend.getByRole('heading', { name: "That's a wrap" })).toBeVisible()
   await expect(friend.getByText('All 4 songs from John are out.')).toBeVisible()
   await expect(friend.getByText('You opened 0 of 4.')).toBeVisible()
-  await expect(friend.getByRole('list', { name: 'Every song of the calendar' }).getByRole('listitem')).toHaveCount(4)
+  // The recap stays short: the list of songs is closed until asked for, and the old download is gone.
+  await expect(friend.getByRole('list', { name: 'Every song of the calendar' })).toHaveCount(0)
+  await expect(friend.getByRole('button', { name: 'Download the list' })).toHaveCount(0)
+  // These songs come from Deezer only, so there is no YouTube queue to offer.
+  await expect(friend.getByRole('link', { name: 'Listen to it all on YouTube' })).toHaveCount(0)
 
-  const downloading = friend.waitForEvent('download')
-  await friend.getByRole('button', { name: 'Download the list' }).click()
-  const download = await downloading
-  expect(download.suggestedFilename()).toBe(`${slug}.txt`)
-  const path = await download.path()
-  const { readFile } = await import('node:fs/promises')
-  const text = await readFile(path, 'utf8')
-  expect(text.startsWith('Wrapped 2026 - John\n')).toBe(true)
-  expect(text).toContain('01. ')
-  expect(text).toContain('https://www.deezer.com/')
+  await friend.getByRole('button', { name: 'Copy the list' }).click()
+  await expect(friend.getByText(/^Copied! Paste it into/)).toBeVisible()
+  const copied = (await friend.evaluate(() => navigator.clipboard.readText())).split('\n')
+  expect(copied).toHaveLength(4)
+  for (const line of copied) expect(line).toMatch(/^Test Artist - E2E Song 30\d$/)
+
+  await friend.getByRole('button', { name: 'See all 4 songs' }).click()
+  await expect(friend.getByRole('list', { name: 'Every song of the calendar' }).getByRole('listitem')).toHaveCount(4)
+  await friend.getByRole('button', { name: 'Hide the list' }).click()
+  await expect(friend.getByRole('list', { name: 'Every song of the calendar' })).toHaveCount(0)
   expect(await overflowOf(friend)).toBeLessThanOrEqual(0)
   await context.close()
 })

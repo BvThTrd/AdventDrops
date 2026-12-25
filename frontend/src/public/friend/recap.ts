@@ -1,4 +1,4 @@
-import type { PlatformKey, Tile, UnlockedTile } from '../../shared/types'
+import type { PublicTrack, Tile, UnlockedTile } from '../../shared/types'
 import type { Score } from './scores'
 
 /** Every day is out: the last midnight has passed in the friend's own time zone. */
@@ -29,15 +29,27 @@ export function recapSummary(drops: UnlockedTile[], opened: Set<number>, ratings
   }
 }
 
-/** A plain list to keep or share: one song per line, then its link on the friend's platform. */
-export function playlistText(title: string, fromName: string, drops: UnlockedTile[], platform: PlatformKey | null): string {
-  const lines = [`${title} - ${fromName}`, '']
-  for (const tile of drops) {
-    const track = tile.track
-    if (!track) continue
-    lines.push(`${String(tile.day).padStart(2, '0')}. ${track.title} - ${track.artist}`)
-    const link = track.links[platform ?? 'spotify']
-    if (link) lines.push(`    ${link.url}`)
-  }
-  return `${lines.join('\n')}\n`
+/** YouTube builds a queue from at most this many videos in one link. */
+const YOUTUBE_QUEUE_LIMIT = 50
+
+/** The YouTube video of a song, when it has one: both YouTube players embed `.../embed/<id>`. */
+function youtubeId(song: PublicTrack): string | null {
+  const embed = song.embeds.youtube ?? song.embeds.youtube_music
+  return embed?.match(/\/embed\/([A-Za-z0-9_-]{6,20})(?:[/?#]|$)/)?.[1] ?? null
+}
+
+/**
+ * One link that opens the calendar's songs as a queue on YouTube, which the friend can save as a playlist.
+ * `count` is how many songs it holds; null when fewer than two songs have a YouTube version.
+ */
+export function youtubeQueue(drops: UnlockedTile[]): { url: string; count: number } | null {
+  const ids = [...new Set(drops.flatMap((tile) => (tile.track ? [youtubeId(tile.track)] : [])).filter((id): id is string => id !== null))]
+  const kept = ids.slice(0, YOUTUBE_QUEUE_LIMIT)
+  if (kept.length < 2) return null
+  return { url: `https://www.youtube.com/watch_videos?video_ids=${kept.join(',')}`, count: kept.length }
+}
+
+/** One "Artist - Title" per line, the shape playlist importers read, in day order. */
+export function copyableList(drops: UnlockedTile[]): string {
+  return drops.flatMap((tile) => (tile.track ? [`${tile.track.artist} - ${tile.track.title}`] : [])).join('\n')
 }

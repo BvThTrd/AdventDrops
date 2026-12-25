@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { PublicTrack, Tile } from '../../shared/types'
-import { calendarOver, playlistText, recapDrops, recapSummary } from './recap'
+import { calendarOver, copyableList, recapDrops, recapSummary, youtubeQueue } from './recap'
 
-const track = (title: string, url?: string): PublicTrack => ({
+const track = (title: string, video?: string, artist = 'Artist'): PublicTrack => ({
   title,
-  artist: 'Artist',
+  artist,
   artwork_url: null,
   duration_ms: null,
   note: '',
-  links: url ? { spotify: { url, badge: 'exact' } } : {},
-  embeds: {},
+  links: {},
+  embeds: video ? { youtube: `https://www.youtube-nocookie.com/embed/${video}` } : {},
   songlink_url: null,
 })
 const out = (day: number, song: PublicTrack | null): Tile => ({ day, state: 'unlocked', unlock_at: '2026-12-01T05:00:00Z', track: song })
@@ -33,12 +33,32 @@ describe('the end-of-calendar recap', () => {
     expect(recapSummary(drops, new Set(), {})).toEqual({ total: 3, opened: 0, rated: 0, average: null })
   })
 
-  it('writes one line per song with its link on the chosen platform, none when the platform has no link', () => {
-    const drops = recapDrops([out(1, track('A', 'https://open.spotify.com/track/1')), out(2, track('B'))])
-    expect(playlistText('Noel', 'John', drops, 'spotify')).toBe(
-      'Noel - John\n\n01. A - Artist\n    https://open.spotify.com/track/1\n02. B - Artist\n',
-    )
-    expect(playlistText('Noel', 'John', drops, null)).toContain('https://open.spotify.com/track/1')
-    expect(playlistText('Noel', 'John', drops, 'deezer')).not.toContain('https://')
+  it('builds one YouTube queue from the songs that have a video, in day order', () => {
+    const drops = recapDrops([out(3, track('C', 'ccccccccccc')), out(1, track('A', 'aaaaaaaaaaa')), out(2, track('B')), out(4, null)])
+    expect(youtubeQueue(drops)).toEqual({
+      url: 'https://www.youtube.com/watch_videos?video_ids=aaaaaaaaaaa,ccccccccccc',
+      count: 2,
+    })
+  })
+
+  it('reads the video of a YouTube Music song too, and counts a repeated video once', () => {
+    const music = (video: string): PublicTrack => ({ ...track('M'), embeds: { youtube_music: `https://www.youtube-nocookie.com/embed/${video}` } })
+    const drops = recapDrops([out(1, music('mmmmmmmmmmm')), out(2, track('A', 'aaaaaaaaaaa')), out(3, track('A again', 'aaaaaaaaaaa'))])
+    expect(youtubeQueue(drops)?.count).toBe(2)
+  })
+
+  it('offers no queue when fewer than two songs have a video', () => {
+    expect(youtubeQueue(recapDrops([out(1, track('A', 'aaaaaaaaaaa')), out(2, track('B'))]))).toBeNull()
+    expect(youtubeQueue([])).toBeNull()
+  })
+
+  it('stops a queue at the 50 videos YouTube accepts', () => {
+    const many = recapDrops(Array.from({ length: 60 }, (_, index) => out(index + 1, track(`S${index}`, `v${String(index).padStart(10, '0')}`))))
+    expect(youtubeQueue(many)?.count).toBe(50)
+  })
+
+  it('copies one "Artist - Title" per song in day order, skipping empty days', () => {
+    const drops = recapDrops([out(2, track('B', undefined, 'Two')), out(1, track('A', undefined, 'One')), out(3, null)])
+    expect(copyableList(drops)).toBe('One - A\nTwo - B')
   })
 })

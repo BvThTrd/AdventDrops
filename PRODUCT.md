@@ -158,12 +158,22 @@ to a shareable link in minutes.
 - English and French text must both fit; French runs about 20 percent longer.
 - End of the calendar, proposed with the user's plan (2026-12-10): once every day is out, the friend
   page opens with "That's a wrap" above the tabs: how many songs they opened and rated, the whole
-  lineup in order with their ratings, and a plain text list of every song and its link on their
-  platform to keep. It is built in the browser from what the page already holds, so nothing new is
-  stored or sent. A playlist file was not offered: a platform page is not a playable track, so a
-  .m3u would promise more than it does. The creator's Stats page gains "The final tally" once the
-  last day has arrived: the best three songs (at least two ratings) and the most opened day, the
-  same counts and averages as before, never who.
+  lineup in order with their ratings. It is built in the browser from what the page already holds,
+  so nothing new is stored or sent. The creator's Stats page gains "The final tally" once the last
+  day has arrived: the best three songs (at least two ratings) and the most opened day, the same
+  counts and averages as before, never who.
+- Wrap-up revised, asked for by the user (2026-12-25): the recap took too much room and "Download
+  the list" was of no use. The recap is now a short card (the list is closed until asked for), and
+  the text download is replaced by two things. "Listen to it all on YouTube" opens
+  `youtube.com/watch_videos?video_ids=...` with the songs that have a YouTube version (up to 50,
+  at least two): no account, no key, and the friend can save the queue. It is an undocumented
+  YouTube address, so it may stop working; checked in a headless browser on desktop and phone
+  user agents the day it shipped. "Copy the list" copies "Artist - Title" lines for an importer
+  such as TuneMyMusic or Soundiiz. A real playlist on Spotify or Deezer is not offered: it needs the
+  friend to sign in to the platform and an app registered with it, and Spotify limits such apps to
+  five users unless they are run by an organisation, while Deezer no longer opens its API to
+  individuals. The final tally on the Stats page is also shortened, with the best rated songs
+  closed until asked for.
 - Home screen, proposed with the user's plan (2026-12-10): each published calendar serves its own web
   manifest (`/api/c/{slug}/manifest.webmanifest`, linked only from that calendar's page) so adding it
   to the home screen opens that calendar, not the landing page, which one shared manifest could not
